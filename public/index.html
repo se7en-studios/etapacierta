@@ -210,7 +210,7 @@ const iaCount=()=>Object.keys({...iaFile,...iaSaved}).length;
 function iaKeep(k,out){delete iaSaved[k];iaSaved[k]=out;const ks=Object.keys(iaSaved);for(const x of ks.slice(0,Math.max(0,ks.length-300)))delete iaSaved[x];try{localStorage.setItem('ec-ia-cache',JSON.stringify(iaSaved))}catch{}}
 function iaGet(k){const c=iaSaved[k]??iaFile[k];if(c==null)return null;const o=JSON.parse(JSON.stringify(c));if(o&&typeof o==='object')Object.defineProperty(o,'__saved',{value:true});return o}
 function wrapAI(base){return{json:async(prompt,opt)=>{const k=hashS(prompt);
-  if(base){try{const out=await Promise.race([base.json(prompt,opt),new Promise((_,rej)=>setTimeout(()=>rej({code:'timeout'}),12000))]);if(out&&typeof out==='object')iaKeep(k,out);return out}
+  if(base){try{const out=await Promise.race([base.json(prompt,opt),new Promise((_,rej)=>setTimeout(()=>rej({code:'timeout'}),S.warm&&S.warm.done<S.warm.total?60000:12000))]);if(out&&typeof out==='object')iaKeep(k,out);return out}
     catch(e){const c=iaGet(k);if(c)return c;throw e}}
   const c=iaGet(k);if(c)return c;throw{code:'offline'}}}}
 async function loadIaFile(){if(location.protocol==='file:')return;try{const r=await fetch('demo-ia.json',{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&typeof j==='object')iaFile=j.respuestas||j}}catch{}}
@@ -572,8 +572,8 @@ function padFacts(p){const st=stagesSorted(p),c=k=>st.filter(s=>s.kind===k).leng
   return L.join('\n')}
 const padKey=p=>`pad|${p.id}|${stagesSorted(p).map(s=>s.key+s.kind+s.F.length).join(',')}|${S.T.tol}`;
 async function aiPad(p){
-  const key=padKey(p),facts=padFacts(p);S.ai[key]={busy:true};render();
-  const prompt=`Sos un ingeniero de completación con experiencia en Vaca Muerta. Resumí el estado de este pad para el equipo, en lenguaje simple.\nReglas estrictas:\n- Usá SOLO los datos de abajo. No inventes números, causas, nombres ni equipos.\n- Las cuentas ya las hicieron las reglas: no recalcules nada.\n- Español rioplatense, frases cortas, sin jerga.\nRespondé SOLO un objeto JSON con estas claves: "resumen" (máximo 35 palabras), "prioridades" (lista de hasta 3 frases de máximo 30 palabras cada una, en orden de importancia, cada una con qué hacer y con quién), "para_el_jefe" (una frase de máximo 35 palabras para contarle el estado a un gerente), "evidencia" (lista de objetos {\"etapa\": la clave entre corchetes, \"control\": el título exacto del hallazgo que respalda lo que decís, o \"arena\" si hablás de la arena certificada}).\n\nDatos del pad:\n${facts}`;
+  const key=padKey(p),facts=padFacts(p)+opFacts(p);S.ai[key]={busy:true};render();
+  const prompt=`Sos un ingeniero de completación con experiencia en Vaca Muerta. Resumí el estado de este pad para el equipo, en lenguaje simple.\nReglas estrictas:\n- Contá primero lo que pasó en la operación (arenamientos, etapas que no llegaron al programa, tiempo perdido) y después los problemas de datos.\n- Usá SOLO los datos de abajo. No inventes números, causas, nombres ni equipos.\n- Las cuentas ya las hicieron las reglas: no recalcules nada.\n- Español rioplatense, frases cortas, sin jerga.\nRespondé SOLO un objeto JSON con estas claves: "resumen" (máximo 35 palabras), "prioridades" (lista de hasta 3 frases de máximo 30 palabras cada una, en orden de importancia, cada una con qué hacer y con quién), "para_el_jefe" (una frase de máximo 35 palabras para contarle el estado a un gerente), "evidencia" (lista de objetos {\"etapa\": la clave entre corchetes, \"control\": el título exacto del hallazgo que respalda lo que decís, o \"arena\" si hablás de la arena certificada}).\n\nDatos del pad:\n${facts}`;
   try{const out=await sampleFn.json(prompt,{modelTier:'default'});
     if(!out||typeof out!=='object'||!out.resumen)throw new Error('formato');
     const r={resumen:String(out.resumen).slice(0,600),prioridades:(Array.isArray(out.prioridades)?out.prioridades:[]).slice(0,3).map(x=>String(x).slice(0,400)),para_el_jefe:String(out.para_el_jefe??'').slice(0,600)};
@@ -581,10 +581,12 @@ async function aiPad(p){
   }catch(e){S.ai[key]={error:e?.code==='not_granted'?'La IA no está habilitada acá.':e?.code==='rate_limited'?'La IA está ocupada. Probá de nuevo en un minuto.':(e?.code==='offline'?'La IA no está disponible y no hay una respuesta guardada para esto.':'La IA no respondió. Probá de nuevo.')};if(e?.code==='not_granted')sampleFn=null}
   render();
 }
+/* Operación del período para la IA: tiempos, programa contra real, demoras, wireline y novedades (lo mismo que usa el parte del día). */
+function opFacts(p){const d=dayOf(p);return d?'\n\nOperación del período (tiempos, programa contra real, demoras, wireline y novedades):\n'+dayFacts(p,d):''}
 function askFacts(p){const st=stagesSorted(p),L=[padFacts(p),'Estado de cada etapa:'];
   for(const s of st)L.push(`- ${label(p,s)} [clave ${s.key}] · ${s.provider} · ${SW[s.kind]} · índice de confianza ${Math.round(s.score)}/100${s.F.length?' · '+s.F.map(f=>f.title).join('; '):' · sin problemas'}`);
   for(const r of concRows(p))L.push(r.c&&r.d!=null?`- Arena ${label(p,r.s)}: certificado ${nf(r.c.sand,1)} t, según registro ${nf(r.s.sand,1)} t, diferencia ${nf(r.pct,1)}%${r.obs?' (fuera de tolerancia)':' (dentro de tolerancia)'}.`:`- Arena ${label(p,r.s)}: ${r.res}.`);
-  return L.join('\n')}
+  return L.join('\n')+opFacts(p)}
 const ASKS=['¿Cuántas horas perdimos y por qué?','¿Qué etapas no llegaron al programa?','¿Puedo aprobar el certificado de arena?','¿Qué le reclamo a la empresa de servicio?'];
 async function aiAsk(p,q){q=String(q||'').trim().slice(0,300);if(!q)return;
   const key=`ask|${p.id}`,h=S.ai[key]??={list:[]},facts=askFacts(p);h.busy=q;h.err=null;render();
@@ -1270,7 +1272,7 @@ async function warmDemo(){if(!sampleFn){S.msg='La IA no está activada en esta i
   tasks.push(async()=>{await Promise.all(tmp.raw.map(r=>aiClassify(tmp,r).catch(()=>{})));rebuild(tmp);for(let i=0;i<tmp.files.length;i++)await aiReview(tmp,i)});
   const run=async fns=>{S.warm.total+=fns.length;render();for(const fn of fns){try{await fn()}catch{}S.warm.done++;render()}};
   await run(tasks);
-  const ready=pads.filter(p=>ensure(p)),later=[];
+  const ready=pads.filter(p=>{acceptDoubts(p);return ensure(p)}),later=[];
   for(const p of ready){later.push(()=>aiDay(p));later.push(()=>aiPad(p));for(const st of stagesSorted(p))if(st.kind!=='ok')later.push(()=>aiExplain(p,p.res[st.key]));for(const q of ASKS)later.push(()=>aiAsk(p,q))}
   if(ready.length){const pend=allItems().filter(i=>stOf(i)==='pendiente');for(const pr of [...new Set(pend.map(i=>i.prov))])later.push(()=>aiClaim(pr,pend.filter(i=>i.prov===pr)));later.push(()=>aiOps())}
   await run(later);

@@ -32,18 +32,19 @@ Demo: https://etapacierta.vercel.app · Hecho por Se7en Studio para Vaca Muerta 
 - Entiende cualquier archivo: qué es, de qué pozo y empresa, y qué mide cada columna.
 - Escribe el parte del día (listo para WhatsApp o mail), explica cada etapa, responde preguntas, redacta reclamos y el informe para gerencia.
 - Evidencia citada: cada respuesta lleva chips que abren el hallazgo en la curva.
-- Respaldo sin red: guarda cada respuesta real y la reusa si falla la conexión ("Preparar la demo" en Ajustes).
+- Las preguntas al pad y el resumen reciben también la operación del período (tiempos, programa contra real, demoras y wireline), igual que el parte del día.
+- Respaldo sin red: guarda cada respuesta real y la reusa si falla la conexión ("Preparar la demo" en Ajustes, con el Modo técnico activado).
 
 **Equipo en la nube (Firebase)**: ingreso con Google, equipos por operadora con roles, invitaciones por mail, bitácora, cronómetro, reclamos y resumen sincronizados en tiempo real y sin señal. Los archivos del data van no salen del equipo.
 
 **Modo campo**: pantalla para el celular del company man: "Se paró el set", causa en un toque, reloj grande y aviso al pasar el umbral. Funciona sin señal y se comparte con el equipo.
 
-**Modo presentación**: 6 pasos con un clic cada uno, para la demo de 2 minutos.
+**Modo presentación**: 7 pasos con un clic cada uno, para la demo de 2 minutos.
 
 ## Arquitectura
 
 - `public/index.html`: la app completa (HTML + JS sin framework). Funciona también como artefacto de Claude.
-- `app/api/ia/route.js`: proxy a la API de Anthropic (`ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`). `GET` informa si está activa.
+- `app/api/ia/route.js`: proxy a la API de Anthropic (`ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`). `GET` informa si está activa. Solo acepta pedidos de páginas del mismo sitio y tiene un tope de 150 pedidos por IP cada 10 minutos; el límite de gasto real se pone en la consola de Anthropic.
 - `firestore.rules`: reglas de seguridad de Firestore (cada operadora ve solo lo suyo).
 - Firebase: proyecto `etapacierta`, Firestore en `southamerica-east1`, Auth con Google, dominio `etapacierta.vercel.app` autorizado.
 - Datos locales en IndexedDB; ejemplos generados a escala real (≈250 t y ≈1.400 m³ por etapa, 95–100 bpm, 9.000–10.500 psi).
@@ -51,7 +52,7 @@ Demo: https://etapacierta.vercel.app · Hecho por Se7en Studio para Vaca Muerta 
 ## Puesta en marcha
 
 1. Vercel → Settings → Environment Variables: `ANTHROPIC_API_KEY` (y opcional `ANTHROPIC_MODEL`). Redeploy.
-2. Abrir la app, Ajustes → "Preparar la demo" y descargar `demo-ia.json`; copiarlo a `public/` para tener respaldo sin red.
+2. Abrir la app, Ajustes → activar el Modo técnico → "Preparar la demo" (dos veces, para cubrir también el pad de la carpeta desordenada) y descargar `demo-ia.json`; copiarlo a `public/` para tener respaldo sin red. Hay que repetirlo cada vez que cambian los pedidos a la IA o los datos de ejemplo.
 3. Ajustes → "Ingresar con Google" → crear el equipo e invitar.
 
 ## Archivos de ejemplo
