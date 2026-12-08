@@ -1,4 +1,4 @@
-// IA de EtapaCierta (API de Anthropic). La usan dos funciones:
+// IA de Shale.ai (API de Anthropic). La usan dos funciones:
 // 1. Entender columnas de cualquier archivo (mapeo).
 // 2. Explicar en lenguaje simple por qué una etapa está bien o mal.
 // Las reglas de la app hacen todas las cuentas; la IA solo lee esos resultados y los explica.

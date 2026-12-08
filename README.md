@@ -1,4 +1,4 @@
-# EtapaCierta
+# Shale.ai
 
 **El parte de fractura de cada mañana, armado y verificado por la IA.**
 Copiloto para ingenieros de completación en Vaca Muerta: junta lo que exporta el data van, el programa de fractura, el parte, el certificado y la presión del pozo vecino, y dice qué pasó en el día, qué etapa no salió como se diseñó, qué dato no es confiable y qué arena no hay que pagar.

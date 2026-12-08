@@ -1,4 +1,4 @@
-// Voz de EtapaCierta (API de ElevenLabs): convierte el parte del día en un audio MP3 para escuchar o mandar.
+// Voz de Shale.ai (API de ElevenLabs): convierte el parte del día en un audio MP3 para escuchar o mandar.
 // Requiere la variable de entorno ELEVENLABS_API_KEY. Sin ella, la app funciona igual y no muestra el botón de audio.
 // Opcionales: ELEVENLABS_VOICE_ID (la voz; si falta se elige una en español de la cuenta) y ELEVENLABS_MODEL.
 // La página /voces.html usa esta misma ruta para probar las voces de la cuenta antes de elegir una.

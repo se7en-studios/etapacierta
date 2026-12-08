@@ -2,7 +2,7 @@
 
 Vaca Muerta Build · 9/12/2026 · Se presenta con el **Modo presentación** de la app (4 pasos, un clic cada uno).
 
-La idea en una frase: **EtapaCierta es el auditor de la operadora: lee los archivos de fractura y dice qué pasó, qué dato no sirve y qué no hay que pagar.**
+La idea en una frase: **Shale.ai es el auditor de la operadora: lee los archivos de fractura y dice qué pasó, qué dato no sirve y qué no hay que pagar.**
 
 ## Antes de empezar
 
@@ -15,12 +15,12 @@ La idea en una frase: **EtapaCierta es el auditor de la operadora: lee los archi
 
 | Tiempo | Qué hacer | Qué decir |
 | --- | --- | --- |
-| 0:00 a 0:15 | Nada: la portada en pantalla. | "En Vaca Muerta se hicieron 26.771 etapas de fractura entre enero y noviembre. Cada una deja archivos que alguien cruza a mano a las seis de la mañana. EtapaCierta los lee y te dice qué pasó en el día, qué dato no sirve y qué no hay que pagar." |
+| 0:00 a 0:15 | Nada: la portada en pantalla. | "En Vaca Muerta se hicieron 26.771 etapas de fractura entre enero y noviembre. Cada una deja archivos que alguien cruza a mano a las seis de la mañana. Shale.ai los lee y te dice qué pasó en el día, qué dato no sirve y qué no hay que pagar." |
 | 0:15 a 0:30 | **Modo presentación → Empezar.** Paso 1: la carpeta desordenada. | "Así llegan los archivos: con nombres genéricos y columnas distintas en cada empresa. La IA dice qué es cada uno, de qué pozo y de qué empresa. Nadie renombra nada." |
 | 0:30 a 0:55 | **Siguiente.** Paso 2: el parte del día. | "En segundos está el parte: 8 etapas, 1.747 de 1.840 toneladas de arena, dónde se perdió tiempo y por qué. La IA lo escribe listo para mandar. Y la app revisa cada número: si la IA menciona uno que no está en los datos, lo marca." |
 | 0:55 a 1:25 | **Siguiente.** Paso 3: el arenamiento y la plata. | "Etapa 15 del pozo O-2. La presión se disparó y se cortó la arena: entraron 138 toneladas de 230. Pero el certificado cobra las 230. Son 92 toneladas de más: **13.372 dólares en una sola etapa**." Hacer una pausa. |
 | 1:25 a 1:45 | **Siguiente.** Paso 4: el reclamo, redactado. | "La IA redacta el reclamo a la empresa de servicio, con la evidencia y el monto. El ingeniero lo revisa y lo manda. Lo que hoy lleva una tarde lleva un minuto." |
-| 1:45 a 2:00 | Cierre, mirando al jurado. | "Las empresas de servicio ya están automatizando el bombeo. La operadora necesita su propio control, independiente. Eso es EtapaCierta. En los tres pads de ejemplo encontró 32.459 dólares de arena cobrada de más." |
+| 1:45 a 2:00 | Cierre, mirando al jurado. | "Las empresas de servicio ya están automatizando el bombeo. La operadora necesita su propio control, independiente. Eso es Shale.ai. En los tres pads de ejemplo encontró 32.459 dólares de arena cobrada de más." |
 
 ### Dos agregados opcionales
 
