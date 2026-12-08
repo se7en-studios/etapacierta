@@ -184,7 +184,7 @@ const ALFA_SIG='Fecha Hora|Etapa|Presion Tratamiento (psi)|Caudal (m3/min)|Conc 
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const GLOSS=[['Pad','La locación desde donde se perforan varios pozos. En la app, cada pad es una carpeta con sus archivos.'],['Etapa','Cada tramo del pozo que se fractura por separado. Un pozo tiene decenas.'],['Registro de bombeo','El archivo que graba el equipo de fractura segundo a segundo: presión, caudal y arena.'],['Parte de etapa','El informe de la empresa de servicio: a qué hora empezó y terminó la etapa, cuánta agua y cuánta arena usó.'],['Certificado','El documento con lo que la empresa cobra por cada etapa.'],['Caudal','Cuánto líquido se bombea por minuto. Se mide en barriles o en metros cúbicos.'],['Presión','La fuerza con la que se bombea. Se mide en psi.'],['Arena','El material que mantiene abiertas las fracturas para que salga el petróleo. Se paga por tonelada.'],['Punta y talón','La punta es el extremo del pozo, donde empieza la fractura (etapa 1). El talón es el tramo más cercano a la curva.'],['Huso horario','Si un equipo graba en hora internacional (UTC) y otro en hora argentina, quedan 3 horas de diferencia.']];
 
-const S={seen:new Set(),screen:'home',pads:[],cur:null,sel:null,fixOn:false,busy:{},msg:'',confirmDel:null,fEmp:'',fPad:'',T:{...DEF_T,...lsGet('ec-umbrales',{})},status:lsGet('ec-estado',{}),tech:lsGet('ec-tecnico',false),big:lsGet('ec-letra',false),gloss:false,loaded:false};
+const S={ai:{},seen:new Set(),screen:'home',pads:[],cur:null,sel:null,fixOn:false,busy:{},msg:'',confirmDel:null,fEmp:'',fPad:'',T:{...DEF_T,...lsGet('ec-umbrales',{})},status:lsGet('ec-estado',{}),tech:lsGet('ec-tecnico',false),big:lsGet('ec-letra',false),gloss:false,loaded:false};
 let sampleFn=null, downloads=null;
 if(S.big)document.documentElement.classList.add('big');
 const cur=()=>S.pads.find(p=>p.id===S.cur);
@@ -397,6 +397,48 @@ function ensure(p){if(!p.res&&ready(p))runAll(p);return p.res&&Object.keys(p.res
 function stagesSorted(p){return Object.values(p.res||{}).sort((a,b)=>a.well.localeCompare(b.well,'es',{numeric:true})||a.n-b.n)}
 function openPad(p){S.cur=p.id;S.fixOn=false;for(const f of p.files)confirmIfClear(f);if(!ready(p)){go('archivos');return}ensure(p);const st=stagesSorted(p);if(!st.length){S.msg='No encontramos etapas en los archivos. Revisá las dudas de cada archivo.';go('archivos');return}S.sel=(st.find(s=>s.kind==='bad')??st[0]).key;savePads();go('pad')}
 
+/* ---------- IA que explica (las reglas hacen las cuentas) ---------- */
+function stageFacts(p,b){
+  const pa=b.pa,c=certOf(p,b),cr=concRows(p).find(r=>r.s.key===b.key),k=b.k,L=[];
+  L.push(`Pad: ${p.name}. Pozo: ${b.well}. Etapa: ${b.n}. Empresa de servicio: ${b.provider}.`);
+  L.push(`Veredicto de las reglas: ${SW[b.kind]} (índice ${b.score} de 100).`);
+  L.push(`Registro de bombeo: bombeo desde ${b.start?hms(b.start):'—'} hasta ${b.end?hms(b.end):'—'}; volumen calculado ${nf(b.vol,0)} m³; arena calculada ${nf(b.sand,1)} t; caudal promedio ${nf(k.qAvg,1)} bbl/min; presión promedio ${nf(k.pAvg,0)} psi; presión máxima ${nf(k.pMax,0)} psi.`);
+  L.push(pa?`Parte de la etapa: inicio ${pa.start?hms(pa.start):'—'}, fin ${pa.end?hms(pa.end):'—'}, volumen ${nf(pa.vol,0)} m³, arena ${nf(pa.sand,1)} t.`:'No hay parte de la etapa.');
+  L.push(c?.sand!=null?`Certificado: arena ${nf(c.sand,1)} t.`:'No hay certificado de la etapa.');
+  if(cr?.obs)L.push(`Conciliación de arena: se certificaron ${nf(cr.d,1)} t más de lo que respalda el registro (${nf(cr.pct,1)}%), por encima del margen de ${nf(S.T.tol,1)}%.`);
+  else if(cr?.note)L.push('Conciliación de arena: no se puede hacer porque el registro tiene un error grave.');
+  else if(cr?.k==='ok')L.push('Conciliación de arena: coincide dentro del margen.');
+  L.push(b.F.length?'Hallazgos de las reglas:':'Hallazgos de las reglas: ninguno. Pasó los once controles.');
+  for(const f of b.F)L.push(`- [${f.level==='bad'?'GRAVE':'REVISAR'}] ${f.title}. Evidencia: ${f.ev.map(([l,v])=>`${l}: ${v}`).join('; ')}. Qué afecta: ${f.impact}${f.fix?(f.fix.shift?` Corrección posible: mover la hora del archivo ${mmss(Math.abs(f.fix.shift)/1000)}.`:' Corrección posible: leer el caudal en la otra unidad.'):''}`);
+  return L.join('\n');
+}
+const aiKey=(p,b)=>`${p.id}|${b.key}|${b.F.map(f=>f.title).join('|')}|${S.T.tol}`;
+function numbersOut(text,facts){const tok=t=>(String(t).match(/\d[\d.,:]*/g)||[]).flatMap(x=>x.split(':')).map(x=>x.replace(/[.,]/g,'')).filter(x=>x.length>=2&&Number(x)>=10);
+  const F=new Set(tok(facts));return[...new Set(tok(text))].filter(x=>!F.has(x))}
+async function aiExplain(p,b){
+  const key=aiKey(p,b),facts=stageFacts(p,b);S.ai[key]={busy:true};render();
+  const prompt=`Sos un ingeniero de completación con experiencia en Vaca Muerta que revisa datos de fractura. Explicale esta etapa a alguien del equipo que no es técnico.\nReglas estrictas:\n- Usá SOLO los datos de abajo. No inventes números, horarios, causas, nombres ni equipos. Si algo no está en los datos, no lo digas.\n- Las cuentas ya las hicieron las reglas: no recalcules nada, solo explicá.\n- Español rioplatense, frases cortas, sin jerga. Si usás un término técnico, explicalo en pocas palabras.\nRespondé SOLO un objeto JSON con estas claves: "resumen" (una frase de máximo 25 palabras con el veredicto), "que_paso" (máximo 60 palabras), "por_que_importa" (máximo 40 palabras), "que_pedir" (máximo 40 palabras: qué pedirle a la empresa de servicio), "mensaje" (un mensaje cordial y concreto para la empresa de servicio, máximo 90 palabras, que cite la evidencia y termine con "Equipo de completación"). Si no hay hallazgos, decí que la etapa se puede usar y dejá "que_pedir" y "mensaje" vacíos.\n\nDatos de la etapa:\n${facts}`;
+  try{const out=await sampleFn.json(prompt,{modelTier:'default'});
+    if(!out||typeof out!=='object'||!out.resumen)throw new Error('formato');
+    const pick=k=>String(out[k]??'').slice(0,900);const r={resumen:pick('resumen'),que_paso:pick('que_paso'),por_que_importa:pick('por_que_importa'),que_pedir:pick('que_pedir'),mensaje:pick('mensaje')};
+    r.extra=numbersOut(Object.values(r).join(' '),facts);S.ai[key]=r;
+  }catch(e){S.ai[key]={error:e?.code==='not_granted'?'La IA no está habilitada acá.':e?.code==='rate_limited'?'La IA está ocupada. Probá de nuevo en un minuto.':'La IA no respondió. Probá de nuevo.'};if(e?.code==='not_granted')sampleFn=null}
+  render();
+}
+function aiCard(p,b){
+  if(!sampleFn)return'';const r=S.ai[aiKey(p,b)];
+  const head=`<div class="row between"><div><div class="eyebrow" style="color:#a1a1a6">Explicación con IA</div><h3 style="color:#f5f5f4;margin-top:.3rem;font-size:1.3rem">Como si la hubiera revisado un ingeniero</h3></div><span class="pill" style="background:#1b1b1f;color:#e4e4e6">Basada en los ${b.F.length?'hallazgos':'controles'}</span></div>`;
+  const wrap=x=>`<section class="card" style="background:var(--ink);color:#f5f5f4;border-color:var(--ink);display:flex;flex-direction:column;gap:1rem">${head}${x}</section>`;
+  if(!r)return wrap(`<p style="color:#c9c9cc">La IA lee lo que encontraron las reglas y te lo explica en criollo: qué pasó, por qué importa y qué pedirle a ${esc(b.provider)}. No calcula ni inventa números: usa solo los datos de esta etapa.</p><div class="row"><button class="btn pri" data-act="ai-explain">Explicame esta etapa</button></div>`);
+  if(r.busy)return wrap(`<p style="color:#c9c9cc" role="status">La IA está leyendo los controles de la etapa ${b.n}…</p>`);
+  if(r.error)return wrap(`<p style="color:#ffb4a6" role="status">${esc(r.error)}</p><div class="row"><button class="btn pri" data-act="ai-explain">Probar de nuevo</button></div>`);
+  const sec=(t,v)=>v?`<div style="border-top:1px solid rgba(245,245,244,.15);padding-top:.7rem"><div class="eyebrow" style="color:#a1a1a6">${t}</div><p style="margin-top:.3rem;color:#e4e4e6">${esc(v)}</p></div>`:'';
+  return wrap(`<p style="font-size:1.25rem;font-weight:600;letter-spacing:-.02em;line-height:1.35">${esc(r.resumen)}</p>
+  <div class="three" style="gap:1rem">${sec('Qué pasó',r.que_paso)}${sec('Por qué importa',r.por_que_importa)}${sec('Qué pedir',r.que_pedir)}</div>
+  ${r.mensaje?`<div><div class="eyebrow" style="color:#a1a1a6;margin-bottom:.5rem">Mensaje sugerido para ${esc(b.provider)}</div><textarea id="aimsg" aria-label="Mensaje sugerido" style="background:#1b1b1f;color:#f5f5f4;border-color:rgba(245,245,244,.2)">${esc(r.mensaje)}</textarea><div class="row" style="margin-top:.6rem"><button class="btn pri" data-act="copy" data-src="aimsg">Copiar el mensaje</button><button class="btn" data-act="ai-explain" style="background:transparent;color:#f5f5f4;border-color:rgba(245,245,244,.3)">Volver a generar</button></div></div>`:''}
+  <p style="font-size:.85rem;color:${r.extra.length?'#ffb4a6':'#a1a1a6'}">${r.extra.length?`Atención: la IA mencionó ${r.extra.length>1?'números que no están':'un número que no está'} en los datos de la etapa (${esc(r.extra.join(', '))}). Revisalo antes de usar el texto.`:'Verificado: todos los números del texto salen de los datos de la etapa.'}</p>`);
+}
+
 /* ---------- Guardado (solo en este navegador) ---------- */
 function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('etapacierta',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
 async function idbSet(k,v){try{const db=await idb();await new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}catch{}}
@@ -591,7 +633,7 @@ function vArchivos(p){
   const card=d=>{const f=d.f,i=d.i,who=`<div class="eyebrow">${esc(f.provider)} · ${esc(f.name)}</div>`;
     if(d.type==='unit'){const m=f.map[d.k],nz=f.rows.map(r=>r[d.k]).filter(v=>(num(v)??0)>1),sm=[0,.5,.9].map(x=>nz[Math.floor(x*(nz.length-1))]).filter(v=>v!=null).join(', ');
       return`<div class="q">${who}<h3>En la columna «${esc(f.headers[d.k])}» vemos valores como ${esc(sm)}. ¿Es ${FQ[m.field]} en ${UW[m.unit]}?</h3><p style="color:var(--soft)">${m.ai?'<span class="pill">IA</span> ':''}${esc(m.why)}</p>
-      <div class="row">${UNITS[m.field].map(u=>`<button class="btn ${u===m.unit?'pri':''}" data-act="ans" data-i="${i}" data-k="${d.k}" data-u="${esc(u)}">${u===m.unit?'Sí, en '+UW[u]:'No, en '+UW[u]}</button>`).join('')}<button class="btn sm" data-act="ans-skip" data-i="${i}" data-k="${d.k}">No es ${FQ[m.field]}</button></div></div>`}
+      <div class="row">${UNITS[m.field].map(u=>`<button class="btn ${u===m.unit?'pri':''}" data-act="ans" data-i="${i}" data-k="${d.k}" data-u="${esc(u)}">${u===m.unit?'Sí, en '+UW[u]:'No, en '+UW[u]}</button>`).join('')}<button class="btn sm" data-act="ans-skip" data-i="${i}" data-k="${d.k}">No es ${FQ[m.field]}</button>${sampleFn&&!m.ai?`<button class="btn sm" data-act="ai" data-i="${i}" ${S.busy[i]?'disabled':''}>${S.busy[i]?'La IA está mirando el archivo…':'Que lo mire la IA'}</button>`:''}</div></div>`}
     if(d.type==='time')return`<div class="q">${who}<h3>No pudimos leer las fechas de la columna «${esc(f.headers[d.k])}».</h3><p style="color:var(--soft)">Vemos valores como ${esc(f.rows.slice(0,2).map(r=>r[d.k]).join(', '))}. Guardá el archivo con fechas como 2026-12-09 08:00:00 o 09/12/2026 08:00:00 y volvé a subirlo.</p><div class="row"><button class="btn sm" data-act="pick">Subir el archivo corregido</button></div></div>`;
     if(d.type==='need')return`<div class="q">${who}<h3>¿Qué columna tiene ${d.field==='time'?'la fecha y hora':'el caudal de bombeo'}?</h3><label class="row">Columna <select data-need="${d.field}" data-i="${i}"><option value="">Elegí una</option>${f.headers.map((h,k)=>`<option value="${k}">${esc(h)}</option>`).join('')}</select></label></div>`;
     return`<div class="q">${who}<h3>¿A qué etapa corresponde este archivo?</h3><p style="color:var(--soft)">El archivo no trae una columna de etapa.</p><label class="row">Etapa <input type="number" min="1" data-meta="stage" data-f="${i}" style="width:7rem" placeholder="Ej.: 7"></label></div>`};
@@ -661,6 +703,7 @@ function vEtapa(p){
   ${base.F.length?base.F.map(f=>`<section class="card" style="border-color:${COL[f.level]}"><div class="row between" style="margin-bottom:.9rem"><span class="pill ${f.level}">${MARK[f.level]} ${f.level==='bad'?'Grave':'A revisar'}</span>${S.tech?`<span class="eyebrow">${RULES[f.rule]}</span>`:''}</div>
     <div class="three"><div><div class="eyebrow">Qué pasó</div><p style="margin-top:.3rem">${esc(f.plain.what)}</p></div><div><div class="eyebrow">Por qué importa</div><p style="margin-top:.3rem">${esc(f.plain.why)}</p></div><div><div class="eyebrow">Qué hacer</div><p style="margin-top:.3rem">${esc(f.plain.todo)}</p></div></div>
     ${S.tech?`<div class="grid" style="margin-top:1rem">${f.ev.map(([l,v])=>`<div class="mini"><div class="eyebrow">${l}</div><div style="margin-top:.2rem">${esc(v)}</div></div>`).join('')}</div>`:''}</section>`).join(''):`<section class="card" style="border-color:var(--ok)"><h3 class="ok">✓ Todo coincide</h3><p style="margin-top:.4rem">La hora, las unidades, los datos y los totales de esta etapa están bien. La podés usar.</p></section>`}
+  ${aiCard(p,base)}
   <div class="row" style="align-items:stretch">
   <section class="card" style="flex:1 1 34rem"><h3>Cómo se bombeó la etapa</h3><p class="mut" style="font-size:.92rem;margin:.3rem 0 .6rem">Línea verde: presión. Línea ámbar punteada: caudal. Lo marcado en naranja es el problema.</p><div class="fig" id="fig"></div>
   ${S.tech?`<div class="row" style="margin-top:.6rem"><button class="btn sm" data-act="exp-stage">Descargar la etapa normalizada</button></div>`:''}</section>
@@ -781,6 +824,7 @@ document.addEventListener('click',async e=>{
   else if(a==='ans'){const f=p.files[+b.dataset.i],m=f.map[+b.dataset.k];m.unit=b.dataset.u;m.conf='alta';m.why='Confirmado por vos.';m.ai=false;p.res=null;confirmIfClear(f);savePads();render()}
   else if(a==='ans-skip'){const f=p.files[+b.dataset.i],m=f.map[+b.dataset.k];Object.assign(m,{field:'skip',unit:'—',conf:'alta',why:'Indicaste que no es un dato que usemos.',ai:false});p.res=null;confirmIfClear(f);render()}
   else if(a==='ai')aiReview(p,+b.dataset.i);
+  else if(a==='ai-explain'){const q=cur();if(q&&q.res?.[S.sel])aiExplain(q,q.res[S.sel])}
   else if(a==='open'){if(!p)return;S.sel=b.dataset.key;S.fixOn=false;go('etapa')}
   else if(a==='fix'){S.fixOn=!S.fixOn;render()}
   else if(a==='obs'){const k=b.dataset.key;p.observed[k]=!p.observed[k];savePads();render()}
@@ -813,7 +857,7 @@ loadPads();
   try{if(window.claude?.use){const[sm,dl]=await Promise.all([window.claude.use('sample'),window.claude.use('downloads')]);sampleFn=sm;downloads=dl;render();return}}catch{}
   /* Fuera de Claude (por ejemplo, en Vercel): descargas del navegador e IA por la ruta /api/mapeo */
   downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}};
-  try{const r=await fetch('/api/mapeo');const j=await r.json();if(j.enabled)sampleFn={json:async prompt=>{const res=await fetch('/api/mapeo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});const out=await res.json();if(!res.ok)throw{code:res.status===429?'rate_limited':'error',message:out.error};return out.result}}}catch{}
+  try{const r=await fetch('/api/ia');const j=await r.json();if(j.enabled)sampleFn={json:async prompt=>{const res=await fetch('/api/ia',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});const out=await res.json();if(!res.ok)throw{code:res.status===429?'rate_limited':'error',message:out.error};return out.result}}}catch{}
   render();
 })();
 }

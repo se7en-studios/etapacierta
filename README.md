@@ -8,7 +8,7 @@ Prototipo para Vaca Muerta Build (vertical Energía).
 ## Cómo funciona
 
 - `public/index.html`: toda la app (carga, mapeo, reglas, radiografía, investigación y conciliación). Los CSV se procesan en el navegador; no se suben a ningún servidor.
-- `app/api/mapeo/route.js`: ruta que le pide a Claude revisar el mapeo de columnas. Es lo único que usa servidor.
+- `app/api/ia/route.js`: la IA de la app (Claude). Hace dos cosas: entiende columnas de cualquier archivo y explica cada etapa en lenguaje simple. Las reglas hacen todas las cuentas; la IA solo lee esos resultados, y la app avisa si el texto menciona un número que no está en los datos. `app/api/mapeo` queda como alias.
 
 ## Correr en local
 
@@ -17,6 +17,8 @@ npm install
 cp .env.example .env.local   # y pegá tu ANTHROPIC_API_KEY
 npm run dev
 ```
+
+Sin `ANTHROPIC_API_KEY` la app funciona igual y oculta los botones de IA.
 
 Abrí http://localhost:3000 y tocá "Cargar pad de ejemplo".
 
