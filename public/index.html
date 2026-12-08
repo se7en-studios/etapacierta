@@ -86,6 +86,7 @@ body.pres .main,body.pres .land{padding-bottom:8rem}@media(max-width:900px){body
 .ev{display:grid;grid-template-columns:3.4rem 1fr auto;gap:.8rem;align-items:start;padding:.75rem 0;border-top:1px solid var(--line)}.ev .mono{color:var(--soft);font-size:.85rem;padding-top:.15rem}.ev b{display:block}.ev p{color:var(--soft);font-size:.94rem;margin-top:.15rem}.ev.bad b{color:var(--accent-ink)}.ev.warn b{color:#92600a}.ev.info b{color:var(--ink)}
 .kpis.k6{grid-template-columns:repeat(6,minmax(0,1fr))}@media(max-width:1280px){.kpis.k6{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:640px){.kpis.k6{grid-template-columns:repeat(2,minmax(0,1fr))}}
 table.nowrap td,table.nowrap th{white-space:nowrap}
+.sw{display:flex;flex-direction:column;gap:.7rem;padding:1rem;border-radius:1rem;background:var(--s2);border:1px solid var(--line)}.sw.over{background:#fff1ee;border-color:var(--accent)}.sw.over b{color:var(--accent-ink)}
 .bt{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.bt label{display:flex;flex-direction:column;gap:.3rem;font-size:.9rem}.bt .wide{grid-column:1/-1}.bt input,.bt select{width:100%}
 button.link{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-weight:600}
 .cta{background:var(--ink);color:#f5f5f4;border-radius:1.5rem;padding:2.5rem;display:flex;flex-wrap:wrap;gap:1.5rem;align-items:center;justify-content:space-between}
@@ -941,12 +942,17 @@ function vDia(p){const d=dayOf(p);
   ${bitacora(p,d)}
   ${isipCard(p,d)}
   </div></div>`}
+function stopwatch(p,d){const r=p.running;if(!r)return`<div class="sw"><div><b>¿Se paró el set?</b><p class="mut" style="font-size:.9rem">Tocá al parar y otra vez al arrancar. El tiempo se mide solo y te avisamos si pasa de ${S.T.nptMin} min.</p></div><button class="btn pri" data-act="sw-start">Empezó una demora</button></div>`;
+  const m=(Date.now()-r.t)/60000,over=m>=S.T.nptMin;
+  return`<div class="sw ${over?'over':''}" role="status"><div><b>Demora en curso: <span id="swclock" data-t="${r.t}">${durm(m)}</span></b><p style="font-size:.9rem">${over?`Pasó los ${S.T.nptMin} min: ya cuenta como tiempo muerto. Avisale a la operadora.`:`Desde las ${hm(r.t-new Date().getTimezoneOffset()*6e4)}. Elegí la causa:`}</p>
+  <div class="row" style="gap:.35rem;margin-top:.5rem">${CAUSAS.slice(0,8).map(c=>`<button class="btn sm ${r.causa===c?'pri':''}" data-act="sw-cause" data-v="${esc(c)}">${c}</button>`).join('')}</div></div>
+  <div class="row" style="gap:.4rem"><button class="btn pri" data-act="sw-stop">Se retomó el bombeo</button><button class="btn sm" data-act="sw-cancel">Cancelar</button></div></div>`}
 function bitacora(p,d){const ev=p.events||[];
-  return`<section class="card"><h3>Bitácora de campo</h3><p class="mut" style="font-size:.92rem;margin:.3rem 0 .8rem">Lo que pasó en locación y no queda en los archivos: la causa de cada demora. Se carga en 20 segundos desde el celular y alimenta el parte.</p>
+  return`<section class="card"><h3>Bitácora de campo</h3><p class="mut" style="font-size:.92rem;margin:.3rem 0 .8rem">Lo que pasó en locación y no queda en los archivos: la causa de cada demora. Se carga en segundos desde el celular, ${navigator.onLine===false?'<b>sin señal: se guarda en este equipo</b>':'funciona sin señal'} y alimenta el parte.</p>${stopwatch(p,d)}<details style="margin-top:.8rem"><summary>Cargar una demora a mano</summary>
   <div class="bt"><label>Pozo<select id="bt-pozo">${d.wells.map(w=>`<option>${esc(w)}</option>`).join('')}</select></label><label>Etapa<input id="bt-etapa" type="number" min="1" placeholder="Ej.: 23"></label>
   <label class="wide">Causa<select id="bt-causa">${CAUSAS.map(c=>`<option>${c}</option>`).join('')}</select></label><label>Minutos<input id="bt-min" type="number" min="0" placeholder="Ej.: 45"></label>
   <label class="wide">Nota<input id="bt-nota" placeholder="Ej.: se cambió el cabezal de la bomba 3"></label></div>
-  <div class="row" style="margin-top:.7rem"><button class="btn pri" data-act="bt-add">Registrar</button></div>
+  <div class="row" style="margin-top:.7rem"><button class="btn pri" data-act="bt-add">Registrar</button></div></details>
   ${ev.length?`<div style="margin-top:.8rem">${ev.slice().reverse().map(e=>`<div class="row between" style="padding:.55rem 0;border-top:1px solid var(--line);gap:.5rem;flex-wrap:nowrap"><span><b>${esc(e.causa)}</b>${e.min?` · ${durm(+e.min)}`:''}<br><span class="mut" style="font-size:.88rem">${esc([e.pozo&&`Pozo ${e.pozo}`,e.etapa&&`etapa ${e.etapa}`,e.nota].filter(Boolean).join(' · '))}</span></span><button class="btn sm" data-act="bt-del" data-id="${esc(e.id)}" aria-label="Borrar">Borrar</button></div>`).join('')}</div>`:''}</section>`}
 function dayFacts(p,d){const L=[],E=dayEvents(p,d);
   L.push(`Pad: ${p.name}. Pozos: ${d.wells.join(', ')}. Período: ${dtl(d.t0)} a ${dtl(d.t1)} (${nf(d.spanH,1)} h).`);
@@ -1262,7 +1268,11 @@ document.addEventListener('click',async e=>{
   else if(a==='ai-claim'){const pr=b.dataset.v,its=allItems().filter(i=>i.prov===pr&&(!S.fEmp||i.prov===S.fEmp)&&(!S.fPad||i.pad.id===S.fPad)&&stOf(i)==='pendiente');if(its.length)aiClaim(pr,its)}
   else if(a==='ai-ops'){aiOps()}
   else if(a==='ai-day'){const q=cur();if(q&&ensure(q))aiDay(q)}
-  else if(a==='bt-add'){const q=cur();if(!q)return;const v=id=>document.getElementById(id)?.value?.trim()||'';const e={id:'e'+Date.now().toString(36),t:Date.now(),pozo:v('bt-pozo'),etapa:v('bt-etapa'),causa:v('bt-causa'),min:v('bt-min'),nota:v('bt-nota').slice(0,200)};q.events=[...(q.events||[]),e];q.updatedAt=Date.now();savePads();render()}
+  else if(a==='bt-add'){const q=cur();if(!q)return;const v=id=>document.getElementById(id)?.value?.trim()||'';const e={id:'e'+Date.now().toString(36),t:Date.now()-new Date().getTimezoneOffset()*6e4,pozo:v('bt-pozo'),etapa:v('bt-etapa'),causa:v('bt-causa'),min:v('bt-min'),nota:v('bt-nota').slice(0,200)};q.events=[...(q.events||[]),e];q.updatedAt=Date.now();savePads();render()}
+  else if(a==='sw-start'){const q=cur();if(!q)return;q.running={t:Date.now(),causa:'',pozo:document.getElementById('bt-pozo')?.value||''};S.swWarned=false;try{Notification?.permission==='default'&&Notification.requestPermission()}catch{}savePads();render()}
+  else if(a==='sw-cause'){const q=cur();if(q?.running){q.running.causa=b.dataset.v;savePads();render()}}
+  else if(a==='sw-cancel'){const q=cur();if(q){delete q.running;savePads();render()}}
+  else if(a==='sw-stop'){const q=cur();if(!q?.running)return;const r=q.running,min=Math.max(1,Math.round((Date.now()-r.t)/60000));q.events=[...(q.events||[]),{id:'e'+Date.now().toString(36),t:r.t-new Date().getTimezoneOffset()*6e4,pozo:r.pozo,etapa:'',causa:r.causa||'Sin causa registrada',min:String(min),nota:'Medido con el cronómetro de la bitácora.'}];delete q.running;q.updatedAt=Date.now();savePads();render()}
   else if(a==='bt-del'){const q=cur();if(!q)return;q.events=(q.events||[]).filter(e=>e.id!==b.dataset.id);savePads();render()}
   else if(a==='dl-dia'){const q=cur(),d=q&&dayOf(q);if(!d)return;const H=['pozo','etapa','inicio','fin','bombeo_min','arena_t','arena_prog_t','arena_pct','fluido_m3','fluido_prog_m3','caudal_bpm','caudal_prog_bpm','presion_max_psi','presion_max_adm_psi','isip_psi','ejecucion','dato','observaciones'];
     const rows=d.st.map(({s,a:x,b:y})=>{const e=s.ex||{},D=e.D||{};return[s.well,s.n,fa(x),fa(y),e.pumpMin?.toFixed(0),s.sand.toFixed(1),D.sand??'',e.sandPct?.toFixed(0)??'',s.vol.toFixed(0),D.vol??'',e.qMed?.toFixed(0),D.rate??'',e.pMax?.toFixed(0),e.plim??'',e.isip?.toFixed(0)??'',e.status?XW[e.status]:'',SW[s.kind],s.pa?.obs||'']});
@@ -1297,6 +1307,8 @@ document.addEventListener('change',e=>{const s=e.target,p=cur();
   if(s.dataset.w==='field'){m.field=s.value;m.unit=UNITS[s.value][0]}else m.unit=s.value;
   m.conf='alta';m.why='Elegido por vos.';m.ai=false;p.res=null;confirmIfClear(f);render()});
 fileIn.onchange=()=>{const p=cur();if(p)readFiles(p,[...fileIn.files]);fileIn.value=''};
+setInterval(()=>{const el=document.getElementById('swclock');if(!el)return;const m=(Date.now()+0-+el.dataset.t)/60000;el.textContent=durm(m);
+  if(m>=S.T.nptMin&&!S.swWarned){S.swWarned=true;try{navigator.vibrate?.([300,150,300])}catch{}try{if(Notification?.permission==='granted')new Notification('EtapaCierta: demora larga',{body:`El set lleva ${Math.round(m)} min parado.`})}catch{}render()}},15000);
 render();
 loadPads();
 (async()=>{
