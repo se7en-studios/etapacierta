@@ -112,7 +112,7 @@ button.link{background:none;border:0;padding:0;font:inherit;color:var(--ink);tex
 .side .foot button{min-height:2.6rem;border:1px solid var(--line);border-radius:.7rem;background:var(--s1);color:var(--soft);font:inherit;font-size:.9rem;cursor:pointer;text-align:left;padding:0 .8rem}
 .side .foot button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
 .main{padding:clamp(1.1rem,2.2vw,2.25rem) clamp(16px,2.6vw,48px) 4rem;width:100%;display:flex;flex-direction:column;gap:1.4rem}
-.crumb{display:flex;gap:.5rem;align-items:center;font-size:.92rem;color:var(--mut)}.crumb button{background:none;border:0;padding:0;font:inherit;color:var(--mut);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.crumb{display:flex;gap:.5rem;align-items:center;font-size:.92rem;color:var(--mut)}.crumb button{background:none;border:0;padding:.6rem .2rem;min-height:44px;font:inherit;color:var(--mut);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .tabs{display:flex;gap:.25rem;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}.tabs button{white-space:nowrap;flex-shrink:0}@media(max-width:900px){.tabs{overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent)}}
 .tabs button{min-height:2.75rem;padding:0 .9rem;border:0;border-bottom:2px solid transparent;background:none;font:inherit;color:var(--mut);cursor:pointer}
 .tabs button[aria-current=page]{color:var(--ink);border-bottom-color:var(--accent)}
@@ -302,6 +302,10 @@ async function aiVecino(p){const key='off|'+p.id,facts=offFacts(p);S.ai[key]={bu
   try{const out=await sampleFn.json(prompt,{modelTier:'default'});if(!out||!out.resumen)throw new Error('formato');const pick=k=>String(out[k]??'').slice(0,700);
     const r={resumen:pick('resumen'),prioridad:pick('prioridad'),descartar:pick('descartar'),pedir:pick('pedir')};r.extra=numbersOut(Object.values(r).join(' '),facts);S.ai[key]=r}
   catch(e){S.ai[key]={error:e?.code==='offline'?'La IA no está disponible y no hay una respuesta guardada para esto.':'La IA no respondió. Probá de nuevo.'}}render()}
+function vecCard(p,d){if(!p.offset?.pts?.length)return'';const R=offRows(p).filter(r=>d.st.some(x=>x.s.key===r.s.key)),c=k=>R.filter(r=>r.v===k);const inv=c('investigar'),dud=c('dudosa'),lev=c('leve');
+  return`<section class="card"><div class="row between"><h3>Pozo vecino ${esc(p.offset.name)}</h3><button class="btn sm" data-act="go" data-to="vecino">Ver detalle</button></div>
+  <p style="margin-top:.5rem">${inv.length?`<b class="hl">${inv.length} respuesta${inv.length>1?'s':''} para investigar</b>: ${inv.map(r=>`${esc(label(p,r.s))} (+${nf(r.rise,0)} psi)`).join(', ')}.`:'Ninguna respuesta para investigar.'}${dud.length?` ${dud.length} con otra explicación posible (${dud.map(r=>esc(label(p,r.s))).join(', ')}).`:''}${lev.length?` ${lev.length} leve${lev.length>1?'s':''}.`:''}</p>
+  <p class="mut" style="font-size:.88rem;margin-top:.4rem">Una subida aislada no prueba comunicación ni daño. ${p.offMan?'':'Falta el registro de maniobras del vecino para descartar causas locales.'}</p></section>`}
 function vVecino(p){if(!ensure(p))return padHead(p,'vecino');const O=p.offset;
   if(!O?.pts?.length)return padHead(p,'vecino')+`<section class="card"><h2>Pozo vecino</h2><p style="color:var(--soft);margin-top:.5rem">Subí el monitoreo de presión del pozo vecino (fecha y hora, pozo, presión) y, si lo tenés, el registro de sus maniobras (cierres, aperturas, cambios de orificio). Shale.ai cruza cada respuesta con las etapas y con todo lo que pasó en ese momento.</p></section>`;
   const R=offRows(p),q=offQ(p),a=S.ai['off|'+p.id],cnt=k=>R.filter(r=>r.v===k).length;
@@ -1117,6 +1121,7 @@ function vDia(p){const d=dayOf(p);
   ${lostCard(p,d)}
   ${gapCard(p,d)}
   ${wlCard(p,d)}
+  ${vecCard(p,d)}
   ${bitacora(p,d)}
   ${isipCard(p,d)}
   </div></div>`}
@@ -1443,7 +1448,7 @@ function drawChart(){
     const pl=base.pa?[base.pa.start,base.pa.end].filter(Boolean).map(t=>`<line x1="${x(t)}" x2="${x(t)}" y1="${Tp}" y2="${H-B}" stroke="rgba(10,10,11,.35)" stroke-dasharray="3 5"/>`).join(''):'';
     const small=W<520;
     box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Presión y caudal de ${esc(label(p,a))}">${pl}<line x1="${L}" x2="${W-Rt}" y1="${H-B}" y2="${H-B}" stroke="rgba(10,10,11,.3)"/>${marks}
-    <path d="${path('p',yp)}" stroke="#15803d" stroke-width="2" fill="none"/><path d="${path('q',yq)}" stroke="#c98a12" stroke-width="2.5" stroke-dasharray="7 4" fill="none"/>${(()=>{const O=(p.offset?.pts||[]).filter(v=>v.t>=t0&&v.t<=t1);return O.length>1?`<path d="${O.map((v,i)=>(i?'L':'M')+x(v.t).toFixed(1)+' '+yp(v.p).toFixed(1)).join('')}" stroke="#3b82f6" stroke-width="2" stroke-dasharray="3 3" fill="none"/>`:''})()}
+    <path d="${path('p',yp)}" stroke="#15803d" stroke-width="2" fill="none"/><path d="${path('q',yq)}" stroke="#c98a12" stroke-width="2.5" stroke-dasharray="7 4" fill="none"/>${(()=>{const O=(p.offset?.pts||[]).filter(v=>v.t>=t0&&v.t<=t1);return O.length>1?`<path d="${O.map((v,i)=>(i?'L':'M')+x(v.t).toFixed(1)+' '+yp(v.p).toFixed(1)).join('')}" stroke="#3b82f6" stroke-width="2" stroke-dasharray="3 3" fill="none"/>`:''})()}${(p.offMan||[]).filter(m=>m.t>=t0&&m.t<=t1).map(m=>`<g><title>Pozo vecino: ${esc(m.ev)} (${hm(m.t)})</title><line x1="${x(m.t).toFixed(1)}" x2="${x(m.t).toFixed(1)}" y1="${Tp}" y2="${H-18}" stroke="#3b82f6" stroke-width="1.5"/><text x="${(x(m.t)+4).toFixed(1)}" y="${Tp+26}" fill="#1d4ed8" font-family="${MF}" font-size="11">vecino: ${esc(m.ev.slice(0,28))}</text></g>`).join('')}
     <text x="4" y="${Tp+12}" fill="#5f5f65" font-family="${MF}" font-size="11">${small?'':nf(pm,0)+' '}psi</text><text x="${W-4}" y="${Tp+12}" fill="#5f5f65" font-family="${MF}" font-size="11" text-anchor="end">${small?'':nf(qm,0)+' '}bbl/min</text>
     <text x="${L}" y="${H-6}" fill="#5f5f65" font-family="${MF}" font-size="11">${hm(t0)}</text><text x="${W-Rt}" y="${H-6}" fill="#5f5f65" font-family="${MF}" font-size="11" text-anchor="end">${hm(t1)}</text></svg>`};
   chartRO?.disconnect();chartRO=new ResizeObserver(draw);chartRO.observe(box);
