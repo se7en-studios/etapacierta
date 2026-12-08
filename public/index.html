@@ -1414,12 +1414,14 @@ async function cloudInvite(email,role){if(!C.orgId)return;const r=db().collectio
 function padCloud(p){const d=dayOf(p),st={};for(const[k,v]of Object.entries(S.status))if(k.startsWith(p.id+'|'))st[k]=v;
   return{name:p.name,updatedAt:p.updatedAt||Date.now(),by:C.user.email,events:p.events||[],running:p.running||null,status:st,summary:d?{n:d.n,wells:d.wells,pumpH:+d.pumpH.toFixed(2),spanH:+d.spanH.toFixed(2),eff:Math.round(d.eff),deadMin:Math.round(d.deadMin),so:d.so,sandPct:d.sandDes?Math.round(d.sandAct/d.sandDes*100):null,t0:d.t0,t1:d.t1,prov:[...new Set(d.st.map(x=>x.s.provider))]}:null,stages:d?d.st.map(({s,a,b})=>({w:s.well,n:s.n,a,b,sand:Math.round(s.sand),des:s.ex?.D?.sand??null,st:s.ex?.status||null,kind:s.kind,isip:s.ex?.isip?Math.round(s.ex.isip):null,t:(s.ex?.items||[]).map(x=>x.t).join('; ')})):[]}}
 let pushT=null;function cloudPush(now){if(!C.orgId)return;clearTimeout(pushT);pushT=setTimeout(async()=>{try{const col=db().collection('orgs').doc(C.orgId).collection('pads');for(const p of S.pads.filter(p=>!p.demo||p.shared))await col.doc(p.id).set(padCloud(p),{merge:true})}catch(e){C.err='No se pudo sincronizar: '+(e.code||e.message);render()}},now?0:1500)}
-function cloudListen(){C.unsub=db().collection('orgs').doc(C.orgId).collection('pads').onSnapshot(q=>{let ch=false;
+function cloudListen(){auditListen();C.unsub=db().collection('orgs').doc(C.orgId).collection('pads').onSnapshot(q=>{let ch=false;
   ch=true;q.forEach(doc=>{const r=doc.data();C.remote[doc.id]=r;const p=S.pads.find(x=>x.id===doc.id);if(!p)return;
     const ids=new Set((p.events||[]).map(e=>e.id)),add=(r.events||[]).filter(e=>!ids.has(e.id));if(add.length){p.events=[...(p.events||[]),...add].sort((a,b)=>a.t-b.t);ch=true}
     if(r.running&&(!p.running||r.running.t!==p.running.t)){p.running=r.running;ch=true}else if(!r.running&&p.running&&r.updatedAt>(p.updatedAt||0)){delete p.running;ch=true}
     for(const[k,v]of Object.entries(r.status||{}))if(S.status[k]!==v){S.status[k]=v;ch=true}});
   if(ch){lsSet('ec-estado',S.status),cloudPush();idbSet('pads',S.pads.map(p=>({id:p.id,name:p.name,demo:!!p.demo,createdAt:p.createdAt,updatedAt:p.updatedAt,raw:p.raw,observed:p.observed,events:p.events||[],running:p.running||null})))}render()},e=>{C.err='Se cortó la sincronización: '+(e.code||e.message);render()})}
+function cloudLog(what){try{if(C.fb&&C.user&&C.orgId)db().collection('orgs').doc(C.orgId).collection('audit').add({at:Date.now(),by:C.user.email,what:String(what).slice(0,200)}).catch(()=>{})}catch{}}
+function auditListen(){try{C.unsubA?.();C.unsubA=db().collection('orgs').doc(C.orgId).collection('audit').orderBy('at','desc').limit(15).onSnapshot(q=>{C.audit=[];q.forEach(d=>C.audit.push(d.data()));render()},()=>{})}catch{}}
 function cloudCard(){const ROLES=[['ingeniero','Ingeniero de completación'],['companyman','Company man'],['costos','Control de costos'],['gerencia','Gerencia']];
   if(!C.ok)return`<section class="card"><h2>Equipo en la nube</h2><p style="color:var(--soft);margin-top:.5rem">Para compartir la bitácora, los reclamos y el parte con tu equipo, abrí la app en <b>shaleai.vercel.app</b> e ingresá con Google. Acá todo queda guardado en este navegador.</p></section>`;
   if(!C.fb)return`<section class="card"><h2>Equipo en la nube</h2><p class="mut" style="margin-top:.5rem">${C.err||'Conectando…'}</p></section>`;
@@ -1433,7 +1435,7 @@ function cloudCard(){const ROLES=[['ingeniero','Ingeniero de completación'],['c
   <div style="margin-top:.8rem">${Object.entries(m).map(([uid,r])=>`<div class="row between" style="padding:.45rem 0;border-top:1px solid var(--line)"><span>${esc(names[uid]||(uid===C.user.uid?C.user.email:'Miembro'))}</span><span class="pill">${esc((ROLES.find(x=>x[0]===r)||[0,r==='admin'?'Administrador':r])[1])}</span></div>`).join('')}
   ${(C.org.invites||[]).map(e=>`<div class="row between" style="padding:.45rem 0;border-top:1px solid var(--line)"><span>${esc(e)}</span><span class="pill warn">Invitado</span></div>`).join('')}</div>
   <div class="row" style="margin-top:.9rem;gap:.5rem"><input id="fb-mail" type="email" placeholder="mail@operadora.com" style="flex:1;min-width:12rem"><select id="fb-role">${ROLES.map(([r,l])=>`<option value="${r}">${l}</option>`).join('')}</select><button class="btn pri" data-act="fb-invite">Invitar</button></div>
-  <p class="mut" style="font-size:.88rem;margin-top:.6rem">Se comparten la bitácora, el cronómetro de demoras, el estado de los reclamos y el resumen de cada pad. Los pads de ejemplo no se suben.</p></section>`}
+  <p class="mut" style="font-size:.88rem;margin-top:.6rem">Se comparten la bitácora, el cronómetro de demoras, el estado de los reclamos y el resumen de cada pad. Los pads de ejemplo no se suben.</p>${(C.audit||[]).length?`<h3 style="margin-top:1.1rem">Registro de cambios</h3><p class="mut" style="font-size:.85rem">Quién hizo qué y cuándo. No se puede borrar.</p><div style="margin-top:.4rem">${C.audit.map(a=>`<div style="padding:.35rem 0;border-top:1px solid var(--line);font-size:.9rem"><span class="mono mut">${new Date(a.at).toLocaleString('es-AR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span> · <b>${esc(a.by||'')}</b> ${esc(a.what||'')}</div>`).join('')}</div>`:''}</section>`}
 function vAjustes(){
   const nf2=Object.keys(lsGet('ec-formatos',{})).length;
   return`<div class="eyebrow">Ajustes</div><h1>Ajustes</h1>
@@ -1550,7 +1552,7 @@ document.addEventListener('click',async e=>{
   else if(a==='open'){if(!p)return;S.hl=null;S.sel=b.dataset.key;S.fixOn=false;go('etapa')}
   else if(a==='fix'){S.fixOn=!S.fixOn;render()}
   else if(a==='obs'){const k=b.dataset.key;p.observed[k]=!p.observed[k];savePads();render()}
-  else if(a==='st'){S.status[b.dataset.id]=b.dataset.v;lsSet('ec-estado',S.status),cloudPush();render()}
+  else if(a==='st'){S.status[b.dataset.id]=b.dataset.v;{const it=allItems().find(x=>x.id===b.dataset.id);cloudLog(`marcó como «${b.dataset.v}» el reclamo de ${it?`${it.lab} (${it.prov}, ${it.pad.name})`:'un pad'}`)}lsSet('ec-estado',S.status),cloudPush();render()}
   else if(a==='sendall'){for(const i of allItems())if(i.prov===b.dataset.v&&stOf(i)==='pendiente'&&(!S.fPad||i.pad.id===S.fPad))S.status[i.id]='enviado';lsSet('ec-estado',S.status),cloudPush();render()}
   else if(a==='filter-emp'){S.fEmp=b.dataset.v;S.fPad='';go('recl')}
   else if(a==='clear-filter'){S.fEmp='';S.fPad='';render()}
