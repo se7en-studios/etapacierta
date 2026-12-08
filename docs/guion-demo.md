@@ -6,7 +6,7 @@ La idea en una frase: **Shale.ai es el auditor de la operadora: lee los archivos
 
 ## Antes de empezar
 
-- Abrir https://etapacierta.vercel.app en la computadora, con el sonido activado.
+- Abrir https://shaleai.vercel.app en la computadora, con el sonido activado.
 - Hacer una pasada completa del Modo presentación para confirmar que la IA responde.
 - Tener el celular con la app abierta en **Campo**, por si se usa el cierre opcional.
 - Si se cae la red, la app sigue: usa las respuestas y los audios guardados y lo indica con el rótulo "Respuesta guardada".

@@ -3,7 +3,7 @@
 **El parte de fractura de cada mañana, armado y verificado por la IA.**
 Copiloto para ingenieros de completación en Vaca Muerta: junta lo que exporta el data van, el programa de fractura, el parte, el certificado y la presión del pozo vecino, y dice qué pasó en el día, qué etapa no salió como se diseñó, qué dato no es confiable y qué arena no hay que pagar.
 
-Demo: https://etapacierta.vercel.app · Hecho por Se7en Studio para Vaca Muerta Build (9/12/2026).
+Demo: https://shaleai.vercel.app · Hecho por Se7en Studio para Vaca Muerta Build (9/12/2026).
 
 ## Qué resuelve
 
@@ -53,7 +53,7 @@ Demo: https://etapacierta.vercel.app · Hecho por Se7en Studio para Vaca Muerta 
 - `public/voces.html`: página interna para escuchar las voces de la cuenta de ElevenLabs con un texto del parte y elegir cuál usar (la elegida se carga en `ELEVENLABS_VOICE_ID`).
 - `public/demo-audio/`: audios guardados del parte de los pads de ejemplo, para cuando no hay red (`index.json` lista las claves).
 - `firestore.rules`: reglas de seguridad de Firestore (cada operadora ve solo lo suyo).
-- Firebase: proyecto `etapacierta`, Firestore en `southamerica-east1`, Auth con Google, dominio `etapacierta.vercel.app` autorizado.
+- Firebase: proyecto `etapacierta`, Firestore en `southamerica-east1`, Auth con Google, dominio `shaleai.vercel.app` autorizado.
 - Datos locales en IndexedDB; ejemplos generados a escala real (≈250 t y ≈1.400 m³ por etapa, 95–100 bpm, 9.000–10.500 psi).
 
 ## Puesta en marcha
