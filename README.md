@@ -63,6 +63,7 @@ Los umbrales de las reglas y el índice de confianza son propuestas a validar co
 - **Entiende cualquier archivo:** mapea columnas y unidades de cada empresa de servicio.
 - **Explica cada etapa:** qué pasó, por qué importa y qué pedir.
 - **Resumen del pad:** por dónde empezar y una frase para el jefe.
-- **Redacta el reclamo** para cada empresa.
+- **Redacta el reclamo** para cada empresa, con asunto y evidencia.
+- **Responde preguntas** sobre el pad en lenguaje común, con atajos a las etapas que menciona.
 
 Las reglas hacen las cuentas, la IA las explica y la app marca cualquier número del texto que no esté en los datos.
