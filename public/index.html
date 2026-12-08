@@ -1243,8 +1243,44 @@ function stopwatch(p,d){const r=p.running;if(!r)return`<div class="sw"><div><b>�
   return`<div class="sw ${over?'over':''}" role="status"><div><b>Demora en curso: <span id="swclock" data-t="${r.t}">${durm(m)}</span></b><p style="font-size:.9rem">${over?`Pasó los ${S.T.nptMin} min: ya cuenta como tiempo muerto. Avisale a la operadora.`:`Desde las ${hm(r.t-new Date().getTimezoneOffset()*6e4)}. Elegí la causa:`}</p>
   <div class="row" style="gap:.35rem;margin-top:.5rem">${CAUSAS.slice(0,8).map(c=>`<button class="btn sm ${r.causa===c?'pri':''}" data-act="sw-cause" data-v="${esc(c)}">${c}</button>`).join('')}</div></div>
   <div class="row" style="gap:.4rem"><button class="btn pri" data-act="sw-stop">Se retomó el bombeo</button><button class="btn sm" data-act="sw-cancel">Cancelar</button></div></div>`}
+/* ---------- Toma de datos con IA: la demora, contada con palabras ----------
+   El company man escribe o dicta qué pasó, o pega los mensajes del grupo, y la IA lo deja como filas de la bitácora
+   (pozo, etapa, hora, causa y minutos). La app revisa que la hora y los minutos figuren en el texto, y nada se guarda
+   hasta que la persona lo confirma. */
+const btSR=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
+let btRec=null;
+function btDictar(){const SR=btSR(),ta=document.getElementById('bt-libre');if(!SR||!ta)return;if(btRec){btRec.stop();return}
+  const r=btRec=new SR(),lab=on=>{const b=document.getElementById('bt-mic');if(b)b.textContent=on?'Detener el dictado':'Dictar'};r.lang='es-AR';r.interimResults=false;r.continuous=true;
+  r.onresult=e=>{const t=document.getElementById('bt-libre');if(!t)return;for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)t.value=(t.value+' '+e.results[i][0].transcript).trim()};
+  r.onend=r.onerror=()=>{btRec=null;lab(false)};try{r.start();lab(true)}catch{btRec=null;lab(false)}}
+/* Un ejemplo armado con las demoras del propio pad, escrito como se escribe en el grupo. */
+function btEjemplo(p){const d=dayOf(p);if(!d)return'';const L=d.dead.slice(0,2).map(g=>`[${hm(g.a)}] Se paró el set antes de ${label(p,g.to)}. ${g.obs||'Todavía no sabemos por qué.'} Retomamos ${hm(g.b)}, fueron ${Math.round(g.min)} minutos.`);
+  const pa=d.st.find(x=>x.s.ex?.pauseMin);if(pa)L.push(`En ${label(p,pa.s)} hubo que parar ${Math.round(pa.s.ex.pauseMin)} minutos. ${pa.s.pa?.obs||''}`.trim());
+  return L.join('\n')||'[14:20] Se paró el set por cavitación del blender, estuvimos 15 minutos.'}
+async function aiBitacora(p,txt){const d=dayOf(p);txt=String(txt||'').trim().slice(0,4000);if(!d||!txt||!sampleFn)return;S.btIA={pad:p.id,busy:true,txt};render();
+  const prompt=`Sos el company man de un set de fractura en Vaca Muerta. Abajo hay un texto libre: una nota dictada o mensajes pegados del grupo de WhatsApp. Sacá de ahí las demoras o paradas del bombeo y devolvelas como filas de la bitácora.\nReglas estrictas:\n- Usá SOLO lo que dice el texto. No inventes pozos, etapas, horas ni minutos: si un dato no está, dejalo vacío ("").\n- Una fila por demora. Si el texto no habla de ninguna demora o parada, devolvé un array vacío.\n- "causa" tiene que ser EXACTAMENTE una de estas: ${CAUSAS.join(' | ')}.\n- "pozo" tiene que ser uno de estos o "": ${d.wells.join(', ')}. "etapa" es un número o "".\n- "hora" es la hora en que empezó la demora, como HH:MM de 24 horas, o "". Copiala tal como figura en el texto: no la calcules. "minutos" es cuánto duró, en minutos, como número, o "".\n- "nota" son hasta 20 palabras con lo que pasó, en castellano simple y sin agregar nada que no esté en el texto.\nRespondé SOLO un array JSON de objetos {"pozo","etapa","hora","minutos","causa","nota"}.\n\nEtapas del pad, para ubicarte: ${d.st.map(({s,a})=>`${s.well} etapa ${s.n} (empezó ${hm(a)})`).join('; ')}.\n\nTexto:\n${txt}`;
+  try{const out=await sampleFn.json(prompt,{modelTier:'default'});if(!Array.isArray(out))throw new Error('formato');
+    const str=(x,n)=>String(x??'').trim().slice(0,n),has=re=>new RegExp(re,'i').test(txt);
+    const items=out.slice(0,20).map(o=>{const h=str(o?.hora,5),hora=/^\d{1,2}:\d{2}$/.test(h)?h.padStart(5,'0'):'',mn=str(o?.minutos,6),min=mn!==''&&isFinite(+mn)&&+mn>0?String(Math.round(+mn)):'',et=str(o?.etapa,4),po=str(o?.pozo,30),ca=str(o?.causa,60);
+      const it={pozo:d.wells.includes(po)?po:'',etapa:/^\d+$/.test(et)&&+et>0?String(+et):'',hora,min,causa:CAUSAS.includes(ca)?ca:'Otro',nota:str(o?.nota,200)};
+      const hh=hora&&+hora.slice(0,2),mm=hora&&hora.slice(3),okH=!hora||has(`(^|\\D)0?${hh}\\s?[:.h]\\s?${mm}(\\D|$)`)||(mm==='00'&&has(`(^|\\D)0?${hh}\\s?(hs|h|horas)(\\W|$)`)),okM=!min||has(`(^|\\D)${min}(\\D|$)`);
+      it.warn=[!okH&&'la hora',!okM&&'los minutos'].filter(Boolean);return it});
+    S.btIA={pad:p.id,txt,items,saved:!!out.__saved}
+  }catch(e){S.btIA={pad:p.id,txt,err:e?.code==='rate_limited'?'La IA está ocupada. Probá de nuevo en un minuto.':e?.code==='offline'?'La IA no está disponible ahora. Cargá la demora a mano, acá abajo.':'La IA no pudo ordenar el texto. Probá de nuevo o cargá la demora a mano.'}}
+  render()}
+function btIASave(p){const X=S.btIA,d=dayOf(p);if(!X?.items?.length||X.pad!==p.id)return;const now=Date.now()-new Date().getTimezoneOffset()*6e4,day0=Math.floor((d?d.t0:now)/864e5)*864e5;
+  const evs=X.items.map((it,i)=>{let t=now;if(it.hora){t=day0+(+it.hora.slice(0,2))*36e5+(+it.hora.slice(3))*6e4;if(d&&t<d.t0-36e5)t+=864e5}return{id:'e'+(Date.now()+i).toString(36),t,pozo:it.pozo,etapa:it.etapa,causa:it.causa,min:it.min,nota:it.nota,ia:true}});
+  p.events=[...(p.events||[]),...evs];p.updatedAt=Date.now();S.btIA=null;savePads();render()}
+function btIA(p){if(!sampleFn)return'';const X=S.btIA&&S.btIA.pad===p.id?S.btIA:null;
+  const row=it=>`<p style="padding:.45rem 0;border-top:1px solid var(--line)"><b>${esc([it.hora,[it.pozo,it.etapa&&`etapa ${it.etapa}`].filter(Boolean).join(', ')].filter(Boolean).join(' · ')||'Sin hora ni etapa')}</b> · ${esc(it.causa)}${it.min?` · ${esc(it.min)} min`:''}${it.nota?`<br><span class="mut" style="font-size:.9rem">${esc(it.nota)}</span>`:''}${it.warn.length?`<br><span style="font-size:.85rem;color:var(--accent-ink)">Atención: ${it.warn.join(' y ')} no figura${it.warn.length>1?'n':''} así en el texto. Revisalo antes de guardar.</span>`:''}</p>`;
+  const list=!X?.items?'':X.items.length?`<div style="margin-top:.7rem"><div class="eyebrow" style="margin-bottom:.3rem">Esto entendió la IA · revisalo antes de guardar</div>${X.items.map(row).join('')}
+    <div class="row" style="margin-top:.6rem"><button class="btn pri" data-act="bt-ia-ok">Guardar ${X.items.length>1?`las ${X.items.length} demoras`:'la demora'} en la bitácora</button><button class="btn sm" data-act="bt-ia-no">Descartar</button>${savedTag(X)}</div></div>`:`<p role="status" class="mut" style="margin-top:.6rem">La IA no encontró ninguna demora en ese texto.</p>`;
+  return`<div style="margin-top:.9rem;padding:.9rem 1rem;border:1px solid var(--line2);border-radius:1rem"><div class="eyebrow" style="margin-bottom:.35rem">IA · toma de datos</div><b>Contalo con tus palabras</b>
+  <p class="mut" style="font-size:.9rem;margin:.2rem 0 .6rem">Escribí o dictá qué pasó, o pegá los mensajes del grupo. La IA lo deja como filas de la bitácora, con pozo, etapa, causa y minutos, y vos confirmás antes de guardar.</p>
+  <textarea id="bt-libre" aria-label="Qué pasó, con tus palabras" style="min-height:5.5rem" placeholder="Ej.: se paró el set 14:20 por cavitación del blender en el N-2 etapa 20, estuvimos 15 minutos">${esc(X?.txt||'')}</textarea>
+  <div class="row" style="margin-top:.5rem"><button class="btn pri" data-act="bt-ia" ${X?.busy?'disabled':''}>${X?.busy?'Ordenando…':'Que lo ordene la IA'}</button>${btSR()?'<button class="btn sm" id="bt-mic" data-act="bt-mic">Dictar</button>':''}<button class="btn sm" data-act="bt-ej">Usar un ejemplo</button>${X?.err?`<span role="alert" style="color:var(--accent-ink);font-size:.9rem">${esc(X.err)}</span>`:''}</div>${list}</div>`}
 function bitacora(p,d){const ev=p.events||[];
-  return`<section class="card"><h3>Bitácora de campo</h3><p class="mut" style="font-size:.92rem;margin:.3rem 0 .8rem">Lo que pasó en locación y no queda en los archivos: la causa de cada demora. Se carga en segundos desde el celular, ${navigator.onLine===false?'<b>sin señal: se guarda en este equipo</b>':'funciona sin señal'} y alimenta el parte.</p>${stopwatch(p,d)}<details style="margin-top:.8rem"><summary>Cargar una demora a mano</summary>
+  return`<section class="card"><h3>Bitácora de campo</h3><p class="mut" style="font-size:.92rem;margin:.3rem 0 .8rem">Lo que pasó en locación y no queda en los archivos: la causa de cada demora. Se carga en segundos desde el celular, ${navigator.onLine===false?'<b>sin señal: se guarda en este equipo</b>':'funciona sin señal'} y alimenta el parte.</p>${stopwatch(p,d)}${btIA(p)}<details style="margin-top:.8rem"><summary>Cargar una demora a mano</summary>
   <div class="bt"><label>Pozo<select id="bt-pozo">${d.wells.map(w=>`<option>${esc(w)}</option>`).join('')}</select></label><label>Etapa<input id="bt-etapa" type="number" min="1" placeholder="Ej.: 23"></label>
   <label class="wide">Causa<select id="bt-causa">${CAUSAS.map(c=>`<option>${c}</option>`).join('')}</select></label><label>Minutos<input id="bt-min" type="number" min="0" placeholder="Ej.: 45"></label>
   <label class="wide">Nota<input id="bt-nota" placeholder="Ej.: se cambió el cabezal de la bomba 3"></label></div>
@@ -1481,7 +1517,7 @@ async function warmDemo(){if(!sampleFn){S.msg='La IA no está activada en esta i
   const run=async fns=>{S.warm.total+=fns.length;render();for(const fn of fns){try{await fn()}catch{}S.warm.done++;render()}};
   await run(tasks);
   const ready=pads.filter(p=>{acceptDoubts(p);return ensure(p)}),later=[];
-  for(const p of ready){later.push(()=>aiDay(p));later.push(()=>aiPad(p));if(p.offset)later.push(()=>aiVecino(p));for(const st of stagesSorted(p))if(st.kind!=='ok')later.push(()=>aiExplain(p,p.res[st.key]));for(const q of ASKS)later.push(()=>aiAsk(p,q));if(p.offset)later.push(()=>aiVecino(p))}
+  for(const p of ready){later.push(()=>aiDay(p));later.push(()=>aiPad(p));if(p.offset)later.push(()=>aiVecino(p));later.push(async()=>{await aiBitacora(p,btEjemplo(p));S.btIA=null});for(const st of stagesSorted(p))if(st.kind!=='ok')later.push(()=>aiExplain(p,p.res[st.key]));for(const q of ASKS)later.push(()=>aiAsk(p,q));if(p.offset)later.push(()=>aiVecino(p))}
   if(ready.length){const pend=allItems().filter(i=>stOf(i)==='pendiente');for(const pr of [...new Set(pend.map(i=>i.prov))])later.push(()=>aiClaim(pr,pend.filter(i=>i.prov===pr)));later.push(()=>aiOps())}
   await run(later);
   const before=S.screen;presPrep();await run([async()=>{await loadMessy()},async()=>{const o=S.pads.find(p=>p.id==='demo-oeste');if(!o)return;acceptDoubts(o);if(!ensure(o))return;await aiDay(o);const st=soStage(o);if(st)await aiExplain(o,o.res[st.key]);const pr=presClaimProv(o);const its=allItems().filter(x=>x.prov===pr&&stOf(x)==='pendiente');if(its.length)await aiClaim(pr,its)}]);
@@ -1624,6 +1660,11 @@ document.addEventListener('click',async e=>{
   else if(a==='voz'){vozGen(cur())}
   else if(a==='voz-play'){vozToggle()}
   else if(a==='voz-share'){vozShare()}
+  else if(a==='bt-ia'){const q=cur();if(q)aiBitacora(q,document.getElementById('bt-libre')?.value)}
+  else if(a==='bt-ej'){const q=cur(),t=document.getElementById('bt-libre');if(q&&t)t.value=btEjemplo(q)}
+  else if(a==='bt-mic'){btDictar()}
+  else if(a==='bt-ia-ok'){const q=cur();if(q)btIASave(q)}
+  else if(a==='bt-ia-no'){S.btIA=null;render()}
   else if(a==='bt-add'){const q=cur();if(!q)return;const v=id=>document.getElementById(id)?.value?.trim()||'';const e={id:'e'+Date.now().toString(36),t:Date.now()-new Date().getTimezoneOffset()*6e4,pozo:v('bt-pozo'),etapa:v('bt-etapa'),causa:v('bt-causa'),min:v('bt-min'),nota:v('bt-nota').slice(0,200)};q.events=[...(q.events||[]),e];q.updatedAt=Date.now();savePads();render()}
   else if(a==='cp-start'||a==='cp-stop'||a==='cp-cause'){try{await campoAct(a,b.dataset.id,b.dataset.v)}catch(e){C.err='No se pudo guardar: '+(e.code||e.message);render()}}
   else if(a==='rep-well'){S.repWell=b.dataset.v;render()}
