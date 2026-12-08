@@ -16,6 +16,10 @@ export async function GET() {
 
 // Tope de pedidos por IP cada 10 minutos ("Preparar la demo" hace unos 60 seguidos). Ver ../_lib/freno.js.
 const MAX_PER_IP = 150;
+// Documentos que la IA puede leer (PDF o foto), su tamaño máximo en base64 (unos 3 MB de archivo) y su tope por IP.
+const DOC_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp'];
+const MAX_DOC_B64 = 4_200_000;
+const MAX_DOCS_PER_IP = 20;
 
 export async function POST(req) {
   const key = process.env.ANTHROPIC_API_KEY;
@@ -23,14 +27,27 @@ export async function POST(req) {
   if (!sameSite(req)) return Response.json({ error: 'Pedido no permitido' }, { status: 403 });
   if (overLimit(req, 'ia', MAX_PER_IP)) return Response.json({ error: 'Demasiados pedidos. Probá de nuevo en unos minutos.' }, { status: 429 });
 
-  let prompt;
+  let prompt, file;
   try {
-    ({ prompt } = await req.json());
+    ({ prompt, file } = await req.json());
   } catch {
     return Response.json({ error: 'Pedido inválido' }, { status: 400 });
   }
   if (typeof prompt !== 'string' || prompt.length > 30000) {
     return Response.json({ error: 'Pedido inválido' }, { status: 400 });
+  }
+
+  // Documento adjunto opcional: un PDF o una foto (un certificado o un parte escaneado) para que la IA lo lea.
+  // Va en base64. El tope deja el pedido debajo del límite de tamaño de la plataforma.
+  let content = prompt;
+  if (file !== undefined) {
+    const okType = file && DOC_TYPES.includes(file.media_type);
+    const okData = okType && typeof file.data === 'string' && file.data.length > 0 && file.data.length <= MAX_DOC_B64 && /^[A-Za-z0-9+/]+=*$/.test(file.data.slice(-400));
+    if (!okData) return Response.json({ error: 'Documento inválido o demasiado pesado' }, { status: 400 });
+    if (overLimit(req, 'doc', MAX_DOCS_PER_IP)) return Response.json({ error: 'Demasiados documentos seguidos. Probá de nuevo en unos minutos.' }, { status: 429 });
+    const source = { type: 'base64', media_type: file.media_type, data: file.data };
+    // El documento va antes que el texto del pedido.
+    content = [file.media_type === 'application/pdf' ? { type: 'document', source } : { type: 'image', source }, { type: 'text', text: prompt }];
   }
 
   // Pedido base. max_tokens incluye lo que el modelo "piensa" antes de escribir, por eso va holgado.
@@ -39,7 +56,7 @@ export async function POST(req) {
     max_tokens: 8000,
     system:
       'Respondés únicamente con JSON válido (RFC 8259): sin texto antes ni después, sin bloques de código markdown, con comillas dobles y las comillas internas escapadas.',
-    messages: [{ role: 'user', content: prompt }],
+    messages: [{ role: 'user', content }],
   };
   // Ajustes para respuestas cortas y rápidas:
   // - effort "low": el modelo piensa poco o nada antes de escribir. Con el valor por defecto ("high")
