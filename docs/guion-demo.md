@@ -15,6 +15,8 @@ La idea en una frase: **Shale.ai es el copiloto con IA del ingeniero de completa
 
 ## El guion
 
+Sigue los tres bloques de la guía del pitch: **problema** (0:00 a 0:15), **demo en vivo** (0:15 a 1:42, siempre desde el ingeniero de completación) y **piloto** (1:42 a 2:00: con qué datos se probó y qué falta validar). Una persona habla y otra maneja la pantalla.
+
 Son unas 270 palabras y cinco clics. Dicho a ritmo normal entra en los 2 minutos.
 
 | Tiempo | Qué hacer | Qué decir |
@@ -24,7 +26,7 @@ Son unas 270 palabras y cinco clics. Dicho a ritmo normal entra en los 2 minutos
 | 0:28 a 1:00 | **Siguiente.** Paso 2: el parte del día. | "En segundos está el parte: 8 etapas y 11,8 horas de bombeo efectivo; los mejores sets de la cuenca llegan a 21. Dice dónde se perdió el tiempo: dos horas porque una bola no asentó. Y dice qué no hay que pagar: en la etapa 15 entraron 138 toneladas de arena de 230, pero el certificado cobra las 230. Son **13.372 dólares de más en una sola etapa**." Hacer una pausa. "La IA lo escribe y la app revisa cada número." |
 | 1:00 a 1:20 | **Siguiente.** Paso 3: el pozo vecino, sin falsas alarmas. La app pasa al Pad Norte 14. | "El pozo vecino respondió tres veces. Shale.ai no grita 'frac hit': separa. La subida de 612 psi coincide con un cierre del vecino para un ensayo. La de 1.613 no tiene otra explicación: esa hay que investigar primero." |
 | 1:20 a 1:42 | **Siguiente.** Paso 4: gerencia. | "Y gerencia ve todo junto, con las mismas reglas para todas las empresas: **32.459 dólares de arena cobrada sin respaldo** y más de seis horas perdidas. Y algo que hoy nadie mide: 2 horas 18 se alargaron por falta de comunicación. Ese tiempo se baja con gestión, sin cambiar un solo equipo." |
-| 1:42 a 2:00 | **Cierre →** Queda en pantalla el pedido, con los tres números. Mirar al jurado. | "Las empresas de servicio ya están automatizando el bombeo. La operadora necesita su propio control, independiente. Eso es Shale.ai. Pedimos una sola cosa: un piloto de 30 días en un set." |
+| 1:42 a 2:00 | **Cierre →** Queda en pantalla el pedido, con los tres números. Mirar al jurado. | Bloque **piloto** de la guía: "Lo probamos con pads de ejemplo a escala real y con el inventario de tiempos muertos que nos armó un operador de fractura. Falta validar en campo los umbrales, los formatos reales de cada empresa y la lectura del pozo vecino. Por eso pedimos una sola cosa: un piloto de 30 días en un set." |
 
 ### Dos agregados opcionales
 
