@@ -766,6 +766,10 @@ function padsTable(list){return`${padCards(list)}<div class="card scroll padtabl
 function padCards(list){return`<div class="padcards">${list.map(p=>{const s=padSummary(p),r=ready(p);return`<article class="card" style="padding:1.1rem;display:flex;flex-direction:column;gap:.6rem"><div class="row between"><b style="font-size:1.1rem">${esc(p.name)}</b>${p.demo?'<span class="pill">Ejemplo</span>':''}</div>
   <p class="mut" style="font-size:.92rem">${r?`${s.wells} pozo${s.wells>1?'s':''} · ${s.n} etapas`:'Tiene dudas por responder'}${s.tons?` · <b class="hl">${nf(s.tons,0)} t de arena de más</b>`:''}</p>${r?health(s):''}
   <div class="row"><button class="btn sm pri" data-act="openpad" data-id="${esc(p.id)}">Abrir</button>${S.screen==='pads'?(S.confirmDel===p.id?`<button class="btn sm" data-act="delpad" data-id="${esc(p.id)}">Sí, borrar</button><button class="btn sm" data-act="nodel">Cancelar</button>`:`<button class="btn sm" data-act="askdel" data-id="${esc(p.id)}">Borrar</button>`):''}</div></article>`}).join('')}</div>`}
+function setsCard(){const rows=S.pads.map(p=>({p,d:dayOf(p)})).filter(x=>x.d);if(!rows.length)return'';
+  return`<section class="card"><div class="row between"><h2>Cómo vienen los sets</h2><span class="mut" style="font-size:.9rem">Último parte de cada pad</span></div>
+  <div class="scroll" style="margin-top:.6rem"><table class="nowrap" style="min-width:48rem"><thead><tr><th>Pad</th><th>Empresa</th><th>Período</th><th>Etapas</th><th>Bombeo efectivo</th><th>Tiempo muerto</th><th>Arena</th><th>Arenamientos</th></tr></thead><tbody>
+  ${rows.map(({p,d})=>{const prov=[...new Set(d.st.map(x=>x.s.provider))].join(', '),sp=d.sandDes?d.sandAct/d.sandDes*100:null;return`<tr><td><button class="link" data-act="openpad" data-id="${esc(p.id)}">${esc(p.name)}</button></td><td>${esc(prov)}</td><td class="mono" style="font-size:.85rem">${dtl(d.t0)} a ${dtl(d.t1)}</td><td>${d.n}</td><td><b class="${d.eff<75?'hl':''}">${nf(d.pumpH,1)} h</b> <span class="mut">(${nf(d.eff,0)}%)</span></td><td class="${d.deadMin>60?'hl':''}">${durm(d.deadMin)}</td><td>${sp==null?'<span class="mut">sin programa</span>':`<span class="${sp>=S.T.sandMin?'ok':'hl'}">${nf(sp,0)}%</span>`}</td><td>${d.so?`<span class="hl">${d.so}</span>`:'0'}</td></tr>`}).join('')}</tbody></table></div></section>`}
 function vPanel(){
   if(!S.pads.length)return`<div class="eyebrow">Panel</div><h1>Bienvenido a EtapaCierta</h1>${emptyState()}`;
   const sums=S.pads.map(padSummary),tot=k=>sums.reduce((a,s)=>a+s[k],0),N=tot('n'),items=allItems(),open=items.filter(i=>stOf(i)!=='resuelto'),tons=tot('tons'),comp=companies();
@@ -778,6 +782,7 @@ function vPanel(){
     <div class="kpi"><span class="eyebrow">Reclamos abiertos</span><b>${open.length}</b><small>${pend.length} sin enviar</small></div>
     <div class="kpi"><span class="eyebrow">Arena de más</span><b class="hl">${nf(tons,0)} t</b><small>certificadas sin respaldo</small></div>
   </div>
+  ${setsCard()}
   <div class="split"><div>${demoGuide()}
   <div class="row between"><h2>Pads</h2><button class="btn sm" data-act="go" data-to="pads">Ver todos</button></div>
   ${padsTable(S.pads.slice(0,5))}</div>
@@ -790,7 +795,7 @@ function vPanel(){
 }
 function opsFacts(){const L=[],sums=S.pads.map(padSummary),tot=k=>sums.reduce((a,x)=>a+x[k],0),items=allItems();
   L.push(`Pads: ${S.pads.length}. Etapas revisadas: ${tot('n')}. Se pueden usar: ${tot('ok')}. Revisar antes de usar: ${tot('warn')}. No usar todavía: ${tot('bad')}. Arena certificada sin respaldo: ${nf(tot('tons'),1)} t.`);
-  S.pads.forEach((p,i)=>{const x=sums[i];L.push(`- ${p.name}: ${x.n} etapas, ${x.ok} se pueden usar, ${x.warn} revisar, ${x.bad} no usar${x.tons?`, ${nf(x.tons,1)} t de arena de más`:''}.`)});
+  S.pads.forEach((p,i)=>{const x=sums[i],d=dayOf(p);L.push(`- ${p.name}: ${x.n} etapas, ${x.ok} se pueden usar, ${x.warn} revisar, ${x.bad} no usar${x.tons?`, ${nf(x.tons,1)} t de arena de más`:''}.${d?` Bombeo efectivo ${nf(d.pumpH,1)} h en ${nf(d.spanH,1)} h (${nf(d.eff,0)}%), tiempo muerto ${durm(d.deadMin)}${d.sandDes?`, arena colocada ${nf(d.sandAct/d.sandDes*100,0)}% del programa`:''}, arenamientos ${d.so}.`:''}`)});
   L.push('Empresas de servicio (índice de confianza promedio de 0 a 100, de peor a mejor):');
   for(const c of companies())L.push(`- ${c.name}: ${Math.round(c.avg)}/100 en ${c.n} etapas; ${c.bad} no usar, ${c.warn} revisar; ${c.open} reclamos abiertos${c.tons?`; ${nf(c.tons,1)} t de arena de más`:''}.`);
   const kinds={};for(const i of items){const t=i.title.replace(/\s*[\d.,+\-]+\s*(min|h|s|%)?(?=\s|$)/g,'').trim();kinds[t]=(kinds[t]||0)+1}
@@ -878,6 +883,30 @@ function timelineSvg(p,d){const W=1200,L=56,R=12,top=30,lh=46,H=top+d.wells.leng
     return`<g><title>${esc(label(p,s))} · ${hm(a)} a ${hm(b)}${s.ex?.status?` · ${XW[s.ex.status]}`:''}</title><rect x="${bx}" y="${yy}" width="${bw}" height="${lh-14}" rx="6" fill="${c}" ${s.kind==='bad'?'stroke="#0a0a0b" stroke-dasharray="4 3" stroke-width="1.5"':''}/>
     ${(s.ex?.pauses||[]).map(([pa,pb])=>`<rect x="${x(pa+sh)}" y="${yy}" width="${Math.max(2,x(pb+sh)-x(pa+sh))}" height="${lh-14}" fill="#0a0a0b" opacity=".55"/>`).join('')}
     ${bw>26?`<text x="${bx+bw/2}" y="${yy+(lh-14)/2+5}" font-size="13" text-anchor="middle" fill="#0a0a0b" font-weight="600">${s.n}</text>`:''}</g>`}).join('')}</svg>`}
+const CAUSE_RX=[[/wireline|cañ[oó]n|cañoneo|herramienta/i,'Wireline o cañoneo'],[/tap[oó]n|bola/i,'Tapón o bola que no asienta'],[/bomba|fluid end|motor|transmisi/i,'Falla de bomba'],[/arena|cami[oó]n|mesh|propante/i,'Falta de arena'],[/agua|pileta/i,'Falta de agua'],[/blender|qu[ií]mic|dens[ií]metro|cavitaci/i,'Blender o químicos'],[/v[aá]lvula|zipper/i,'Cambio de válvulas del zipper'],[/viento|clima|lluvia|tormenta/i,'Clima o viento'],[/espera|operadora/i,'Espera de la operadora']];
+const causeFrom=t=>t?CAUSE_RX.find(([rx])=>rx.test(t))?.[1]||'Otro':null;
+function lostTime(p,d){const ev=p.events||[],L=[];
+  const fromLog=s=>ev.find(e=>e.pozo===s.well&&+e.etapa===s.n);
+  for(const g of d.dead){const e=fromLog(g.to);L.push({min:g.min,cause:e?.causa||causeFrom(g.obs)||'Sin causa registrada',src:e?'bitácora':g.obs?'parte':null,where:`antes de ${label(p,g.to)}`,key:g.to.key})}
+  for(const{s}of d.st)if(s.ex?.pauseMin){const e=fromLog(s);L.push({min:s.ex.pauseMin,cause:e?.causa||causeFrom(s.pa?.obs)||'Sin causa registrada',src:e?'bitácora':s.pa?.obs?'parte':null,where:`durante ${label(p,s)}`,key:s.key})}
+  const by={};for(const x of L){(by[x.cause]??={cause:x.cause,min:0,n:0}).min+=x.min;by[x.cause].n++}
+  return{items:L,by:Object.values(by).sort((a,b)=>b.min-a.min),total:L.reduce((m,x)=>m+x.min,0)}}
+function lostCard(p,d){const lt=lostTime(p,d);if(!lt.items.length)return'';const mx=Math.max(...lt.by.map(x=>x.min));
+  return`<section class="card"><div class="row between"><h3>Tiempo perdido por causa</h3><span class="mono" style="font-size:.85rem">${durm(lt.total)}</span></div><p class="mut" style="font-size:.9rem;margin:.3rem 0 .8rem">Demoras de más de ${S.T.nptMin} min entre etapas y pausas dentro de una etapa. La causa sale del parte o de la bitácora.</p>
+  ${lt.by.map(x=>`<div style="margin:.55rem 0"><div class="row between" style="font-size:.95rem"><span>${esc(x.cause)}${x.n>1?` <span class="mut">· ${x.n} veces</span>`:''}</span><b>${durm(x.min)}</b></div><div class="bar" style="margin-top:.3rem"><span style="width:${x.min/mx*100}%;background:${x.cause==='Sin causa registrada'?'#9ca3af':'var(--accent)'}"></span></div></div>`).join('')}
+  ${lt.by.some(x=>x.cause==='Sin causa registrada')?'<p class="mut" style="font-size:.88rem;margin-top:.5rem">Hay demoras sin causa: registralas en la bitácora para que el parte quede completo.</p>':''}</section>`}
+function isipCard(p,d){const W=520,H=200,L=48,R=12,T=16,B=30,pts=d.st.filter(x=>x.s.ex?.isip!=null&&!x.s.ex.so),out=d.st.filter(x=>x.s.ex?.so);if(pts.length<3)return'';
+  const wl=d.wells,cols=['#0a0a0b','#ff4d2e','#3b82f6','#16a34a'],vals=pts.map(x=>x.s.ex.isip),lo=Math.floor((Math.min(...vals)-150)/250)*250,hi=Math.ceil((Math.max(...vals)+150)/250)*250;
+  const ns=pts.map(x=>x.s.n),n0=Math.min(...ns),n1=Math.max(...ns),xs=n=>L+(n1===n0?.5:(n-n0)/(n1-n0))*(W-L-R),ys=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
+  const step=hi-lo>2500?500:250,ticks=[];for(let v=lo;v<=hi;v+=step)ticks.push(v);
+  const jumps=[];for(const w of wl){const ws=pts.filter(x=>x.s.well===w).sort((a,b)=>a.s.n-b.s.n);for(let i=1;i<ws.length;i++){const dv=ws[i].s.ex.isip-ws[i-1].s.ex.isip;if(Math.abs(dv)>300)jumps.push({s:ws[i].s,dv})}}
+  return`<section class="card"><h3>ISIP por etapa</h3><p class="mut" style="font-size:.9rem;margin:.3rem 0 .6rem">Presión al parar las bombas. Si sube etapa a etapa puede haber sombra de esfuerzos; si cae de golpe, revisá depleción por un pozo vecino o un arenamiento.</p>
+  <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="ISIP por etapa y pozo" style="font-family:Archivo,system-ui,sans-serif">
+  ${ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${ys(v)}" y2="${ys(v)}" stroke="#e7e5df"/><text x="${L-6}" y="${ys(v)+4}" font-size="11" text-anchor="end" fill="#6b6b70">${nf(v,0)}</text>`).join('')}
+  ${[...new Set(ns)].sort((a,b)=>a-b).map(n=>`<text x="${xs(n)}" y="${H-10}" font-size="11" text-anchor="middle" fill="#6b6b70">${n}</text>`).join('')}
+  ${wl.map((w,i)=>{const ws=pts.filter(x=>x.s.well===w).sort((a,b)=>a.s.n-b.s.n);return`<polyline fill="none" stroke="${cols[i%4]}" stroke-width="2" points="${ws.map(x=>`${xs(x.s.n)},${ys(x.s.ex.isip)}`).join(' ')}"/>${ws.map(x=>`<circle cx="${xs(x.s.n)}" cy="${ys(x.s.ex.isip)}" r="${x.s.ex.so?6:4}" fill="${x.s.ex.so?'#ff4d2e':cols[i%4]}"><title>${esc(label(p,x.s))}: ${nf(x.s.ex.isip,0)} psi</title></circle>`).join('')}`}).join('')}
+  </svg><div class="row" style="gap:.9rem;font-size:.85rem;margin-top:.3rem">${wl.map((w,i)=>`<span><span style="display:inline-block;width:.8rem;height:3px;background:${cols[i%4]};vertical-align:3px"></span> ${esc(w)}</span>`).join('')}<span class="mut">Eje horizontal: número de etapa</span></div>${out.length?`<p class="mut" style="font-size:.88rem;margin-top:.4rem">Fuera del gráfico por arenamiento: ${out.map(x=>`${esc(label(p,x.s))} (${nf(x.s.ex.isip,0)} psi)`).join(', ')}.</p>`:''}
+  ${jumps.length?`<div style="margin-top:.6rem">${jumps.map(j=>`<p style="font-size:.92rem;margin-top:.3rem"><b>${esc(label(p,j.s))}:</b> el ISIP ${j.dv>0?'subió':'bajó'} ${nf(Math.abs(j.dv),0)} psi respecto de la etapa anterior del pozo${j.s.ex.so?', después de un arenamiento':''}.</p>`).join('')}</div>`:''}</section>`}
 function vDia(p){const d=dayOf(p);
   if(!d)return`${padHead(p,'dia')}<section class="card"><h3>Todavía no hay etapas con bombeo para armar el parte.</h3><p class="mut">Revisá los archivos del pad.</p></section>`;
   const E=dayEvents(p,d),pc=(a,b)=>b?a/b*100:null,sp=pc(d.sandAct,d.sandDes),hasD=d.withD>0;
@@ -908,7 +937,9 @@ function vDia(p){const d=dayOf(p);
   <td>${nf(e.pMax,0)}${e.plim?` / ${nf(e.plim,0)}`:''}</td><td>${nf(e.isip,0)}</td><td>${e.status?`<span class="pill ${e.status}">${XW[e.status]}</span>`:'<span class="mut">Sin programa</span>'}</td><td><span class="pill ${s.kind}">${MARK[s.kind]} ${SW[s.kind]}</span></td></tr>`}).join('')}</tbody></table></div></section>
   </div><div>
   ${dayAiCard(p,d)}
+  ${lostCard(p,d)}
   ${bitacora(p,d)}
+  ${isipCard(p,d)}
   </div></div>`}
 function bitacora(p,d){const ev=p.events||[];
   return`<section class="card"><h3>Bitácora de campo</h3><p class="mut" style="font-size:.92rem;margin:.3rem 0 .8rem">Lo que pasó en locación y no queda en los archivos: la causa de cada demora. Se carga en 20 segundos desde el celular y alimenta el parte.</p>
@@ -923,6 +954,7 @@ function dayFacts(p,d){const L=[],E=dayEvents(p,d);
   if(d.withD)L.push(`Arena colocada: ${nf(d.sandAct,0)} t de ${nf(d.sandDes,0)} t programadas (${nf(d.sandAct/d.sandDes*100,0)}%; meta ${S.T.sandMin}%). Fluido: ${nf(d.volAct,0)} m³ de ${nf(d.volDes,0)} m³. Etapas a programa: ${d.toProg} de ${d.withD}. Arenamientos: ${d.so}.`);
   L.push('Etapas, en orden:');
   for(const{s,a}of d.st){const e=s.ex||{};L.push(`- ${label(p,s)} [clave ${s.key}] ${hm(a)}: ${durm(e.pumpMin)} de bombeo, arena ${nf(s.sand,0)} t${e.D?.sand?` de ${nf(e.D.sand,0)} t (${nf(e.sandPct,0)}%)`:''}, caudal ${nf(e.qMed,0)} bpm${e.D?.rate?` de ${nf(e.D.rate,0)}`:''}, presión máxima ${nf(e.pMax,0)} psi${e.plim?` (máximo admisible ${nf(e.plim,0)})`:''}, ISIP ${nf(e.isip,0)} psi. Ejecución: ${e.status?XW[e.status]:'sin programa'}${e.items?.length?` (${e.items.map(x=>x.t).join('; ')})`:''}. Dato: ${SW[s.kind]}${s.F.length?` (${s.F.map(f=>f.title).join('; ')})`:''}.${s.pa?.obs?` Parte: «${s.pa.obs}».`:''}`)}
+  const lt=lostTime(p,d);if(lt.items.length)L.push(`Tiempo perdido por causa: ${lt.by.map(x=>`${x.cause} ${durm(x.min)}`).join('; ')}.`);
   L.push('Novedades:');for(const e of E)L.push(`- ${hm(e.t)} ${e.title}. ${e.text}`);
   return L.join('\n')}
 const dayKey=p=>`dia|${padKey(p)}|${(p.events||[]).length}`;

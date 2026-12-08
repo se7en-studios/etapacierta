@@ -75,5 +75,8 @@ Las reglas hacen las cuentas, la IA las explica y la app marca cualquier número
 - **Programa contra real:** con el programa de fractura cargado, cada etapa compara arena colocada, fluido, caudal sostenido, presión máxima contra el límite e ISIP. Detecta arenamientos (screenout), pausas de bombeo y caudal limitado.
 - **Eficiencia del día:** horas de bombeo efectivo, tiempos muertos entre etapas con la causa del parte, línea de tiempo por pozo.
 - **Bitácora de campo:** causa y duración de cada demora, cargadas en segundos desde el celular.
+- **Tiempo perdido por causa:** suma demoras y pausas por causa (wireline, tapón o bola, bomba, arena, blender...).
+- **ISIP por etapa y pozo:** tendencia para ver sombra de esfuerzos o depleción, sin las etapas con arenamiento.
+- **Cómo vienen los sets:** tabla en el panel con horas efectivas, tiempo muerto, arena y arenamientos por pad.
 - **Parte diario con IA:** listo para WhatsApp o mail, con cada número verificado contra los datos.
 - **Certificado contra bombeo:** detecta cuando se certifica la arena programada en una etapa que no la recibió.
