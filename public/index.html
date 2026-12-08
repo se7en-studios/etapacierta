@@ -1356,7 +1356,7 @@ async function warmDemo(){if(!sampleFn){S.msg='La IA no está activada en esta i
   const run=async fns=>{S.warm.total+=fns.length;render();for(const fn of fns){try{await fn()}catch{}S.warm.done++;render()}};
   await run(tasks);
   const ready=pads.filter(p=>{acceptDoubts(p);return ensure(p)}),later=[];
-  for(const p of ready){later.push(()=>aiDay(p));later.push(()=>aiPad(p));for(const st of stagesSorted(p))if(st.kind!=='ok')later.push(()=>aiExplain(p,p.res[st.key]));for(const q of ASKS)later.push(()=>aiAsk(p,q));if(p.offset)later.push(()=>aiVecino(p))}
+  for(const p of ready){later.push(()=>aiDay(p));later.push(()=>aiPad(p));if(p.offset)later.push(()=>aiVecino(p));for(const st of stagesSorted(p))if(st.kind!=='ok')later.push(()=>aiExplain(p,p.res[st.key]));for(const q of ASKS)later.push(()=>aiAsk(p,q));if(p.offset)later.push(()=>aiVecino(p))}
   if(ready.length){const pend=allItems().filter(i=>stOf(i)==='pendiente');for(const pr of [...new Set(pend.map(i=>i.prov))])later.push(()=>aiClaim(pr,pend.filter(i=>i.prov===pr)));later.push(()=>aiOps())}
   await run(later);
   const before=S.screen;presPrep();await run([async()=>{await loadMessy()},async()=>{const o=S.pads.find(p=>p.id==='demo-oeste');if(!o)return;acceptDoubts(o);if(!ensure(o))return;await aiDay(o);const st=soStage(o);if(st)await aiExplain(o,o.res[st.key]);const pr=presClaimProv(o);const its=allItems().filter(x=>x.prov===pr&&stOf(x)==='pendiente');if(its.length)await aiClaim(pr,its)}]);
