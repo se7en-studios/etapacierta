@@ -743,7 +743,7 @@ function numBox(p,ctx,raw,facts,near){const tk=l=>new Set((String(l??'').match(N
     const a=m?m.index+m[1].length:-1;
     return`<p style="margin:.4rem 0">${m?`${esc(t.slice(0,a))}<mark>${esc(m[2])}</mark>${esc(t.slice(a+m[2].length))}`:esc(t)}${key&&p?.stages?.[key]?` <button class="link" style="color:inherit" data-act="open" data-key="${esc(key)}">Ver la etapa</button>`:''}</p>`};
   return`<div class="numbox" role="status"><div class="row between" style="gap:.6rem;flex-wrap:nowrap"><b>¿De dónde sale ${esc(raw)}?</b><button class="link" style="color:inherit;font-weight:500" data-act="num-x" data-ctx="${ctx}">Cerrar</button></div>
-  ${show.length?show.map(row).join(''):'<p style="margin:.4rem 0">Ese número no figura en los datos.</p>'}${more>0?`<p style="margin:.4rem 0;opacity:.75">Aparece en ${more} renglón${more===1?'':'es'} más de los datos.</p>`:''}
+  ${show.length?show.map(row).join(''):'<p style="margin:.4rem 0">Ese número no figura en los datos.</p>'}${more>0?`<p style="margin:.4rem 0;opacity:.75">Aparece en ${more} rengl${more===1?'ón':'ones'} más de los datos.</p>`:''}
   <p style="margin-top:.4rem;opacity:.75">Son los datos que la app armó con sus reglas, a partir de los archivos del pad y de la bitácora. La IA solo los puso en palabras.</p></div>`}
 const numFacts=(p,ctx)=>{const d=dayOf(p);if(!d)return'';return ctx==='charla'?(S.ai[charlaKey(p)]?.facts||charlaFacts(p,d)):(S.ai[dayKey(p)]?.facts||dayFacts(p,d))};
 async function aiExplain(p,b){
