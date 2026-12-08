@@ -87,6 +87,8 @@ body.pres .main,body.pres .land{padding-bottom:8rem}@media(max-width:900px){body
 .kpis.k6{grid-template-columns:repeat(6,minmax(0,1fr))}@media(max-width:1280px){.kpis.k6{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:640px){.kpis.k6{grid-template-columns:repeat(2,minmax(0,1fr))}}
 table.nowrap td,table.nowrap th{white-space:nowrap}
 .sw{display:flex;flex-direction:column;gap:.7rem;padding:1rem;border-radius:1rem;background:var(--s2);border:1px solid var(--line)}.sw.over{background:#fff1ee;border-color:var(--accent)}.sw.over b{color:var(--accent-ink)}
+.repk{grid-template-columns:repeat(3,minmax(0,1fr))!important}.report{background:#fff;border:1px solid var(--line);border-radius:1rem;padding:2rem;display:flex;flex-direction:column;gap:.8rem}.report h2{font-size:1.2rem;margin-top:1rem}.report table{width:100%;font-size:.85rem}
+@media print{.side,.noprint,.presbar,footer.f,.gloss{display:none!important}.shell{display:block}.main{padding:0!important}.report{border:0;padding:0}body{background:#fff}.kpi{box-shadow:none}}
 .bt{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.bt label{display:flex;flex-direction:column;gap:.3rem;font-size:.9rem}.bt .wide{grid-column:1/-1}.bt input,.bt select{width:100%}
 button.link{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-weight:600}
 .cta{background:var(--ink);color:#f5f5f4;border-radius:1.5rem;padding:2.5rem;display:flex;flex-wrap:wrap;gap:1.5rem;align-items:center;justify-content:space-between}
@@ -759,7 +761,7 @@ function vHome(){
 /* ---------- App ---------- */
 const NAV=[['panel','Panel'],['pads','Pads'],['recl','Reclamos'],['emp','Empresas'],['ajustes','Ajustes']];
 const ICO={panel:'<path d="M4 13h6V4H4zM14 20h6V11h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',pads:'<path d="M12 3v7m0 0c0 5 3 6 8 6M5 21h14"/><circle cx="12" cy="3" r="1.5"/>',recl:'<path d="M4 5h16v11H8l-4 4z"/>',emp:'<path d="M3 21h18M5 21V8l7-4 7 4v13M9 12h.01M15 12h.01M9 16h.01M15 16h.01"/>',ajustes:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M2 12h3m14 0h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'};
-const PADSCR=['archivos','dia','pad','etapa','arena'];
+const PADSCR=['archivos','dia','informe','pad','etapa','arena'];
 function shell(inner){
   const open=allItems().filter(i=>stOf(i)==='pendiente').length,act=PADSCR.includes(S.screen)||S.screen==='new'?'pads':S.screen;
   return`<div class="shell"><aside class="side"><a class="brand" href="#" data-act="go" data-to="home"><img src="logo-simbolo.png" alt="" width="32" height="32"><b>EtapaCierta</b></a>
@@ -938,6 +940,18 @@ function isipCard(p,d){const W=520,H=200,L=48,R=12,T=16,B=30,pts=d.st.filter(x=>
   ${wl.map((w,i)=>{const ws=pts.filter(x=>x.s.well===w).sort((a,b)=>a.s.n-b.s.n);return`<polyline fill="none" stroke="${cols[i%4]}" stroke-width="2" points="${ws.map(x=>`${xs(x.s.n)},${ys(x.s.ex.isip)}`).join(' ')}"/>${ws.map(x=>`<circle cx="${xs(x.s.n)}" cy="${ys(x.s.ex.isip)}" r="${x.s.ex.so?6:4}" fill="${x.s.ex.so?'#ff4d2e':cols[i%4]}"><title>${esc(label(p,x.s))}: ${nf(x.s.ex.isip,0)} psi</title></circle>`).join('')}`}).join('')}
   </svg><div class="row" style="gap:.9rem;font-size:.85rem;margin-top:.3rem">${wl.map((w,i)=>`<span><span style="display:inline-block;width:.8rem;height:3px;background:${cols[i%4]};vertical-align:3px"></span> ${esc(w)}</span>`).join('')}<span class="mut">Eje horizontal: número de etapa</span></div>${out.length?`<p class="mut" style="font-size:.88rem;margin-top:.4rem">Fuera del gráfico por arenamiento: ${out.map(x=>`${esc(label(p,x.s))} (${nf(x.s.ex.isip,0)} psi)`).join(', ')}.</p>`:''}
   ${jumps.length?`<div style="margin-top:.6rem">${jumps.map(j=>`<p style="font-size:.92rem;margin-top:.3rem"><b>${esc(label(p,j.s))}:</b> el ISIP ${j.dv>0?'subió':'bajó'} ${nf(Math.abs(j.dv),0)} psi respecto de la etapa anterior del pozo${j.s.ex.so?', después de un arenamiento':''}.</p>`).join('')}</div>`:''}</section>`}
+function vInforme(p){const d=dayOf(p);if(!d)return padHead(p,'dia');const w=S.repWell&&d.wells.includes(S.repWell)?S.repWell:d.wells[0],st=d.st.filter(x=>x.s.well===w),E=dayEvents(p,d).filter(e=>!e.key||st.some(x=>x.s.key===e.key)),lt=lostTime(p,d);
+  const sa=st.reduce((m,x)=>m+x.s.sand,0),sd=st.reduce((m,x)=>m+(x.s.ex?.D?.sand||0),0),va=st.reduce((m,x)=>m+x.s.vol,0),pm=st.reduce((m,x)=>m+(x.s.ex?.pumpMin||0),0),so=st.filter(x=>x.s.ex?.so).length;
+  return`<div class="noprint">${padHead(p,'dia')}<div class="row" style="gap:.5rem;margin-bottom:1rem"><span>Pozo:</span>${d.wells.map(x=>`<button class="btn sm ${x===w?'pri':''}" data-act="rep-well" data-v="${esc(x)}">${esc(x)}</button>`).join('')}<button class="btn pri" data-act="print">Guardar como PDF</button><button class="btn sm" data-act="go" data-to="dia">Volver</button></div></div>
+  <article class="report"><div class="rephead"><div><div class="eyebrow">Informe del pozo · EtapaCierta</div><h1>Pozo ${esc(w)} · ${esc(p.name)}</h1><p class="mut">${dtl(st[0].a)} a ${dtl(Math.max(...st.map(x=>x.b)))} · ${esc([...new Set(st.map(x=>x.s.provider))].join(', '))}</p></div></div>
+  <div class="kpis k6 repk">${[['Etapas',st.length],['Horas de bombeo',nf(pm/60,1)+' h'],['Arena colocada',sd?`${nf(sa,0)} de ${nf(sd,0)} t (${nf(sa/sd*100,0)}%)`:nf(sa,0)+' t'],['Fluido',nf(va,0)+' m³'],['Arenamientos',so],['Etapas a programa',`${st.filter(x=>x.s.ex?.status==='ok').length} de ${st.length}`]].map(([t,v])=>`<div class="kpi"><span class="eyebrow">${t}</span><b style="font-size:1.4rem">${v}</b></div>`).join('')}</div>
+  <h2>Programa contra real</h2><table class="nowrap"><thead><tr><th>Etapa</th><th>Inicio</th><th>Bombeo</th><th>Arena (t)</th><th>Fluido (m³)</th><th>Caudal (bpm)</th><th>P. máx (psi)</th><th>ISIP (psi)</th><th>Ejecución</th><th>Dato</th></tr></thead><tbody>
+  ${st.map(({s,a})=>{const e=s.ex||{},D=e.D;return`<tr><td>${s.n}</td><td>${hm(a)}</td><td>${durm(e.pumpMin)}</td><td>${nf(s.sand,0)}${D?.sand?` / ${nf(D.sand,0)} (${nf(e.sandPct,0)}%)`:''}</td><td>${nf(s.vol,0)}</td><td>${nf(e.qMed,0)}${D?.rate?` / ${nf(D.rate,0)}`:''}</td><td>${nf(e.pMax,0)}</td><td>${nf(e.isip,0)}</td><td>${e.status?XW[e.status]:'—'}</td><td>${SW[s.kind]}</td></tr>`}).join('')}</tbody></table>
+  <h2>Eventos y desvíos</h2>${E.length?E.map(e=>`<p style="margin:.4rem 0"><b>${hm(e.t)} · ${esc(e.title)}.</b> ${esc(e.text)}</p>`).join(''):'<p>Sin eventos.</p>'}
+  ${lt.items.length?`<h2>Tiempo perdido por causa (pad)</h2>${lt.by.map(x=>`<p style="margin:.3rem 0">${esc(x.cause)}: <b>${durm(x.min)}</b></p>`).join('')}`:''}
+  ${(()=>{const r=S.ai[dayKey(p)];return r?.resumen?`<h2>Resumen escrito por la IA</h2><p>${esc(r.resumen)}</p>${r.novedades.map(x=>`<p>• ${esc(x)}</p>`).join('')}<p class="mut" style="font-size:.85rem">${r.extra.length?'Atención: el texto menciona números que no están en los datos.':'Verificado: los números del texto salen de los datos.'}</p>`:''})()}
+  <h2>Lecciones y pendientes</h2><p class="mut">Completar antes de cerrar el pozo.</p><div style="height:5rem;border:1px dashed var(--line);border-radius:.6rem"></div>
+  <p class="mut" style="font-size:.8rem;margin-top:1rem">Generado con EtapaCierta el ${new Date().toLocaleString('es-AR')}. Las cuentas salen de los archivos cargados; las reglas calculan y la IA solo explica.</p></article>`}
 function vDia(p){const d=dayOf(p);
   if(!d)return`${padHead(p,'dia')}<section class="card"><h3>Todavía no hay etapas con bombeo para armar el parte.</h3><p class="mut">Revisá los archivos del pad.</p></section>`;
   const E=dayEvents(p,d),pc=(a,b)=>b?a/b*100:null,sp=pc(d.sandAct,d.sandDes),hasD=d.withD>0;
@@ -961,7 +975,7 @@ function vDia(p){const d=dayOf(p);
   <div class="split"><div>
 
   <section class="card"><h3>Novedades del día</h3><div style="margin-top:.4rem">${E.length?E.map(e=>`<div class="ev ${e.lvl}"><span class="mono">${hm(e.t)}</span><div><b>${esc(e.title)}</b><p>${esc(e.text)}</p></div>${e.key?`<button class="btn sm" data-act="ev" data-key="${esc(e.key)}" data-fi="${e.fi??''}">Ver</button>`:'<span></span>'}</div>`).join(''):'<p class="ok">✓ Nada fuera de lo normal.</p>'}</div></section>
-  <section class="card"><div class="row between"><h3>Programa contra real</h3>${downloads?`<button class="btn sm" data-act="dl-dia">Descargar tabla</button>`:''}</div>
+  <section class="card"><div class="row between"><h3>Programa contra real</h3>${downloads?`<button class="btn sm" data-act="go" data-to="informe">Informe del pozo (PDF)</button><button class="btn sm" data-act="dl-dia">Descargar tabla</button>`:''}</div>
   <div class="scroll" style="margin-top:.6rem"><table class="nowrap" style="min-width:56rem"><thead><tr><th>Etapa</th><th>Inicio</th><th>Bombeo</th><th>Arena (t)</th><th>Fluido (m³)</th><th>Caudal (bpm)</th><th>Presión máx (psi)</th><th>ISIP (psi)</th><th>Ejecución</th><th>Dato</th></tr></thead><tbody>
   ${d.st.map(({s,a})=>{const e=s.ex||{},D=e.D;return`<tr><td><button class="link" data-act="open" data-key="${esc(s.key)}">${esc(label(p,s))}</button></td><td class="mono">${hm(a)}</td><td>${durm(e.pumpMin)}</td>
   <td>${nf(s.sand,0)}${D?.sand?` / ${nf(D.sand,0)} ${cell(`${nf(e.sandPct,0)}%`,cls(e.sandPct))}`:''}</td><td>${nf(s.vol,0)}${D?.vol?` / ${nf(D.vol,0)}`:''}</td><td>${nf(e.qMed,0)}${D?.rate?` / ${nf(D.rate,0)}`:''}</td>
@@ -1271,7 +1285,7 @@ function render(){
   const p=cur();document.body?.classList?.toggle?.('pres',!!S.pres);
   if(PADSCR.includes(S.screen)||S.screen==='new'){if(!p)S.screen='panel';else if(S.screen!=='archivos'&&S.screen!=='new'&&!ensure(p))S.screen='archivos'}
   if(S.screen==='home'){app.innerHTML=vHome()+presBar();return}
-  const v={panel:vPanel,pads:vPads,new:vNew,recl:vRecl,emp:vEmp,ajustes:vAjustes,archivos:()=>vArchivos(cur()),dia:()=>vDia(cur()),pad:()=>vResultado(cur()),etapa:()=>vEtapa(cur()),arena:()=>vArena(cur())}[S.screen]||vPanel;
+  const v={panel:vPanel,pads:vPads,new:vNew,recl:vRecl,emp:vEmp,ajustes:vAjustes,archivos:()=>vArchivos(cur()),dia:()=>vDia(cur()),informe:()=>vInforme(cur()),pad:()=>vResultado(cur()),etapa:()=>vEtapa(cur()),arena:()=>vArena(cur())}[S.screen]||vPanel;
   app.innerHTML=shell(v())+presBar();
   if(S.screen==='etapa'){drawChart();S.seen.add(S.cur+'|'+S.sel);if(S.hlScroll){S.hlScroll=false;document.getElementById('hl')?.scrollIntoView?.({block:'center',behavior:'smooth'})}}
   if(S.screen==='emp')S.seen.add('emp');if(S.screen==='dia')S.seen.add('dia|'+S.cur);
@@ -1338,6 +1352,8 @@ document.addEventListener('click',async e=>{
   else if(a==='ai-ops'){aiOps()}
   else if(a==='ai-day'){const q=cur();if(q&&ensure(q))aiDay(q)}
   else if(a==='bt-add'){const q=cur();if(!q)return;const v=id=>document.getElementById(id)?.value?.trim()||'';const e={id:'e'+Date.now().toString(36),t:Date.now()-new Date().getTimezoneOffset()*6e4,pozo:v('bt-pozo'),etapa:v('bt-etapa'),causa:v('bt-causa'),min:v('bt-min'),nota:v('bt-nota').slice(0,200)};q.events=[...(q.events||[]),e];q.updatedAt=Date.now();savePads();render()}
+  else if(a==='rep-well'){S.repWell=b.dataset.v;render()}
+  else if(a==='print'){window.print()}
   else if(a==='rt-start'||a==='rt-stop'){try{await remoteDelay(b.dataset.id,a==='rt-stop')}catch(e){C.err='No se pudo guardar: '+(e.code||e.message);render()}}
   else if(a==='fb-in'){try{await C.fb.auth().signInWithPopup(new C.fb.auth.GoogleAuthProvider())}catch(e){C.err='No se pudo ingresar: '+(e.code||e.message);render()}}
   else if(a==='fb-out'){await C.fb.auth().signOut()}
