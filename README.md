@@ -29,13 +29,14 @@ Abrí http://localhost:3000 y tocá "Cargar pad de ejemplo".
 
 O desde la terminal: `npx vercel` y después `npx vercel env add ANTHROPIC_API_KEY`.
 
-## Pensada para que la entienda cualquiera
+## Cómo es
 
-- Una frase arriba dice el resultado: cuántas etapas se pueden usar, cuántas revisar y cuántas no.
-- El pozo dibujado, con cada etapa en su tramo y en color.
-- Las dudas sobre los archivos se preguntan con sí o no; si no hay dudas, se saltan.
-- Cada problema se explica en tres frases: qué pasó, por qué importa y qué hacer.
-- Modo técnico para ingenieros (índice, reglas, umbrales, indicadores), glosario y letra grande.
+- **Portada:** qué es, cómo funciona en cuatro pasos, qué gana cada rol del equipo, los once controles, la hoja de ruta para operadoras y preguntas frecuentes.
+- **Panel:** indicadores de todos los pads, estado de cada pad, reclamos sin enviar, calidad por empresa y un recorrido guiado de la demo.
+- **Pads:** cada pad guarda sus archivos; adentro, Resultado (frase resumen y dibujo del pozo), Etapas (qué pasó, por qué importa, qué hacer), Arena y Archivos (dudas con sí o no).
+- **Reclamos:** tablero en columnas (para enviar, enviado, resuelto) con filtros por empresa y pad, y un mensaje listo por empresa.
+- **Empresas:** calidad del dato de cada empresa de servicio, etapas con problemas, arena de más y reclamos abiertos.
+- **Ajustes:** modo técnico, letra grande, criterios editables y borrado de datos.
 
 ## Qué resuelve
 
@@ -50,6 +51,7 @@ O desde la terminal: `npx vercel` y después `npx vercel env add ANTHROPIC_API_K
 ## Datos de ejemplo
 
 El pad de ejemplo es simulado (12 etapas, dos empresas de servicio) y trae errores a propósito:
-reloj corrido (E4), unidad de caudal (E7), hueco de presión (E9), presión en cero (E11), registro cortado al final (E12) y arena certificada de más (E8).
+- **Pad Demo Norte** (pozo A-1, Servicios Alfa y Beta): reloj corrido (E4), unidad de caudal (E7), hueco de presión (E9), presión en cero (E11), registro cortado al final (E12) y arena certificada de más (E8).
+- **Pad Demo Sur** (pozos S-1 y S-2, Servicios Gamma): presión fija (S-1 E5), archivo en otro huso horario (S-2 E3) y arena certificada de más (S-2 E6).
 
 Los umbrales de las reglas y el índice de confianza son propuestas a validar con ingenieros de completación.
