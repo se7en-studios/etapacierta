@@ -51,11 +51,12 @@ details>summary{cursor:pointer;font-weight:600;min-height:2rem}
 <style>
 /* Portada */
 .top{position:sticky;top:0;z-index:20;background:rgba(246,245,241,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.top .in{max-width:1200px;margin:0 auto;padding:.8rem max(4vw,16px);display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.top .in{max-width:1480px;margin:0 auto;padding:.8rem max(4vw,16px);display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:.55rem;text-decoration:none}.brand img{width:2rem;height:2rem}
 .brand b{font-weight:600;font-size:1.18rem;letter-spacing:-.03em}.brand span{font-family:'Chivo Mono',monospace;font-size:.66rem;letter-spacing:.14em;color:var(--mut)}
-.land{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:3rem;align-items:center;padding:4rem 0 3rem}
+.land{max-width:1480px;margin:0 auto;padding:0 clamp(16px,4vw,64px)}
+.only-m{display:none}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(2rem,4vw,4.5rem);align-items:center;padding:clamp(2.5rem,6vh,5rem) 0;min-height:min(calc(100vh - 4.5rem),54rem)}
 .hero h1{font-size:clamp(2.4rem,5vw,4rem);line-height:.98}
 .shot{background:var(--s1);border:1px solid var(--line);border-radius:1.25rem;box-shadow:0 30px 60px -30px rgba(10,10,11,.35);overflow:hidden}
 .shot .well{min-width:0}.shot .chrome{display:flex;gap:.4rem;padding:.7rem .9rem;border-bottom:1px solid var(--line);align-items:center}.shot .chrome i{width:.6rem;height:.6rem;border-radius:50%;background:var(--s3)}
@@ -71,9 +72,13 @@ details>summary{cursor:pointer;font-weight:600;min-height:2rem}
 .stat{background:var(--ink);color:#f5f5f4;border-radius:1.25rem;padding:1.5rem;display:flex;flex-direction:column;gap:.5rem}
 .stat b{font-size:clamp(2.2rem,4vw,3rem);font-weight:600;letter-spacing:-.04em;line-height:1}.stat b em{font-style:normal;color:var(--accent)}.stat p{color:#c9c9cc}.stat a{color:#c9c9cc;font-size:.85rem}
 .road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}.road>div{background:var(--s1);border:1px solid var(--line);border-radius:1.25rem;padding:1.3rem;display:flex;flex-direction:column;gap:.5rem;box-shadow:var(--shadow)}.road>div.now{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.vs>div{border-radius:1.25rem;padding:1.5rem;display:flex;flex-direction:column;gap:.2rem}.vs .before{background:var(--s2)}.vs .after{background:var(--ink);color:#f5f5f4}.vs li{padding:.7rem 0;border-top:1px solid var(--line);list-style:none}.vs .after li{border-color:rgba(245,245,244,.15);color:#e4e4e6}.vs ul{margin:.6rem 0 0;padding:0}
+.probs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}.prob{background:var(--s1);border:1px solid var(--line);border-radius:1.25rem;padding:1.3rem;display:flex;flex-direction:column;gap:.55rem;box-shadow:var(--shadow)}.prob .tag{font-family:'Chivo Mono',monospace;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink)}.prob .fix{border-top:1px solid var(--line);padding-top:.6rem;margin-top:auto;color:var(--soft)}
+.statement{font-size:clamp(1.6rem,3.2vw,2.7rem);font-weight:600;letter-spacing:-.035em;line-height:1.12;max-width:62rem;text-wrap:balance}
 .cta{background:var(--ink);color:#f5f5f4;border-radius:1.5rem;padding:2.5rem;display:flex;flex-wrap:wrap;gap:1.5rem;align-items:center;justify-content:space-between}
-@media(max-width:900px){.road{grid-template-columns:1fr}.hero{grid-template-columns:1fr;padding-top:2.5rem}.steps4,.roles{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:1fr}}
-@media(max-width:560px){.steps4,.roles{grid-template-columns:1fr}}
+@media(max-width:1100px){.probs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.vs{grid-template-columns:1fr}.road{grid-template-columns:1fr}.hero{min-height:0}.hero{grid-template-columns:1fr;padding-top:2.5rem}.steps4,.roles{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:1fr}}
+@media(max-width:560px){.steps4,.roles,.probs{grid-template-columns:1fr}.only-d{display:none!important}.only-m{display:initial}}
 </style>
 <style>
 /* App */
@@ -83,17 +88,18 @@ details>summary{cursor:pointer;font-weight:600;min-height:2rem}
 .side nav button{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:2.75rem;padding:0 .8rem;border:0;border-radius:.7rem;background:none;color:var(--soft);font:inherit;font-size:.98rem;cursor:pointer;text-align:left}
 .side nav button:hover{background:var(--s2)}
 .side nav button[aria-current=page]{background:var(--ink);color:#f5f5f4}
+.side nav .ico{display:none;width:1.35rem;height:1.35rem}.padcards{display:none;gap:.8rem}
 .side nav .badge{font-family:'Chivo Mono',monospace;font-size:.72rem;background:var(--accent);color:#0a0a0b;border-radius:999px;padding:.05rem .5rem}
 .side .foot{margin-top:auto;display:flex;flex-direction:column;gap:.35rem}
 .side .foot button{min-height:2.6rem;border:1px solid var(--line);border-radius:.7rem;background:var(--s1);color:var(--soft);font:inherit;font-size:.9rem;cursor:pointer;text-align:left;padding:0 .8rem}
 .side .foot button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
-.main{padding:1.75rem max(3vw,16px) 4rem;max-width:1200px;width:100%;display:flex;flex-direction:column;gap:1.4rem}
+.main{padding:clamp(1.1rem,2.2vw,2.25rem) clamp(16px,2.6vw,48px) 4rem;width:100%;display:flex;flex-direction:column;gap:1.4rem}
 .crumb{display:flex;gap:.5rem;align-items:center;font-size:.92rem;color:var(--mut)}.crumb button{background:none;border:0;padding:0;font:inherit;color:var(--mut);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.tabs{display:flex;gap:.25rem;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs{display:flex;gap:.25rem;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}.tabs button{white-space:nowrap}
 .tabs button{min-height:2.75rem;padding:0 .9rem;border:0;border-bottom:2px solid transparent;background:none;font:inherit;color:var(--mut);cursor:pointer}
 .tabs button[aria-current=page]{color:var(--ink);border-bottom-color:var(--accent)}
 .tabs button:disabled{opacity:.35;cursor:not-allowed}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:1rem}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1rem}@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi:last-child{grid-column:span 2}}@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.kpi{padding:.85rem}.kpi b{font-size:1.6rem}}
 .kpi{background:var(--s1);border:1px solid var(--line);border-radius:1.1rem;padding:1rem 1.1rem;box-shadow:var(--shadow)}
 .kpi b{display:block;font-size:2rem;font-weight:600;letter-spacing:-.04em;line-height:1.1;margin-top:.35rem}.kpi small{color:var(--mut);font-size:.85rem}
 .health{display:flex;height:.55rem;border-radius:999px;overflow:hidden;background:var(--s2);min-width:7rem}
@@ -109,17 +115,21 @@ details>summary{cursor:pointer;font-weight:600;min-height:2rem}
 .acts>div{display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:center;justify-content:space-between;padding:.95rem 0;border-top:1px solid var(--line)}.acts>div:first-child{border-top:0}
 .acts .num{font-family:'Chivo Mono',monospace;color:var(--accent-ink);margin-right:.5rem}
 .well{width:100%;min-width:620px;height:auto;display:block}
+.mstrip{grid-template-columns:repeat(auto-fill,minmax(3.6rem,1fr));gap:.35rem;margin-top:.6rem}
 .well [role=button]{cursor:pointer}.well [role=button]:focus{outline:none}.well [role=button]:focus-visible rect.seg{stroke:var(--ink);stroke-width:3}
 .strip{display:grid;gap:.3rem}
 .stg{min-height:3.3rem;border:0;border-radius:.7rem;color:#0a0a0b;font:inherit;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
 .stg small{font-family:'Chivo Mono',monospace;font-weight:400;font-size:.68rem}.stg.sel{outline:3px solid var(--ink);outline-offset:2px}
 .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem}.three>div{border-top:1px solid var(--line2);padding-top:.7rem}
-.fig{position:relative;min-height:18rem}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig{position:relative;min-height:clamp(16rem,32vh,26rem)}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .mini{background:var(--s2);border-radius:.9rem;padding:.7rem .9rem}.mini b{display:block;font-size:1.15rem;font-weight:600}
 .big{font-size:clamp(2.2rem,4.6vw,3.1rem);font-weight:600;letter-spacing:-.035em;line-height:1}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}.trio div{background:var(--s2);border-radius:1rem;padding:.8rem 1rem}.trio b{display:block;font-size:1.5rem;font-weight:600;letter-spacing:-.02em}
 .cell{height:1.85rem;border-radius:.4rem;display:flex;align-items:center;justify-content:center;font-weight:600;color:#0a0a0b}
 .msg{background:var(--accent-soft);border:1px solid rgba(204,52,24,.35);border-radius:1rem;padding:1rem 1.2rem}
+.split{display:grid;grid-template-columns:minmax(0,1fr);gap:1.4rem;align-items:start}.split>div{display:flex;flex-direction:column;gap:1.4rem;min-width:0}
+@media(min-width:1280px){.split{grid-template-columns:minmax(0,1.75fr) minmax(22rem,1fr)}}
+.mstrip{display:none}
 .kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;align-items:start}
 .col{background:var(--s2);border-radius:1.1rem;padding:.8rem;display:flex;flex-direction:column;gap:.7rem;min-height:10rem}
 .col h3{display:flex;justify-content:space-between;align-items:center;padding:.2rem .3rem}
@@ -128,8 +138,15 @@ details>summary{cursor:pointer;font-weight:600;min-height:2rem}
 .bar{height:.5rem;border-radius:999px;background:var(--s2);overflow:hidden}.bar span{display:block;height:100%}
 .empty{text-align:center;padding:3rem 1rem;display:flex;flex-direction:column;gap:1rem;align-items:center}
 footer.f{border-top:1px solid var(--line);margin-top:1rem;padding-top:1.1rem;color:var(--mut);font-size:.88rem;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;justify-content:space-between}
-@media(max-width:900px){.shell{grid-template-columns:1fr}.side{position:sticky;height:auto;z-index:20;flex-direction:row;flex-wrap:wrap;align-items:center;padding:.6rem .8rem;border-right:0;border-bottom:1px solid var(--line);gap:.5rem}.side nav{flex-direction:row;overflow-x:auto;width:100%;order:3}.side nav button{white-space:nowrap}.side .foot{display:none}.side .newbtn{margin-left:auto}.kanban{grid-template-columns:1fr}}
-@media(max-width:600px){.trio{grid-template-columns:1fr}.lead{font-size:1.06rem}}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.side{position:sticky;top:0;height:auto;z-index:30;flex-direction:row;align-items:center;justify-content:space-between;padding:.55rem .9rem;border-right:0;border-bottom:1px solid var(--line);background:#fff}
+.side nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 20px -12px rgba(10,10,11,.25);padding:.3rem .3rem calc(.3rem + env(safe-area-inset-bottom))}
+.side nav button{flex-direction:column;justify-content:center;gap:.1rem;min-height:3.3rem;padding:0;border-radius:.7rem;font-size:.78rem;text-align:center;position:relative}.side nav button[aria-current=page]{background:var(--ink)}
+.side nav .ico{display:block}.side nav .badge{position:absolute;top:.2rem;right:calc(50% - 1.6rem);font-size:.62rem;padding:0 .35rem}
+.side .foot{display:none}.main{padding-bottom:6.5rem}
+.kanban{grid-template-columns:repeat(3,86%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:.5rem}.kanban .col{scroll-snap-align:start}
+.well{min-width:0}.mstrip{display:grid}.only-m{display:initial}.only-d{display:none!important}
+.padtable{display:none}.padcards{display:grid!important}}
+@media(max-width:600px){.trio:not(.keep){grid-template-columns:1fr}.trio.keep b{font-size:1.25rem}.lead{font-size:1.06rem}}
 </style>
 <div id="app"><p style="padding:2rem">Cargando EtapaCierta…</p></div>
 <input type="file" id="fileIn" multiple accept=".csv,.txt,.xlsx,.xls,text/csv" hidden>
@@ -449,14 +466,17 @@ function vHome(){
   const steps=[['Subí los archivos','El registro de bombeo de cada empresa, el parte y el certificado. CSV o Excel, como llegan. Nada que instalar.'],['Respondé dos o tres dudas','Si una columna no dice su unidad, te preguntamos con sí o no. La próxima vez ya lo sabemos.'],['Mirá el pozo etapa por etapa','Once controles automáticos y una frase que resume todo: qué podés usar, qué revisar y qué no usar.'],['Conciliá y reclamá','Comparamos la arena cobrada con la bombeada y armamos un mensaje por empresa, con seguimiento.']];
   const roles=[['Ingeniero de completación','Deja de revisar archivos a mano. Sabe qué etapas puede usar para sus análisis y cuáles pedir de nuevo.'],['Supervisor de campo','Ve qué empresa mandó un archivo con errores y lo reclama con la evidencia, sin armar planillas.'],['Certificación y compras','Antes de aprobar un certificado, sabe si la arena que se cobra coincide con la que se bombeó.'],['Gerencia de completación','Tiene la calidad de datos de cada empresa de servicio en un tablero, para decidir y negociar con evidencia.']];
   const checks=['La hora del archivo coincide con la del parte','El archivo no está en otro huso horario','El caudal está en la unidad que dice','El volumen coincide con el del parte','No faltan tramos de presión con bombeo','La presión no marca cero mientras se bombea','La presión no queda clavada en un valor','El registro llega hasta el final de la etapa','No hay horas repetidas ni desordenadas','No hay valores imposibles','La arena certificada coincide con la bombeada'];
+  const before=['Cada empresa de servicio manda sus archivos en su propio formato.','Alguien los revisa a mano, etapa por etapa, si le queda tiempo.','Un reloj corrido o una unidad mal puesta pasa sin que nadie lo vea.','El certificado se aprueba sin compararlo con lo que se bombeó.','Los reclamos se pierden entre mails y mensajes.'];
+  const after=['Todos los archivos quedan en un mismo formato, al instante.','Cada etapa pasa por once controles automáticos.','El error aparece marcado en la curva, con la evidencia.','La arena certificada se compara con la bombeada antes de aprobar.','Cada reclamo tiene estado hasta que la empresa lo resuelve.'];
+  const probs=[['Formatos','Cada set de fractura exporta distinto','Reconoce columnas y unidades y deja todo en un formato único que podés exportar.'],['Relojes','Las horas no coinciden entre equipos','Compara el registro con el parte y detecta hasta un archivo grabado en otro huso horario.'],['Unidades','Barriles y metros cúbicos mezclados','Detecta cuando el volumen da justo la relación entre unidades y te muestra la corrección.'],['Sensores','Sensores que fallan o datos suavizados','Marca presión en cero, presión fija y tramos sin datos mientras se bombeaba.'],['Certificación','Arena cobrada sin respaldo','Compara registro, parte y certificado, etapa por etapa, antes de aprobar.'],['Seguimiento','Reclamos que nadie sigue','Arma un mensaje por empresa y sigue cada punto hasta que se resuelve.'],['Gestión','Nadie sabe qué empresa manda peores datos','Calidad del dato por empresa de servicio, para decidir y negociar con evidencia.'],['Confidencialidad','Datos que no pueden salir de la empresa','En esta versión todo se procesa en tu navegador: los archivos no salen de tu computadora.']];
   const faqs=[['¿Hay que instalar algo?','No. Funciona en el navegador, en la compu o en el celular.'],['¿Mis datos salen de mi computadora?','En esta versión, no: los archivos se leen y se guardan solo en tu navegador.'],['¿Qué archivos acepta?','CSV y Excel, con comas o punto y coma, decimales con coma, títulos arriba de la tabla y filas de unidades. Si es de una sola etapa, la toma del nombre del archivo.'],['¿Reemplaza a nuestro sistema?','No. Revisa los datos antes de que entren a sus sistemas y exporta el resumen a Excel.']];
   return`<header class="top"><div class="in"><a class="brand" href="#" data-act="go" data-to="home"><img src="logo-simbolo.png" alt="" width="32" height="32"><b>EtapaCierta</b><span>POR SE7EN</span></a>
-  <div class="row"><button class="btn sm" data-act="scroll" data-to="como">Cómo funciona</button><button class="btn sm" data-act="scroll" data-to="operadoras">Operadoras</button><button class="btn sm dark" data-act="go" data-to="panel">${S.pads.length?'Entrar a la app':'Entrar'}</button></div></div></header>
+  <div class="row"><button class="btn sm only-d" data-act="scroll" data-to="problemas">Qué resuelve</button><button class="btn sm only-d" data-act="scroll" data-to="como">Cómo funciona</button><button class="btn sm only-d" data-act="scroll" data-to="operadoras">Operadoras</button><button class="btn sm dark" data-act="go" data-to="panel">${S.pads.length?'Entrar a la app':'Entrar'}</button></div></div></header>
   <main class="land">
   <section class="hero"><div style="display:flex;flex-direction:column;gap:1.3rem">
     <div class="eyebrow">Calidad de datos de fractura · Vaca Muerta</div>
-    <h1>Que ninguna etapa se apruebe con un <span class="hl">dato mal medido</span>.</h1>
-    <p class="lead">EtapaCierta revisa los archivos que mandan las empresas de servicio, te dice en una frase qué etapas podés usar y arma los reclamos por vos. Para todo el equipo de completación, sin instalar nada.</p>
+    <h1>Revisá cada etapa de fractura <span class="hl">antes de usarla o pagarla</span>.</h1>
+    <p class="lead">EtapaCierta junta los archivos de todas las empresas de servicio, encuentra los errores en el dato y compara lo certificado con lo bombeado. Vos ves en una frase qué etapas usar y qué reclamar.</p>
     <div class="row"><button class="btn pri" data-act="sample">Probar con un pad de ejemplo</button><button class="btn" data-act="new">Cargar mis archivos</button></div>
     <p class="mut" style="font-size:.9rem">Gratis durante la prueba · Los archivos no salen de tu navegador</p></div>
     <div class="shot" aria-label="Vista previa de la app"><div class="chrome"><i></i><i></i><i></i><span class="mono" style="font-size:.72rem;color:var(--mut);margin-left:.5rem">Pad Demo Norte · Resultado</span></div>
@@ -468,6 +488,12 @@ function vHome(){
     <div class="stat"><b>~<em>20</em>%</b><p>de más de 15.000 etapas analizadas en Texas, Sudamérica y Canadá tenían problemas de calidad de datos confirmados.</p><a href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12037899" target="_blank" rel="noopener">Fuente: patente US 12037899</a></div>
     <div class="stat"><b>0</b><p>instalaciones en la locación. Trabaja con los archivos que ya llegan hoy, de cualquier empresa de servicio.</p><span style="color:#c9c9cc;font-size:.85rem">EtapaCierta</span></div>
   </div></section>
+  <section class="band" id="problemas"><div class="eyebrow" style="margin-bottom:1rem">La propuesta</div>
+    <p class="statement">EtapaCierta es el <span class="hl">control de calidad del dato de fractura</span>: revisa cada etapa antes de que se use para decidir o se apruebe para pagar.</p>
+    <div class="vs" style="margin-top:2rem"><div class="before"><div class="eyebrow">Hoy</div><h3 style="font-size:1.4rem">Revisión a mano, cuando hay tiempo</h3><ul>${before.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+    <div class="after"><div class="eyebrow" style="color:#a1a1a6">Con EtapaCierta</div><h3 style="font-size:1.4rem;color:#f5f5f4">Cada etapa revisada, cada error con dueño</h3><ul>${after.map(t=>`<li>${t}</li>`).join('')}</ul></div></div></section>
+  <section class="band"><div class="row between" style="align-items:flex-end;margin-bottom:1.4rem"><div style="display:flex;flex-direction:column;gap:.7rem"><div class="eyebrow">Problemas del sector que resuelve</div><h2>Lo que hoy cuesta horas y plata en la locación</h2></div><p class="mut" style="max-width:28rem">Son los errores de datos más comunes en fractura. Cada uno tiene un control automático.</p></div>
+    <div class="probs">${probs.map(([t,q,f])=>`<div class="prob"><span class="tag">${t}</span><h3>${q}</h3><p class="fix">${f}</p></div>`).join('')}</div></section>
   <section class="band" id="como"><div style="display:flex;flex-direction:column;gap:.7rem;margin-bottom:1.6rem"><div class="eyebrow">Cómo funciona</div><h2>Cuatro pasos, de los archivos al reclamo</h2></div>
     <div class="steps4">${steps.map(([t,d],i)=>`<div class="step"><div class="vis">${stepVis[i]}</div><span class="n">PASO 0${i+1}</span><h3>${t}</h3><p style="color:var(--soft)">${d}</p></div>`).join('')}</div></section>
   <section class="band"><div style="display:flex;flex-direction:column;gap:.7rem;margin-bottom:1.6rem"><div class="eyebrow">Para quién</div><h2>Lo que gana cada persona del equipo</h2></div>
@@ -488,12 +514,13 @@ function vHome(){
 
 /* ---------- App ---------- */
 const NAV=[['panel','Panel'],['pads','Pads'],['recl','Reclamos'],['emp','Empresas'],['ajustes','Ajustes']];
+const ICO={panel:'<path d="M4 13h6V4H4zM14 20h6V11h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',pads:'<path d="M12 3v7m0 0c0 5 3 6 8 6M5 21h14"/><circle cx="12" cy="3" r="1.5"/>',recl:'<path d="M4 5h16v11H8l-4 4z"/>',emp:'<path d="M3 21h18M5 21V8l7-4 7 4v13M9 12h.01M15 12h.01M9 16h.01M15 16h.01"/>',ajustes:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M2 12h3m14 0h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'};
 const PADSCR=['archivos','pad','etapa','arena'];
 function shell(inner){
   const open=allItems().filter(i=>stOf(i)==='pendiente').length,act=PADSCR.includes(S.screen)||S.screen==='new'?'pads':S.screen;
   return`<div class="shell"><aside class="side"><a class="brand" href="#" data-act="go" data-to="home"><img src="logo-simbolo.png" alt="" width="32" height="32"><b>EtapaCierta</b></a>
   <button class="btn pri sm newbtn" data-act="new">+ Nuevo pad</button>
-  <nav aria-label="Secciones">${NAV.map(([id,l])=>`<button data-act="go" data-to="${id}" ${act===id?'aria-current="page"':''}><span>${l}</span>${id==='recl'&&open?`<span class="badge">${open}</span>`:''}</button>`).join('')}</nav>
+  <nav aria-label="Secciones">${NAV.map(([id,l])=>`<button data-act="go" data-to="${id}" ${act===id?'aria-current="page"':''}><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[id]}</svg><span>${l}</span>${id==='recl'&&open?`<span class="badge">${open}</span>`:''}</button>`).join('')}</nav>
   <div class="foot"><button data-act="go" data-to="home">Cómo funciona</button><button data-act="gloss" aria-pressed="${S.gloss}">¿Qué significa?</button><button data-act="big" aria-pressed="${S.big}">Letra grande</button><button data-act="tech" aria-pressed="${S.tech}">Modo técnico</button><span class="mono" style="font-size:.66rem;letter-spacing:.12em;color:var(--mut);padding:.4rem .2rem">POR SE7EN STUDIO</span></div></aside>
   <main class="main">${vGloss()}${inner}<footer class="f"><span>EtapaCierta · Se7en Studio</span><span>Tus archivos no salen de este navegador.</span></footer></main></div>`;
 }
@@ -502,14 +529,17 @@ const msgBox=()=>S.msg?`<div class="msg" role="status">${esc(S.msg)}</div>`:'';
 const techNote=()=>S.tech?'':`<p class="mut" style="font-size:.95rem">¿Sos ingeniero? <button class="btn sm" data-act="tech">Activá el modo técnico</button> para ver los criterios, los indicadores y el detalle de cada regla.</p>`;
 const health=s=>s.n?`<div class="health" title="${s.ok} bien, ${s.warn} revisar, ${s.bad} no usar"><span style="width:${s.ok/s.n*100}%;background:var(--ok)"></span><span style="width:${s.warn/s.n*100}%;background:var(--warn)"></span><span style="width:${s.bad/s.n*100}%;background:var(--accent)"></span></div>`:'<span class="mut">—</span>';
 function emptyState(){return`<section class="card empty"><img src="logo-simbolo.png" alt="" width="48" height="48"><h2>Todavía no hay pads</h2><p class="lead" style="max-width:32rem">Un pad es una carpeta con los archivos de bombeo, los partes y los certificados de una locación.</p><div class="row" style="justify-content:center"><button class="btn pri" data-act="sample">Cargar pads de ejemplo</button><button class="btn" data-act="new">Crear un pad</button></div></section>`}
-function padsTable(list){return`<div class="card scroll" style="padding:.4rem 1rem"><table style="min-width:46rem"><thead><tr><th>Pad</th><th>Pozos</th><th class="n">Etapas</th><th>Estado de las etapas</th><th class="n">Arena de más</th><th>Actualizado</th><th></th></tr></thead><tbody>
+function padsTable(list){return`${padCards(list)}<div class="card scroll padtable" style="padding:.4rem 1rem"><table style="min-width:46rem"><thead><tr><th>Pad</th><th>Pozos</th><th class="n">Etapas</th><th>Estado de las etapas</th><th class="n">Arena de más</th><th>Actualizado</th><th></th></tr></thead><tbody>
   ${list.map(p=>{const s=padSummary(p),r=ready(p);return`<tr><td><b>${esc(p.name)}</b>${p.demo?' <span class="pill">Ejemplo</span>':''}</td><td>${s.wells||'—'}</td><td class="n">${s.n||'—'}</td><td>${r?health(s):'<span class="pill warn">! Tiene dudas</span>'}</td><td class="n">${s.tons?`<b class="hl">${nf(s.tons,0)} t</b>`:'—'}</td><td class="mut">${day(p.updatedAt)}</td>
   <td style="text-align:right;white-space:nowrap"><button class="btn sm" data-act="openpad" data-id="${esc(p.id)}">Abrir</button>${S.screen==='pads'?(S.confirmDel===p.id?` <button class="btn sm pri" data-act="delpad" data-id="${esc(p.id)}">Sí, borrar</button> <button class="btn sm" data-act="nodel">Cancelar</button>`:` <button class="btn sm" data-act="askdel" data-id="${esc(p.id)}" aria-label="Borrar ${esc(p.name)}">Borrar</button>`):''}</td></tr>`}).join('')}</tbody></table></div>`}
+function padCards(list){return`<div class="padcards">${list.map(p=>{const s=padSummary(p),r=ready(p);return`<article class="card" style="padding:1.1rem;display:flex;flex-direction:column;gap:.6rem"><div class="row between"><b style="font-size:1.1rem">${esc(p.name)}</b>${p.demo?'<span class="pill">Ejemplo</span>':''}</div>
+  <p class="mut" style="font-size:.92rem">${r?`${s.wells} pozo${s.wells>1?'s':''} · ${s.n} etapas`:'Tiene dudas por responder'}${s.tons?` · <b class="hl">${nf(s.tons,0)} t de arena de más</b>`:''}</p>${r?health(s):''}
+  <div class="row"><button class="btn sm pri" data-act="openpad" data-id="${esc(p.id)}">Abrir</button>${S.screen==='pads'?(S.confirmDel===p.id?`<button class="btn sm" data-act="delpad" data-id="${esc(p.id)}">Sí, borrar</button><button class="btn sm" data-act="nodel">Cancelar</button>`:`<button class="btn sm" data-act="askdel" data-id="${esc(p.id)}">Borrar</button>`):''}</div></article>`}).join('')}</div>`}
 function vPanel(){
   if(!S.pads.length)return`<div class="eyebrow">Panel</div><h1>Bienvenido a EtapaCierta</h1>${emptyState()}`;
   const sums=S.pads.map(padSummary),tot=k=>sums.reduce((a,s)=>a+s[k],0),N=tot('n'),items=allItems(),open=items.filter(i=>stOf(i)!=='resuelto'),tons=tot('tons'),comp=companies();
   const pend=items.filter(i=>stOf(i)==='pendiente'),byProv=[...new Set(pend.map(i=>i.prov))].map(p=>[p,pend.filter(i=>i.prov===p).length]);
-  return`<div class="row between" style="align-items:flex-end"><div><div class="eyebrow">Panel · ${new Date().toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'})}</div><h1 style="margin-top:.4rem">${N?`${tot('bad')+tot('warn')} de ${N} etapas necesitan <span class="hl">atención</span>`:'Tus pads'}</h1></div><button class="btn pri" data-act="new">+ Nuevo pad</button></div>
+  return`<div class="row between" style="align-items:flex-end"><div><div class="eyebrow">Panel · ${new Date().toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'})}</div><h1 style="margin-top:.4rem">${N?`${tot('bad')+tot('warn')} de ${N} etapas necesitan <span class="hl">atención</span>`:'Tus pads'}</h1></div><button class="btn pri only-d" data-act="new">+ Nuevo pad</button></div>
   <div class="kpis">
     <div class="kpi"><span class="eyebrow">Pads</span><b>${S.pads.length}</b><small>${tot('wells')} pozos</small></div>
     <div class="kpi"><span class="eyebrow">Etapas revisadas</span><b>${N}</b><small>${N?Math.round(tot('ok')/N*100):0}% se pueden usar</small></div>
@@ -517,15 +547,15 @@ function vPanel(){
     <div class="kpi"><span class="eyebrow">Reclamos abiertos</span><b>${open.length}</b><small>${pend.length} sin enviar</small></div>
     <div class="kpi"><span class="eyebrow">Arena de más</span><b class="hl">${nf(tons,0)} t</b><small>certificadas sin respaldo</small></div>
   </div>
-  ${demoGuide()}
+  <div class="split"><div>${demoGuide()}
   <div class="row between"><h2>Pads</h2><button class="btn sm" data-act="go" data-to="pads">Ver todos</button></div>
-  ${padsTable(S.pads.slice(0,5))}
-  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(20rem,1fr))">
+  ${padsTable(S.pads.slice(0,5))}</div>
+  <div>
     <section class="card"><div class="row between"><h2>Para enviar</h2><button class="btn sm" data-act="go" data-to="recl">Ir a reclamos</button></div>
     <div class="acts" style="margin-top:.5rem">${byProv.length?byProv.map(([p,n])=>`<div><p><b>${esc(p)}</b> <span class="mut">· ${n} punto${n>1?'s':''} sin enviar</span></p><button class="btn sm" data-act="filter-emp" data-v="${esc(p)}">Ver</button></div>`).join(''):'<div><p class="ok">✓ No hay reclamos sin enviar.</p></div>'}</div></section>
     <section class="card"><div class="row between"><h2>Calidad por empresa</h2><button class="btn sm" data-act="go" data-to="emp">Ver empresas</button></div>
     <div style="margin-top:.8rem;display:flex;flex-direction:column;gap:.9rem">${comp.map(c=>`<div><div class="row between"><b>${esc(c.name)}</b><span class="mono" style="font-size:.85rem">${Math.round(c.avg)}/100</span></div><div class="bar" style="margin-top:.35rem"><span style="width:${c.avg}%;background:${c.avg>=85?'var(--ok)':c.avg>=60?'var(--warn)':'var(--accent)'}"></span></div></div>`).join('')}</div></section>
-  </div>`;
+  </div></div>`;
 }
 function demoGuide(){
   const n=S.pads.find(p=>p.id==='demo-norte');if(!n||lsGet('ec-guia-oculta',false))return'';
@@ -535,7 +565,7 @@ function demoGuide(){
   <div class="bar" style="margin:.9rem 0 .4rem"><span style="width:${done/steps.length*100}%;background:var(--accent)"></span></div>
   <div class="acts">${steps.map(([ok,t,act,v],i)=>`<div><p><span class="num">${ok?'✓':'0'+(i+1)}</span><span class="${ok?'mut':''}" style="${ok?'text-decoration:line-through':''}">${t}</span></p>${ok?'':`<button class="btn sm ${steps.findIndex(x=>!x[0])===i?'pri':''}" data-act="${act}" ${act==='go'?`data-to="${v}"`:act==='openitem'?`data-pad="demo-norte" data-key="${v}"`:act==='openpad'?`data-id="${v}"`:''}>Ir</button>`}</div>`).join('')}</div></section>`;
 }
-function vPads(){return`<div class="row between" style="align-items:flex-end"><div><div class="eyebrow">Pads</div><h1 style="margin-top:.4rem">Tus pads</h1></div><button class="btn pri" data-act="new">+ Nuevo pad</button></div>
+function vPads(){return`<div class="row between" style="align-items:flex-end"><div><div class="eyebrow">Pads</div><h1 style="margin-top:.4rem">Tus pads</h1></div><button class="btn pri only-d" data-act="new">+ Nuevo pad</button></div>
   <p class="lead">Cada pad agrupa los archivos de bombeo, los partes y los certificados de una locación.</p>${S.pads.length?padsTable(S.pads):emptyState()}`}
 function vNew(){
   const p=cur(),np=Object.keys(p.partes).length,nc=Object.keys(p.certs).length,nb=p.files.length,has=nb||np||nc;
@@ -601,11 +631,17 @@ function vResultado(p){
   return`${padHead(p,'pad')}
   <h2 style="font-size:clamp(1.7rem,3.4vw,2.6rem);max-width:56rem">${summary(p)}</h2>
   ${obs.length?`<p class="lead">Además, en la ${listWords(obs.map(r=>esc(label(p,r.s).toLowerCase())))} se certificaron <b class="hl">${nf(tot,0)} t de arena</b> que el registro de bombeo no respalda.</p>`:''}
-  ${byWell(p).map(([w,list])=>`<section class="card" style="padding:1rem 1rem .6rem">${multi?`<h3 style="margin:0 0 .4rem .3rem">Pozo ${esc(w)}</h3>`:''}<div class="scroll">${wellSvg(p,list)}</div><p class="mut" style="font-size:.9rem;padding:.2rem .3rem">Cada bloque del tramo horizontal es una etapa. Tocá una para ver qué pasó. En el celular, deslizá el dibujo hacia los costados.</p></section>`).join('')}
-  <div class="grid">${box('ok',by('ok'))}${box('warn',by('warn'))}${box('bad',by('bad'))}</div>
-  <section class="card"><h2 style="margin-bottom:.4rem">Qué hacer ahora</h2><div class="acts">${actions(p).map(([t,act,to,b],i)=>`<div><p><span class="num">0${i+1}</span>${t}</p><button class="btn ${i?'':'pri'}" data-act="${act}" ${to?(act==='go'?`data-to="${to}"`:`data-v="${esc(to)}"`):''}>${b}</button></div>`).join('')}</div></section>
+  <div class="split"><div>${byWell(p).map(([w,list])=>`<section class="card" style="padding:1rem 1rem .7rem">${multi?`<h3 style="margin:0 0 .4rem .3rem">Pozo ${esc(w)}</h3>`:''}<div class="scroll">${wellSvg(p,list)}</div>
+  <div class="mstrip">${list.map(s=>`<button class="stg" style="background:${COL[s.kind]}" data-act="open" data-key="${esc(s.key)}" aria-label="${esc(label(p,s))}: ${SW[s.kind]}"><small>ETAPA</small>${s.n} ${MARK[s.kind]}</button>`).join('')}</div>
+  <p class="mut" style="font-size:.9rem;padding:.4rem .3rem 0"><span class="only-d">Cada bloque del tramo horizontal es una etapa. Tocá una para ver qué pasó.</span><span class="only-m">Tocá una etapa para ver qué pasó.</span></p></section>`).join('')}
+  <div class="grid">${box('ok',by('ok'))}${box('warn',by('warn'))}${box('bad',by('bad'))}</div></div>
+  <div><section class="card"><h2 style="margin-bottom:.4rem">Qué hacer ahora</h2><div class="acts">${actions(p).map(([t,act,to,b],i)=>`<div><p><span class="num">0${i+1}</span>${t}</p><button class="btn ${i?'':'pri'}" data-act="${act}" ${to?(act==='go'?`data-to="${to}"`:`data-v="${esc(to)}"`):''}>${b}</button></div>`).join('')}</div></section>
+  ${valueBox(p)}</div></div>
   ${S.tech?vTechRadio(p):techNote()}`;
 }
+function valueBox(p){const st=stagesSorted(p),checks=st.length*11;return`<section class="card" style="background:var(--ink);color:#f5f5f4;border-color:var(--ink)"><div class="eyebrow" style="color:#a1a1a6">Lo que hizo EtapaCierta en este pad</div>
+  <div class="trio keep" style="margin-top:.9rem"><div style="background:#1b1b1f"><span style="color:#a1a1a6;font-size:.85rem">Controles</span><b>${checks}</b></div><div style="background:#1b1b1f"><span style="color:#a1a1a6;font-size:.85rem">Errores hallados</span><b style="color:var(--accent)">${st.reduce((a,s)=>a+s.F.length,0)}</b></div><div style="background:#1b1b1f"><span style="color:#a1a1a6;font-size:.85rem">Etapas</span><b>${st.length}</b></div></div>
+  <p style="color:#c9c9cc;margin-top:.9rem;font-size:.95rem">Once controles por etapa, sin abrir un solo archivo a mano.</p></section>`}
 function vTechRadio(p){
   const st=stagesSorted(p),pad=Math.round(st.reduce((a,s)=>a+s.score,0)/st.length);
   return`<section class="card"><div class="row between"><div><div class="eyebrow">Modo técnico</div><h2>Índice de confianza y reglas</h2></div><div style="text-align:right"><div class="big hl">${pad}</div><div class="mut" style="font-size:.9rem">índice promedio, de 0 a 100</div></div></div>
