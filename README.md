@@ -38,6 +38,8 @@ Demo: https://shaleai.vercel.app · Hecho por Se7en Studio para Vaca Muerta Buil
 
 **Equipo en la nube (Firebase)**: ingreso con Google, equipos por operadora con roles, invitaciones por mail, bitácora, cronómetro, reclamos y resumen sincronizados en tiempo real y sin señal. Los archivos del data van no salen del equipo.
 
+**Exportar**: cada pad se baja ordenado desde el botón «Exportar»: Excel completo (una hoja por tema: resumen, etapas, tiempos, arena, calidad del dato, wireline, pozo vecino y reclamos), el parte del día en Word, el informe del pozo en PDF, todas las mediciones en un CSV, todo en JSON o un ZIP con todo. Las hojas siguen el orden de un informe posterior al trabajo.
+
 **Modo campo**: pantalla para el celular del company man: "Se paró el set", causa en un toque, reloj grande y aviso al pasar el umbral. Funciona sin señal y se comparte con el equipo.
 
 **Modo presentación**: 5 pasos con un clic cada uno, para la demo de 2 minutos: la carpeta desordenada, el parte del día, el arenamiento con la plata cobrada de más, el pozo vecino sin falsas alarmas y el reclamo redactado. El guion está en [docs/guion-demo.md](docs/guion-demo.md). Wireline, modo campo e informe para gerencia siguen en la app, fuera de los pasos.

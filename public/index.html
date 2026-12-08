@@ -29,7 +29,8 @@ p{margin:0}a{color:inherit}
 .lead{font-size:1.18rem;color:var(--soft);max-width:46rem}
 .card{background:var(--s1);border:1px solid var(--line);border-radius:1.25rem;padding:1.35rem;box-shadow:var(--shadow)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem}
-.row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}.between{justify-content:space-between}
+.row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+.exp{position:relative}.exp>summary{list-style:none;cursor:pointer}.exp>summary::-webkit-details-marker{display:none}.exp>summary::after{content:' ▾'}.exp>div{position:absolute;right:0;top:calc(100% + .4rem);z-index:30;background:var(--s1);border:1px solid var(--line2);border-radius:1rem;padding:.4rem;display:flex;flex-direction:column;min-width:19rem;box-shadow:var(--shadow)}.exp>div>button{display:flex;flex-direction:column;gap:.1rem;text-align:left;background:none;border:0;border-radius:.7rem;padding:.55rem .7rem;cursor:pointer;color:var(--ink);font:inherit}.exp>div>button:hover,.exp>div>button:focus-visible{background:var(--s2)}.exp>div>button span{font-size:.82rem;color:var(--mut)}.between{justify-content:space-between}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.85rem;padding:0 1.25rem;border-radius:999px;border:1px solid var(--line2);background:var(--s1);color:var(--ink);font:inherit;font-size:1rem;font-weight:500;cursor:pointer;text-decoration:none;transition:background .4s var(--ease),border-color .4s var(--ease)}
 .btn:hover{background:var(--s2);border-color:rgba(10,10,11,.35)}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:#0a0a0b;font-weight:600}.btn.pri:hover{background:#ff6a50;border-color:#ff6a50}
@@ -89,7 +90,7 @@ body.pres .main,body.pres .land{padding-bottom:8rem}@media(max-width:900px){body
 table.nowrap td,table.nowrap th{white-space:nowrap}
 .sw{display:flex;flex-direction:column;gap:.7rem;padding:1rem;border-radius:1rem;background:var(--s2);border:1px solid var(--line)}.sw.over{background:#fff1ee;border-color:var(--accent)}.sw.over b{color:var(--accent-ink)}
 .repk{grid-template-columns:repeat(3,minmax(0,1fr))!important}.report{background:#fff;border:1px solid var(--line);border-radius:1rem;padding:2rem;display:flex;flex-direction:column;gap:.8rem}.report h2{font-size:1.2rem;margin-top:1rem}.report table{width:100%;font-size:.85rem}
-@media print{.side,.noprint,.presbar,footer.f,.gloss{display:none!important}.shell{display:block}.main{padding:0!important}.report{border:0;padding:0}body{background:#fff}.kpi{box-shadow:none}}
+@media print{.side,.noprint,.presbar,footer.f,.gloss,.exp{display:none!important}.shell{display:block}.main{padding:0!important}.report{border:0;padding:0}body{background:#fff}.kpi{box-shadow:none}}
 .campo{max-width:34rem;margin:0 auto}.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.cgrid .btn{white-space:normal;min-height:3.2rem}.btn.big{width:100%;padding:1.1rem;font-size:1.15rem}
 .bt{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.bt label{display:flex;flex-direction:column;gap:.3rem;font-size:.9rem}.bt .wide{grid-column:1/-1}.bt input,.bt select{width:100%}
 button.link{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-weight:600}
@@ -754,6 +755,102 @@ function exportSummary(p){const H=['pad','pozo','etapa','empresa','estado','inic
   return toCSV([H,...stagesSorted(p).map(s=>[p.name,s.well,s.n,s.provider,SW[s.kind],s.start?fa(s.start):'',s.end?fa(s.end):'',f(s.k.dur,1),f(s.vol,1),f(s.sand,2),f(s.k.qAvg,1),f(s.k.pAvg,0),f(s.k.pMax,0),f(s.k.cMax,2),s.score,s.F.map(x=>x.title).join('; ')])])}
 function exportStage(p,s){return toCSV([['fecha_hora','pozo','etapa','presion_psi','caudal_bbl_min','conc_lb_gal'],...p.stages[s.key].rows.map(r=>[fa(r.t),s.well,s.n,r.p?.toFixed(1)??'',r.q?.toFixed(3)??'',r.c?.toFixed(3)??''])])}
 
+/* ---------- Exportar: el pad ordenado en Excel, Word, CSV, JSON o todo junto en un ZIP ----------
+   Las hojas siguen el orden de un informe posterior al trabajo: resumen del trabajo, una fila por etapa,
+   tiempos, arena, calidad del dato y reclamos. Todo sale de los mismos cálculos que muestra la app. */
+const xlT=t=>t==null||!isFinite(t)?'':{v:t/864e5+25569,z:'dd/mm/yyyy hh:mm'}; /* la hora del pad, como fecha de Excel */
+const xlD=c=>fa(Math.round((c.v-25569)*86400)*1000);
+const xn=(x,d=1)=>x==null||x===''||!isFinite(x)?'':+(+x).toFixed(d);
+const expSlug=p=>p.name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'pad';
+function expSheets(p){const d=dayOf(p),st=stagesSorted(p),at=new Map((d?.st||[]).map(x=>[x.s.key,x])),E=[],add=(name,head,rows,note)=>E.push({name,head,rows,note});
+  const ord=d?[...d.st.map(x=>x.s),...st.filter(s=>!at.has(s.key))]:st,lost=d?lostTime(p,d):{items:[]},resp=c=>{try{return RESP_W[respOf(c)]||''}catch{return''}};
+  const conc=concRows(p),tons=conc.filter(r=>r.obs).reduce((m,r)=>m+r.d,0);
+  add('Resumen',['Indicador','Valor','Unidad o detalle'],[
+    ['Pad',p.name,p.demo?'Datos de ejemplo':''],['Pozos',wells(p).join(', '),''],
+    ...(d?[['Período, desde',xlT(d.t0),''],['Período, hasta',xlT(d.t1),''],['Etapas bombeadas',d.n,`${xn(d.n/d.spanH*24,1)} por día`],
+      ['Bombeo efectivo',xn(d.pumpH,1),'horas'],['Bombeo efectivo',xn(d.eff,0),'% del período'],['Tiempo muerto',xn(d.deadMin,0),`minutos (demoras de más de ${S.T.nptMin} min y pausas)`],
+      ['Cambio promedio entre etapas',xn(d.flatAvg,0),'minutos, sin contar demoras'],
+      ...(d.withD?[['Arena colocada',xn(d.sandAct,0),'t'],['Arena programada',xn(d.sandDes,0),'t'],['Arena colocada',xn(d.sandAct/d.sandDes*100,0),`% del programa (meta ${S.T.sandMin}%)`],['Fluido bombeado',xn(d.volAct,0),'m³'],['Fluido programado',xn(d.volDes,0),'m³'],['Etapas a programa',d.toProg,`de ${d.withD}`],['Arenamientos',d.so,'']]:[])]:[]),
+    ['Etapas que se pueden usar',st.filter(s=>s.kind==='ok').length,`de ${st.length} revisadas`],['Etapas para revisar',st.filter(s=>s.kind==='warn').length,''],['Etapas para no usar todavía',st.filter(s=>s.kind==='bad').length,''],
+    ['Arena certificada de más',xn(tons,1),'t que el registro de bombeo no respalda'],
+    ...(usdOf(tons)?[['Monto estimado de esa arena',usdOf(tons),`USD, a USD ${S.T.sandUsd} por tonelada puesta en pozo (precio de referencia, se cambia en Ajustes)`]]:[]),
+    ['Generado',xlT(Date.now()-new Date().getTimezoneOffset()*6e4),'con Shale.ai']]);
+  add('Etapas',['Pozo','Etapa','Empresa','Inicio','Fin','Bombeo (min)','Arena (t)','Arena programa (t)','Arena (% del programa)','Fluido (m³)','Fluido programa (m³)','Caudal medio (bpm)','Caudal programa (bpm)','Presión promedio (psi)','Presión máxima (psi)','Presión admisible (psi)','ISIP (psi)','Concentración máxima (lb/gal)','Ejecución','Dato','Índice de confianza','Hallazgos','Observación del parte'],
+    ord.map(s=>{const e=s.ex||{},D=e.D||{},x=at.get(s.key);return[s.well,s.n,s.provider,xlT(x?x.a:s.start),xlT(x?x.b:s.end),xn(e.pumpMin??s.k?.dur,0),xn(s.sand,1),xn(D.sand,0),xn(e.sandPct,0),xn(s.vol,0),xn(D.vol,0),xn(e.qMed??s.k?.qAvg,0),xn(D.rate,0),xn(s.k?.pAvg,0),xn(e.pMax??s.k?.pMax,0),xn(e.plim,0),xn(e.isip,0),xn(s.k?.cMax,2),e.status?XW[e.status]:'Sin programa',SW[s.kind],xn(s.score,0),[...(e.items||[]).map(i=>i.t),...s.F.map(f=>f.title)].join('; '),s.pa?.obs||'']}));
+  if(d){const before=k=>lost.items.find(x=>x.key===k&&x.where.startsWith('antes'));
+    add('Tiempos',['Tipo','Desde','Hasta','Inicio','Fin','Minutos','Causa','Dónde está anotada','Responsable según contrato','Observación'],[
+      ...d.gaps.map(g=>{const dead=g.min>S.T.nptMin,x=dead?before(g.to.key):null;return[dead?'Tiempo muerto':'Cambio entre etapas',label(p,g.from),label(p,g.to),xlT(g.a),xlT(g.b),xn(g.min,0),x?.cause||'',x?.src||'',x?resp(x.cause):'',g.obs||'']}),
+      ...lost.items.filter(x=>x.where.startsWith('durante')).map(x=>['Pausa dentro de la etapa',x.where.replace(/^durante /,''),'','','',xn(x.min,0),x.cause,x.src||'',resp(x.cause),x.obs||''])])}
+  add('Arena',['Pozo','Etapa','Empresa','Registro de bombeo (t)','Parte (t)','Certificado (t)','Diferencia (t)','Diferencia (%)','Resultado','Monto estimado (USD)'],
+    conc.map(r=>[r.s.well,r.s.n,r.s.provider,r.s.kind==='bad'?'':xn(r.s.sand,1),xn(r.p?.sand,1),xn(r.c?.sand,1),xn(r.d,1),xn(r.pct,1),String(r.res).replace(/^[✓✕!]\s*/,''),r.obs&&usdOf(r.d)?usdOf(r.d):'']));
+  add('Calidad del dato',['Pozo','Etapa','Empresa','Control','Nivel','Qué pasó'],st.flatMap(s=>s.F.map(f=>[s.well,s.n,s.provider,f.title,f.level==='bad'?'Grave':'Para revisar',f.plain?.what||''])));
+  const W=d&&wlOf(p,d);if(W?.length)add('Wireline',['Pozo','Etapa','Inicio','Fin','Duración (min)','Bajadas','Fallas o reintentos','El set esperó (min)'],W.map(x=>[x.s.well,x.s.n,xlT(x.t0),xlT(x.t1),xn(x.min,0),x.runs,x.fail.length,xn(x.wait,0)]));
+  if(p.offset)add('Pozo vecino',['Pozo','Etapa','Presión base (psi)','Presión en el pico (psi)','Subida (psi)','Hora del pico','Empezó después del inicio del bombeo (min)','Clasificación','Otras maniobras en ese momento'],
+    offRows(p).map(r=>[r.s.well,r.s.n,xn(r.base,0),xn(r.pk.p,0),xn(r.rise,0),xlT(r.pk.t),xn(r.delay,0),OFFV[r.v]?.[1]||'Sin respuesta',r.alt.map(a=>a.txt).join('; ')]),`Pozo vecino monitoreado: ${p.offset.name||''}. Una subida de presión aislada no prueba comunicación.`);
+  add('Reclamos',['Empresa','Etapa','Tema','Texto','Estado','Minutos'],claimItems(p).map(i=>[i.prov,i.lab,i.title,i.text,stOf(i),xn(i.min,0)]));
+  if(p.events?.length)add('Bitácora',['Fecha y hora','Pozo','Etapa','Causa','Minutos','Nota'],p.events.map(e=>[xlT(e.t),e.pozo||'',e.etapa||'',e.causa||'',xn(e.min,0),e.nota||'']));
+  add('Notas',['Tema','Detalle'],[['Origen','Todos los números salen de los archivos cargados en el pad. La IA no hace cuentas.'],['Horas','Son las del registro de bombeo, corregidas cuando el reloj de un archivo estaba en otro huso horario.'],
+    ['Unidades','Arena en toneladas, fluido en m³, caudal en barriles por minuto, presión en psi, concentración en libras por galón.'],
+    ['Precio de la arena',S.T.sandUsd>0?`USD ${S.T.sandUsd} por tonelada puesta en pozo. Es un precio de referencia y se cambia en Ajustes.`:'No se cargó un precio, así que no se muestran montos.'],
+    ...(p.demo?[['Datos de ejemplo','Este pad es un ejemplo armado a escala real, no un trabajo verdadero.']]:[])]);
+  E.title=p.name;return E}
+/* Excel de verdad (.xlsx), con la misma librería que ya se usa para leer los archivos. */
+async function xlsxBlob(E){const X=await loadXLSX(),wb=X.utils.book_new(),raw=c=>c&&typeof c==='object'?c.v:c;
+  for(const sh of E){const ws=X.utils.aoa_to_sheet([sh.head,...sh.rows.map(r=>r.map(raw))]);
+    sh.rows.forEach((r,i)=>r.forEach((c,j)=>{if(c&&typeof c==='object'&&c.z){const cell=ws[X.utils.encode_cell({r:i+1,c:j})];if(cell){cell.t='n';cell.z=c.z}}}));
+    ws['!cols']=sh.head.map((h,j)=>({wch:Math.min(70,Math.max(String(h).length+2,...sh.rows.slice(0,300).map(r=>{const c=r[j];return c&&typeof c==='object'?17:String(c??'').length+2})))}));
+    if(sh.rows.length)ws['!autofilter']={ref:X.utils.encode_range({s:{r:0,c:0},e:{r:sh.rows.length,c:sh.head.length-1}})};
+    X.utils.book_append_sheet(wb,ws,sh.name.slice(0,31))}
+  wb.Props={Title:E.title,Author:'Shale.ai'};
+  return new Blob([X.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+/* Las mismas hojas como objetos, para otros sistemas: un trabajo con sus etapas, como se ordenan estos datos en la industria. */
+function expJson(p,E){const key=h=>String(h).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,''),val=c=>c&&typeof c==='object'?xlD(c):c;
+  const out={generado_con:'Shale.ai',generado:new Date().toISOString(),pad:p.name,datos_de_ejemplo:!!p.demo};
+  for(const sh of E)out[key(sh.name)]=sh.name==='Resumen'||sh.name==='Notas'?sh.rows.map(r=>({[key(sh.head[0])]:r[0],[key(sh.head[1])]:val(r[1]),...(r[2]?{detalle:r[2]}:{})})):sh.rows.map(r=>Object.fromEntries(sh.head.map((h,j)=>[key(h),val(r[j])])));
+  return out}
+/* Todas las etapas en un solo formato, una fila por medición. */
+function seriesCSV(p){return toCSV([['fecha_hora','pozo','etapa','empresa','presion_psi','caudal_bbl_min','conc_lb_gal'],...stagesSorted(p).flatMap(s=>(p.stages?.[s.key]?.rows||[]).map(r=>[fa(r.t),s.well,s.n,s.provider,r.p?.toFixed(1)??'',r.q?.toFixed(3)??'',r.c?.toFixed(3)??'']))])}
+/* El parte del día para Word: con el texto de la IA si ya se escribió, o con las novedades que calculan las reglas. */
+function parteBlocks(p){const d=dayOf(p),B=[],add=(t,x)=>{for(const l of String(x??'').split('\n'))if(l.trim())B.push([t,l.trim()])};if(!d)return[['h1',`Parte diario de fractura · ${p.name}`],['p','Todavía no hay etapas con horario para armar el parte.']];
+  const r=S.ai[dayKey(p)],ai=r&&r.resumen?r:null;
+  add('h1',ai?.titulo||`Parte diario de fractura · ${p.name}`);add('small',`${p.name} · pozos ${d.wells.join(', ')} · ${dtl(d.t0)} a ${dtl(d.t1)}${p.demo?' · datos de ejemplo':''}`);
+  add('h2','Resumen');add('p',ai?.resumen||`${d.n} etapas en ${nf(d.spanH,1)} h: ${nf(d.pumpH,1)} h de bombeo efectivo (${nf(d.eff,0)}%).`);
+  add('h2','Indicadores');add('li',`Etapas bombeadas: ${d.n} (${nf(d.n/d.spanH*24,1)} por día)`);add('li',`Bombeo efectivo: ${nf(d.pumpH,1)} h (${nf(d.eff,0)}% del período)`);add('li',`Tiempo muerto: ${durm(d.deadMin)}`);
+  if(d.withD){add('li',`Arena colocada: ${nf(d.sandAct,0)} t de ${nf(d.sandDes,0)} t programadas (${nf(d.sandAct/d.sandDes*100,0)}%)`);add('li',`Etapas a programa: ${d.toProg} de ${d.withD}`);add('li',`Arenamientos: ${d.so}`)}
+  add('h2','Novedades');const nov=ai?.novedades?.length?ai.novedades:dayEvents(p,d).map(e=>`${hm(e.t)} · ${e.title}. ${e.text}`);if(nov.length)nov.forEach(x=>add('li',x));else add('p','Sin novedades.');
+  if(ai?.pendientes?.length){add('h2','Para hoy');ai.pendientes.forEach(x=>add('li',x))}
+  if(ai?.whatsapp){add('h2','Texto para mandar');add('p',ai.whatsapp)}
+  add('small',`Generado con Shale.ai. Los números salen de los archivos cargados en el pad.${ai?' El texto lo redactó la IA y la app revisó cada número contra los datos.':''}`);return B}
+/* Word (.docx) y ZIP sin librerías: un .docx es un ZIP con tres archivos XML. */
+const crcTab=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function zipStore(files){const enc=new TextEncoder(),u16=n=>[n&255,n>>>8&255],u32=n=>[n&255,n>>>8&255,n>>>16&255,n>>>24&255],parts=[],cen=[];let off=0;
+  for(const f of files){const nm=enc.encode(f.name),da=typeof f.data==='string'?enc.encode(f.data):f.data;let c=~0;for(let i=0;i<da.length;i++)c=crcTab[(c^da[i])&255]^(c>>>8);c=~c>>>0;
+    const meta=[...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(da.length),...u32(da.length),...u16(nm.length),...u16(0)],head=new Uint8Array([...u32(0x04034b50),...meta]);
+    parts.push(head,nm,da);cen.push(new Uint8Array([...u32(0x02014b50),...u16(20),...meta,...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nm);off+=head.length+nm.length+da.length}
+  const size=cen.reduce((m,x)=>m+x.length,0);
+  return new Blob([...parts,...cen,new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(size),...u32(off),...u16(0)])],{type:'application/zip'})}
+function docxBlob(blocks){const x=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),ST={h1:['<w:b/><w:sz w:val="40"/>',240],h2:['<w:b/><w:sz w:val="28"/>',120],p:['<w:sz w:val="22"/>',120],li:['<w:sz w:val="22"/>',60],small:['<w:color w:val="666666"/><w:sz w:val="18"/>',160]};
+  const body=blocks.map(([t,s])=>{const[rp,after]=ST[t]||ST.p;return`<w:p><w:pPr><w:spacing w:before="${t==='h2'?240:0}" w:after="${after}"/>${t==='li'?'<w:ind w:left="360" w:hanging="240"/>':''}</w:pPr><w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>${rp}</w:rPr><w:t xml:space="preserve">${t==='li'?'•  ':''}${x(s)}</w:t></w:r></w:p>`}).join('');
+  const head='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  return new Blob([zipStore([{name:'[Content_Types].xml',data:`${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`},
+    {name:'_rels/.rels',data:`${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`},
+    {name:'word/document.xml',data:`${head}<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`}])],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
+async function expRun(p,kind){if(!p||!ensure(p)){S.msg='Para exportar, primero respondé las dudas del pad.';render();return}
+  if(!downloads){S.msg='Desde acá no se pueden descargar archivos.';render();return}
+  const base=expSlug(p),E=expSheets(p),save=(filename,data)=>downloads.save({filename,data}),csv=t=>new Blob(['﻿'+t],{type:'text/csv'}),bytes=async b=>new Uint8Array(await b.arrayBuffer());
+  try{if(kind==='xlsx')await save(`${base}.xlsx`,await xlsxBlob(E));
+    else if(kind==='docx')await save(`parte-${base}.docx`,docxBlob(parteBlocks(p)));
+    else if(kind==='csv')await save(`datos-${base}.csv`,csv(seriesCSV(p)));
+    else if(kind==='json')await save(`${base}.json`,new Blob([JSON.stringify(expJson(p,E),null,1)],{type:'application/json'}));
+    else if(kind==='zip'){const files=[],plain=c=>c&&typeof c==='object'?xlD(c):c;let excel=true;
+      try{files.push({name:`${base}.xlsx`,data:await bytes(await xlsxBlob(E))})}catch{excel=false;for(const sh of E)files.push({name:`hojas/${expSlug({name:sh.name})}.csv`,data:'﻿'+toCSV([sh.head,...sh.rows.map(r=>r.map(plain))])})}
+      files.push({name:`parte-${base}.docx`,data:await bytes(docxBlob(parteBlocks(p)))},{name:`datos-${base}.csv`,data:'﻿'+seriesCSV(p)},{name:`${base}.json`,data:JSON.stringify(expJson(p,E),null,1)},
+        {name:'LEEME.txt',data:[`${p.name} · exportado con Shale.ai`,'',excel?`${base}.xlsx: el pad completo en Excel, una hoja por tema (${E.map(s=>s.name).join(', ')}).`:'hojas/: las mismas hojas del Excel, una por archivo CSV (no se pudo cargar el generador de Excel).',`parte-${base}.docx: el parte del día, para editar en Word.`,`datos-${base}.csv: todas las mediciones de todas las etapas en un solo formato.`,`${base}.json: lo mismo que el Excel, para cargar en otros sistemas.`,'',p.demo?'Este pad es un ejemplo armado a escala real, no un trabajo verdadero.':'Los números salen de los archivos cargados en el pad.'].join('\r\n')});
+      await save(`${base}.zip`,zipStore(files))}
+  }catch(e){S.msg=e?.message==='xlsx'?'No se pudo armar el Excel: hace falta conexión para cargar el generador. Probá con «Descargar todo (ZIP)» o con el CSV.':'La descarga se canceló o no está disponible.';render()}}
+function expMenu(){const o=(act,t,s,extra='')=>`<button data-act="${act}" ${extra}><b>${t}</b><span>${s}</span></button>`;
+  return`<details class="exp"><summary class="btn sm">Exportar</summary><div role="menu" aria-label="Exportar el pad">${o('exp-xlsx','Excel completo','Resumen, etapas, tiempos, arena, calidad y reclamos')}${o('exp-docx','Parte del día en Word','Para editar y mandar')}${o('go','Informe del pozo en PDF','Vista para imprimir o guardar','data-to="informe"')}${o('exp-csv','Datos ordenados en CSV','Todas las etapas en un solo formato')}${o('exp-json','Todo en JSON','Para cargar en otros sistemas')}${o('exp-zip','Descargar todo (ZIP)','Excel, Word, CSV y JSON en un paquete')}</div></details>`}
+
 /* ---------- Arena, reclamos y empresas ---------- */
 /* Plata de la arena cobrada de más: toneladas por el precio de referencia de la arena puesta en pozo (S.T.sandUsd, en USD por tonelada).
    Valor por defecto: USD 145/t, la estimación para arena en boca de pozo en Vaca Muerta que publicó +e (LM Neuquén). Es una referencia: cada operadora carga su precio en Ajustes. */
@@ -1200,7 +1297,7 @@ function execCard(p,b){const e=b.ex;if(!e)return'';const D=e.D;
 function padHead(p,tab){
   const r=ready(p)&&ensure(p),s=padSummary(p);
   return`<div class="crumb"><button data-act="go" data-to="pads">Pads</button><span>/</span><span>${esc(p.name)}</span></div>
-  <div class="row between" style="align-items:flex-end"><div><h1 style="font-size:clamp(1.8rem,3.4vw,2.6rem)">${esc(p.name)}</h1><p class="mut" style="margin-top:.3rem">${r?`${s.wells} pozo${s.wells>1?'s':''} · ${s.n} etapas · `:''}${p.raw.length} archivos · actualizado el ${day(p.updatedAt)}</p></div>${r?health(s):''}</div>
+  <div class="row between" style="align-items:flex-end"><div><h1 style="font-size:clamp(1.8rem,3.4vw,2.6rem)">${esc(p.name)}</h1><p class="mut" style="margin-top:.3rem">${r?`${s.wells} pozo${s.wells>1?'s':''} · ${s.n} etapas · `:''}${p.raw.length} archivos · actualizado el ${day(p.updatedAt)}</p></div>${r?`<div class="row" style="gap:.6rem;justify-content:flex-end">${health(s)}${expMenu()}</div>`:''}</div>
   <div class="tabs">${[['dia','Parte del día'],['pad','Calidad del dato'],['etapa','Etapas'],['arena','Arena'],...(p.offset?[['vecino','Pozo vecino']]:[]),['archivos','Archivos']].map(([id,l])=>`<button data-act="go" data-to="${id}" ${tab===id?'aria-current="page"':''} ${id!=='archivos'&&!r?'disabled':''}>${l}${id==='archivos'&&allDoubts(p).length?' · <span class="hl">dudas</span>':''}</button>`).join('')}</div>`;
 }
 function vArchivos(p){
@@ -1542,6 +1639,7 @@ document.addEventListener('click',async e=>{
   else if(a==='sw-cancel'){const q=cur();if(q){delete q.running;savePads();render()}}
   else if(a==='sw-stop'){const q=cur();if(!q?.running)return;const r=q.running,min=Math.max(1,Math.round((Date.now()-r.t)/60000));q.events=[...(q.events||[]),{id:'e'+Date.now().toString(36),t:r.t-new Date().getTimezoneOffset()*6e4,pozo:r.pozo,etapa:'',causa:r.causa||'Sin causa registrada',min:String(min),nota:'Medido con el cronómetro de la bitácora.'}];delete q.running;q.updatedAt=Date.now();savePads();render()}
   else if(a==='bt-del'){const q=cur();if(!q)return;q.events=(q.events||[]).filter(e=>e.id!==b.dataset.id);savePads();render()}
+  else if(a==='exp-xlsx'||a==='exp-docx'||a==='exp-csv'||a==='exp-json'||a==='exp-zip'){document.querySelector('details.exp[open]')?.removeAttribute('open');await expRun(cur(),a.slice(4))}
   else if(a==='dl-dia'){const q=cur(),d=q&&dayOf(q);if(!d)return;const H=['pozo','etapa','inicio','fin','bombeo_min','arena_t','arena_prog_t','arena_pct','fluido_m3','fluido_prog_m3','caudal_bpm','caudal_prog_bpm','presion_max_psi','presion_max_adm_psi','isip_psi','ejecucion','dato','observaciones'];
     const rows=d.st.map(({s,a:x,b:y})=>{const e=s.ex||{},D=e.D||{};return[s.well,s.n,fa(x),fa(y),e.pumpMin?.toFixed(0),s.sand.toFixed(1),D.sand??'',e.sandPct?.toFixed(0)??'',s.vol.toFixed(0),D.vol??'',e.qMed?.toFixed(0),D.rate??'',e.pMax?.toFixed(0),e.plim??'',e.isip?.toFixed(0)??'',e.status?XW[e.status]:'',SW[s.kind],s.pa?.obs||'']});
     await saveFile(`parte_${q.name.replace(/[^\w\-]+/g,'_')}.csv`,toCSV([H,...rows]))}
