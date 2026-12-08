@@ -45,6 +45,7 @@ details>summary{cursor:pointer;font-weight:600;min-height:2rem}
 .pill{display:inline-flex;align-items:center;gap:.35rem;padding:.12rem .65rem;border-radius:999px;font-size:.82rem;font-weight:600;background:var(--s2);white-space:nowrap}
 .pill.ok{background:var(--ok-soft)}.pill.warn{background:var(--warn-soft)}.pill.bad{background:var(--accent-soft)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.offt td,.offt th{white-space:normal!important;vertical-align:top}
 </style>
 </head>
 <body>
@@ -272,10 +273,56 @@ async function readFiles(p,list){
   if(sampleFn)classifyFiles(p,p.raw.filter(r=>!before.has(r.name)||list.some(f=>f.name===r.name)).map(r=>r.name));
 }
 
+
+/* ---------- Pozo vecino: ¿qué respuesta coincide con una etapa y qué otra cosa la explica? ---------- */
+function offAlt(p,st,t0,t1){const o=[],inW=t=>t>=t0&&t<=t1;
+  for(const m of p.offMan||[])if(inW(m.t))o.push({k:'man',t:m.t,txt:`una maniobra en el pozo vecino a las ${hm(m.t)} (${m.ev})`});
+  for(const w of p.wl||[])if(inW(w.t)&&/bombeo|pump/i.test(w.ev))o.push({k:'wl',t:w.t,txt:`bombeo de wireline en ${w.pozo||'otro pozo'} a las ${hm(w.t)}`});
+  for(const x of Object.values(p.res||{}))if(x.key!==st?.key&&x.ex?.a0!=null&&x.ex.a0<t1&&x.ex.a1>t0+30*60000)o.push({k:'stg',t:x.ex.a0,txt:`otra etapa bombeando al mismo tiempo (${label(p,x)})`});
+  const O=p.offset?.pts||[],pre=O.filter(x=>x.t>=t0-30*60000&&x.t<t0);if(pre.length>4){const d=pre.at(-1).p-pre[0].p;if(d>150)o.push({k:'drift',t:pre[0].t,txt:`la presión del vecino ya venía subiendo antes (+${nf(d,0)} psi en la media hora previa)`})}
+  return o}
+function offQ(p){const O=p.offset?.pts||[];if(O.length<3)return null;const dt=[];for(let i=1;i<O.length;i++)dt.push((O[i].t-O[i-1].t)/1000);const step=med(dt),gaps=[];
+  for(let i=1;i<O.length;i++)if(dt[i-1]>Math.max(step*5,300))gaps.push([O[i-1].t,O[i].t]);
+  const st=stagesSorted(p).filter(s=>s.ex?.a0!=null),cov=st.filter(s=>O[0].t<=s.ex.a0-15*60000&&O.at(-1).t>=s.ex.a1),uncovered=st.filter(s=>!cov.includes(s));
+  const inGap=st.filter(s=>gaps.some(g=>g[0]<s.ex.a1&&g[1]>s.ex.a0));
+  return{step,gaps,uncovered,inGap,n:O.length,from:O[0].t,to:O.at(-1).t}}
+function offRows(p){const O=p.offset?.pts;if(!O?.length)return[];const rows=[];
+  for(const s of stagesSorted(p)){const e=s.ex;if(e?.a0==null)continue;const pre=O.filter(x=>x.t>=e.a0-15*60000&&x.t<e.a0).map(x=>x.p),base=med(pre);if(base==null)continue;
+    const dur=O.filter(x=>x.t>=e.a0&&x.t<=e.a1+10*60000);let pk=null;for(const x of dur)if(!pk||x.p>pk.p)pk=x;if(!pk)continue;const rise=pk.p-base,t1=dur.find(x=>x.p-base>Math.min(250,rise*.5))?.t;
+    const delay=t1!=null?(t1-e.a0)/60000:null,speed=t1!=null&&pk.t>t1?rise/((pk.t-t1)/60000):null,alt=rise>250?offAlt(p,s,e.a0-30*60000,pk.t):[];
+    const strong=alt.filter(x=>x.k!=='wl'),v=rise<250?'none':rise<=500?'leve':strong.length?'dudosa':'investigar';rows.push({s,base,pk,rise,delay,speed,alt,v,after:pk.t>e.a1})}
+  const ord={investigar:0,dudosa:1,leve:2,none:3};return rows.sort((a,b)=>ord[a.v]-ord[b.v]||b.rise-a.rise)}
+const OFFV={investigar:['bad','Investigar','Coincide con el bombeo y no hay otra maniobra registrada que la explique.'],dudosa:['warn','Coincide, pero hay otra explicación','En el mismo momento pasó otra cosa: hay que descartarla antes de hablar de comunicación.'],leve:['warn','Respuesta leve','Subió poco: seguirla en las próximas etapas.'],none:['ok','Sin respuesta','El vecino no se movió durante la etapa.']};
+function offFacts(p){const R=offRows(p),q=offQ(p),L=[`Pad ${p.name}. Pozo vecino monitoreado: ${p.offset?.name}. Una subida de presión aislada no prueba comunicación, geometría de fractura ni daño.`];
+  for(const r of R.filter(x=>x.v!=='none'))L.push(`- ${label(p,r.s)} [clave ${r.s.key}]: subió ${nf(r.rise,0)} psi (de ${nf(r.base,0)} a ${nf(r.pk.p,0)}), pico a las ${hm(r.pk.t)}${r.delay!=null?`, empezó ${nf(r.delay,0)} min después del inicio del bombeo`:''}. Clasificación: ${OFFV[r.v][1]}.${r.alt.length?' En ese momento también hubo: '+r.alt.map(a=>a.txt+(a.k==='wl'?' (contexto, no alcanza para explicarla)':'')).join('; ')+'.':''}`);
+  if(q){L.push(`Calidad del dato del vecino: un punto cada ${nf(q.step,0)} s, ${q.gaps.length} huecos de datos, ${q.uncovered.length} etapas sin cobertura completa.`)}
+  return L.join('\n')}
+async function aiVecino(p){const key='off|'+p.id,facts=offFacts(p);S.ai[key]={busy:true};render();
+  const prompt=`Sos un ingeniero de reservorios de Vaca Muerta. Con los datos de abajo, decile al equipo de completación y al responsable del pozo vecino qué respuestas del pozo vecino conviene investigar primero y qué otras maniobras podrían explicarlas.\nReglas estrictas:\n- Usá SOLO los datos de abajo. No inventes números, horarios ni causas.\n- No afirmes que hubo comunicación, geometría de fractura ni daño: una respuesta de presión aislada no lo establece. Hablá de "posible comunicación".\n- Español rioplatense, frases cortas.\nDevolvé solo JSON: {"resumen":"2 frases","prioridad":"qué etapa investigar primero y por qué","descartar":"qué maniobras hay que descartar y con quién","pedir":"qué datos pedir para confirmarlo"}\n\nDATOS:\n${facts}`;
+  try{const out=await sampleFn.json(prompt,{modelTier:'default'});if(!out||!out.resumen)throw new Error('formato');const pick=k=>String(out[k]??'').slice(0,700);
+    const r={resumen:pick('resumen'),prioridad:pick('prioridad'),descartar:pick('descartar'),pedir:pick('pedir')};r.extra=numbersOut(Object.values(r).join(' '),facts);S.ai[key]=r}
+  catch(e){S.ai[key]={error:e?.code==='offline'?'La IA no está disponible y no hay una respuesta guardada para esto.':'La IA no respondió. Probá de nuevo.'}}render()}
+function vVecino(p){if(!ensure(p))return padHead(p,'vecino');const O=p.offset;
+  if(!O?.pts?.length)return padHead(p,'vecino')+`<section class="card"><h2>Pozo vecino</h2><p style="color:var(--soft);margin-top:.5rem">Subí el monitoreo de presión del pozo vecino (fecha y hora, pozo, presión) y, si lo tenés, el registro de sus maniobras (cierres, aperturas, cambios de orificio). Shale.ai cruza cada respuesta con las etapas y con todo lo que pasó en ese momento.</p></section>`;
+  const R=offRows(p),q=offQ(p),a=S.ai['off|'+p.id],cnt=k=>R.filter(r=>r.v===k).length;
+  const qi=[];if(q){qi.push([q.step<=60?'ok':'warn',`Un punto cada ${nf(q.step,0)} s`,q.step<=60?'Alcanza para ver cuándo empieza la respuesta.':'Es poco frecuente: la demora de la respuesta es aproximada.']);
+    qi.push([q.gaps.length?'warn':'ok',q.gaps.length?`${q.gaps.length} hueco${q.gaps.length>1?'s':''} sin datos`:'Sin huecos',q.gaps.length?q.gaps.slice(0,3).map(g=>`${hm(g[0])} a ${hm(g[1])}`).join(', '):'El registro es continuo.']);
+    qi.push([q.uncovered.length?'warn':'ok',q.uncovered.length?`${q.uncovered.length} etapa${q.uncovered.length>1?'s':''} sin cobertura`:'Cubre todas las etapas',q.uncovered.length?q.uncovered.slice(0,4).map(s=>label(p,s)).join(', '):`Del ${day(q.from)} ${hm(q.from)} al ${day(q.to)} ${hm(q.to)}.`]);
+    qi.push([p.offMan?'ok':'warn',p.offMan?`${p.offMan.length} maniobras del vecino`:'Sin registro de maniobras',p.offMan?'Se cruzan con cada respuesta.':'Pedile al responsable del pozo vecino cierres, aperturas y cambios de orificio: sin eso no se puede descartar una maniobra local.'])}
+  return padHead(p,'vecino')+`<section class="card"><div class="eyebrow">Pozo vecino ${esc(O.name)}</div><h2 style="margin-top:.3rem">${cnt('investigar')?`${cnt('investigar')} respuesta${cnt('investigar')>1?'s':''} para investigar`:'Ninguna respuesta para investigar'}${cnt('dudosa')?` · ${cnt('dudosa')} con otra explicación posible`:''}</h2>
+  <p style="color:var(--soft);margin-top:.5rem">Cruzamos la presión del vecino con cada etapa y con todo lo que pasó en ese momento: maniobras del vecino, wireline, otras etapas y si la presión ya venía subiendo. Una subida aislada no prueba comunicación, geometría de fractura ni daño; sirve para decidir qué investigar primero, con Reservorios y el responsable del pozo vecino.</p></section>
+  ${sampleFn?`<section class="card"><div class="row between"><h3 id="aioff">Lectura de la IA</h3><button class="btn sm" data-act="ai-off" ${a?.busy?'disabled':''}>${a?.busy?'Pensando…':a?.resumen?'Volver a leer':'Leer con IA'}</button></div>
+  ${a?.error?`<p class="mut" style="margin-top:.5rem">${esc(a.error)}</p>`:a?.resumen?`<p style="margin-top:.6rem">${esc(a.resumen)}</p><p style="margin-top:.5rem"><b>Investigar primero.</b> ${esc(a.prioridad)}</p><p style="margin-top:.5rem"><b>Descartar antes.</b> ${esc(a.descartar)}</p><p style="margin-top:.5rem"><b>Pedir.</b> ${esc(a.pedir)}</p>${a.extra?.length?`<p class="mut" style="font-size:.85rem;margin-top:.5rem">Números que no están en los datos: ${a.extra.map(esc).join(', ')}. Verificalos.</p>`:''}`:`<p class="mut" style="margin-top:.5rem">La IA lee la tabla y dice qué investigar primero, qué descartar y qué pedirle al responsable del pozo vecino. Usa solo estos números.</p>`}</section>`:''}
+  <section class="card"><h3>Qué investigar primero</h3><div style="overflow-x:auto;margin-top:.6rem"><table class="nowrap offt" style="min-width:44rem"><thead><tr><th>Etapa</th><th>Subida</th><th>Demora</th><th>Velocidad</th><th>Qué más pasó</th><th>Conclusión</th></tr></thead><tbody>
+  ${R.filter(r=>r.v!=='none').map(r=>{const[k,t,d]=OFFV[r.v];return`<tr><td><button class="link" data-act="open" data-key="${esc(r.s.key)}">${esc(label(p,r.s))}</button><br><small class="mut">pico ${hm(r.pk.t)}${r.after?', después de parar':''}</small></td><td><b>+${nf(r.rise,0)} psi</b><br><small class="mut">${nf(r.base,0)} → ${nf(r.pk.p,0)}</small></td><td>${r.delay!=null?nf(r.delay,0)+' min':'—'}</td><td>${r.speed!=null?nf(r.speed,0)+' psi/min':'—'}</td><td style="max-width:22rem">${r.alt.filter(x=>x.k!=='wl').map(x=>esc(x.txt)).join('<br>')||'<span class="mut">Nada que la explique</span>'}${r.alt.some(x=>x.k==='wl')?`<br><small class="mut">Contexto: ${r.alt.filter(x=>x.k==='wl').map(x=>esc(x.txt)).join('; ')}</small>`:''}</td><td><span class="pill ${k}">${MARK[k]} ${t}</span><br><small class="mut">${d}</small></td></tr>`}).join('')||'<tr><td colspan="6" class="mut">El vecino no respondió en ninguna etapa.</td></tr>'}
+  </tbody></table></div><p class="mut" style="font-size:.85rem;margin-top:.6rem">${cnt('none')} etapa${cnt('none')===1?'':'s'} sin respuesta. Respuesta: más de 250 psi sobre la presión de los 15 min previos, durante el bombeo o hasta 10 min después.</p></section>
+  <section class="card"><h3>¿Alcanza el dato del vecino?</h3><div class="slots" style="margin-top:.6rem">${qi.map(([k,t,d])=>`<div class="slot ${k==='ok'?'done':''}"><div class="row between"><h3>${t}</h3><span class="pill ${k}">${MARK[k]}</span></div><p style="color:var(--soft)">${esc(d)}</p></div>`).join('')}</div></section>
+`}
 /* ---------- Pads, clasificación, partes y certificados ---------- */
 function newPad(name,id){return{id:id||'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,createdAt:Date.now(),updatedAt:Date.now(),raw:[],files:[],partes:{},certs:{},design:{},events:[],stages:null,res:null,observed:{}}}
 const findCol=(H,...w)=>H.findIndex(h=>w.some(x=>h.includes(x)));
 function classify(name,H){if((H.some(h=>/evento/.test(h))&&!H.some(h=>/presion|pressure|caudal|rate/.test(h)))||/wireline|canoneo|perforacion/.test(norm(name)))return'wireline';
+  if(H.some(h=>/maniobra/.test(h))||/maniobra/.test(norm(name)))return'vecman';
   if(H.some(h=>/vecino|offset|monitor/.test(h))||/vecino|offset|monitor/.test(norm(name)))return'vecino';
   if(H.some(h=>/program|diseno|design|admisible/.test(h))||/program|disen|design/.test(norm(name)))return'diseno';
   const e=findCol(H,'etapa','stage','stg')>=0,ini=findCol(H,'inicio','start','comienzo')>=0,ar=findCol(H,'arena','sand','propante','proppant')>=0,time=findCol(H,'fecha','hora','time','stamp','date')>=0;
@@ -283,8 +330,8 @@ function classify(name,H){if((H.some(h=>/evento/.test(h))&&!H.some(h=>/presion|p
 function sandUnit(h){h=norm(h);return h.includes('kg')?1/1000:/\blb/.test(h)?LB/1000:1}
 function volUnit(h){return norm(h).includes('bbl')?BBL:1}
 /* ---------- IA: qué es cada archivo ---------- */
-const KINDS={registro:'bombeo',parte:'parte',certificado:'cert',programa:'diseno',wireline:'wireline'},KIND_W={bombeo:'Registro de bombeo',parte:'Parte de etapa',cert:'Certificado',diseno:'Programa de fractura',wireline:'Eventos de wireline'};
-function rebuild(p){const old=Object.fromEntries(p.files.map(f=>[f.name+'§'+f.headers.join('|'),f.map]));p.files=[];p.partes={};p.certs={};p.design={};p.offset=null;p.wl=null;
+const KINDS={registro:'bombeo',parte:'parte',certificado:'cert',programa:'diseno',wireline:'wireline'},KIND_W={bombeo:'Registro de bombeo',parte:'Parte de etapa',cert:'Certificado',diseno:'Programa de fractura',wireline:'Eventos de wireline',vecino:'Presión del pozo vecino',vecman:'Maniobras del pozo vecino'};
+function rebuild(p){const old=Object.fromEntries(p.files.map(f=>[f.name+'§'+f.headers.join('|'),f.map]));p.files=[];p.partes={};p.certs={};p.design={};p.offset=null;p.offMan=null;p.wl=null;
   for(const raw of p.raw)addFile(p,raw);for(const f of p.files){const m=old[f.name+'§'+f.headers.join('|')];if(m)f.map=m}p.stages=p.res=null}
 async function aiClassify(p,raw){
   const head=raw.text.split(/\r?\n/).slice(0,15).map(l=>l.slice(0,220)).join('\n');
@@ -333,6 +380,8 @@ function addFile(p,raw){
   }else if(kind==='vecino'){const it=findCol(H,'fecha','hora','time'),ip=findCol(H,'presion','pressure','psi'),iw=findCol(H,'pozo','well');
     const pts=rows.map(r=>({t:parseT(r[it]),p:num(r[ip])})).filter(x=>x.t!=null&&x.p!=null).sort((a,b)=>a.t-b.t);
     p.offset={name:iw>=0?String(rows[0]?.[iw]??'').trim():(raw.name.match(/([A-Z]{1,5}-\d{1,3})/)?.[1]||'vecino'),pts};
+  }else if(kind==='vecman'){const it=findCol(H,'fecha','hora','time'),iv=findCol(H,'maniobra','evento','actividad'),iw=findCol(H,'pozo','well');
+    p.offMan=rows.map(r=>({t:parseT(r[it]),ev:String(r[iv]??'').trim(),pozo:iw>=0?String(r[iw]??'').trim():''})).filter(x=>x.t!=null&&x.ev).sort((a,b)=>a.t-b.t);
   }else if(kind==='diseno'){p.design??={};
     const ie=findCol(H,'etapa','stage','stg'),iw=findCol(H,'pozo','well'),ia=findCol(H,'arena','sand','propante','proppant'),iv=findCol(H,'fluido','volumen','agua','fluid'),iq=findCol(H,'caudal','rate','bpm'),ip=findCol(H,'presion','pressure','psi');
     const fs=ia>=0?sandUnit(headers[ia]):1,fv=iv>=0?volUnit(headers[iv]):1;
@@ -444,15 +493,18 @@ function sampleNorte(){const st=padNorte(),A=['DT_STAMP,WELL,STG,TR_PRESS,SLR_RT
   for(const s of st)for(const x of s.R)A.push([fdm(x.t),s.w,s.n,x.p==null?'':x.p.toFixed(0),x.q.toFixed(1),x.c.toFixed(2)].join(','));
   const P=partsCsv(st),r=rng(3),V=['Fecha y hora,Pozo vecino,Presion (psi)'],t0=st[0].start-30*60000,t1=st.at(-1).last;
   const hit=st.find(x=>x.key==='N-3|25'),soft=st.find(x=>x.key==='N-1|22');
+  const shut=st.find(x=>!['N-3|25','N-1|22'].includes(x.key)&&x.start>hit.start+4*3600000)||st[Math.floor(st.length*.75)],tS=shut.start+12*60000,tO=tS+150*60000;
+  const M=['Fecha y hora,Pozo,Maniobra',[fdm(t0),'N-0','Pozo en producción, orificio 12/64'].join(','),[fdm(tS),'N-0','Cierre del pozo para ensayo de presión (buildup)'].join(','),[fdm(tO),'N-0','Apertura del pozo, orificio 12/64'].join(',')];
   for(let t=t0;t<=t1;t+=30000){let v=3200+(r()-.5)*40;
     if(t>hit.start+38*60000){const m=(t-hit.start-38*60000)/60000;v+=m<3?1650*m/3:1650*Math.exp(-(m-3)/90)}
+    if(t>tS){const m=(Math.min(t,tO)-tS)/60000;let u=700*(1-Math.exp(-m/35));if(t>tO)u*=Math.exp(-(t-tO)/60000/25);v+=u}
     if(t>soft.start+30*60000){const m=(t-soft.start-30*60000)/60000;v+=m<40?280*m/40:280*Math.exp(-(m-40)/120)}
     V.push([fdm(t),'N-0',v.toFixed(0)].join(','))}
   const WL=['Fecha y hora,Pozo,Etapa,Evento'],r2=rng(11);
   for(const w of['N-1','N-2','N-3']){const ws=st.filter(x=>x.w===w);for(let i=1;i<ws.length;i++){const s0=ws[i-1],s1=ws[i];let t=s1.key==='N-1|23'?s1.start-142*60000:s0.last+(8+r2()*6)*60000;const ev=(m,e)=>{t+=m*60000;WL.push([fdm(t),w,s1.n,e].join(','))};
     const tries=s1.key==='N-1|23'?2:1;for(let k=0;k<tries;k++){ev(0,'Inicio bajada');ev(38+r2()*8,'Bombeo de bajada (pump down) terminado');if(k<tries-1){ev(6,'Tapón no asentó: se saca la herramienta');ev(32+r2()*6,'Herramienta en superficie')}else{ev(5,'Tapón asentado');ev(4,'Disparos realizados');ev(30+r2()*6,'Fin sacada, cañones en superficie')}}
     if(s1.key==='N-1|23'){const last=WL.pop().split(',');last[0]=fdm(s1.start-6*60000);WL.push(last.join(','))}}}
-  return[['Wireline_eventos_PadNorte14.csv',WL.join('\n')],['Monitoreo_pozo_vecino_N-0.csv',V.join('\n')],['ServiciosBeta_FracVan_PadNorte14_07-12.csv',A.join('\n')],['Programa_fractura_PadNorte14.csv',P.prog],['Parte_diario_PadNorte14_07-12.csv',P.parte],['Certificado_ServiciosBeta_PadNorte14.csv',P.cert]]}
+  return[['Wireline_eventos_PadNorte14.csv',WL.join('\n')],['Monitoreo_pozo_vecino_N-0.csv',V.join('\n')],['Maniobras_pozo_vecino_N-0.csv',M.join('\n')],['ServiciosBeta_FracVan_PadNorte14_07-12.csv',A.join('\n')],['Programa_fractura_PadNorte14.csv',P.prog],['Parte_diario_PadNorte14_07-12.csv',P.parte],['Certificado_ServiciosBeta_PadNorte14.csv',P.cert]]}
 function sampleSur(){const st=genPad({seed:7,B0:Date.UTC(2026,11,3,7,10,0),wells:['S-1','S-2'],first:{'S-1':33,'S-2':31},per:4,sand:{'S-1':220,'S-2':220},vol:1250,rate:95,pmax:10800,pb:9400,bd:1100,isip:6400,
     ev:{'S-1|35':{obs:'Se cambió el densímetro antes de la etapa.'},'S-2|34':{cert:0},'S-1|34':{gap:75,obs:'Espera por arena: demora del camión de 100 mesh.'}}});
   st.forEach(s=>{if(s.key==='S-2|34')s.cert=Math.round(s.sand*1.09*10)/10});
@@ -495,11 +547,11 @@ function execOf(p,st,rows,a){const D=designOf(p,st),T=S.T;if(a.start==null)retur
   const pauses=runs(inPump,r=>(r.q??0)<1).filter(g=>(g[1]-g[0])/60000>=2),pauseMin=pauses.reduce((x,g)=>x+(g[1]-g[0])/60000,0);
   const isipRow=rows.find(r=>r.t>=a.end+30000&&(r.q??0)<1&&r.p!=null),isip=isipRow?.p??null;
   const pumpMin=(a.end-a.start)/60000-pauseMin,it=[];
-  const ex={D:D||null,qMed,pumpMin,pauses,pauseMin,isip,pMax:a.pMax,items:it,status:null};
+  const ex={D:D||null,qMed,pumpMin,pauses,pauseMin,isip,pMax:a.pMax,items:it,status:null,a0:a.start,a1:a.end};
   if(pauses.length)it.push({lvl:'warn',t:'pausa de bombeo',d:`El bombeo se detuvo ${nf(pauseMin,0)} min (desde las ${hm(pauses[0][0])}) y después se retomó.`,span:pauses[0]});
   const O=p.offset?.pts;if(O?.length){const pre=O.filter(x=>x.t>=a.start-15*60000&&x.t<a.start).map(x=>x.p),base=med(pre);
     if(base!=null){const dur=O.filter(x=>x.t>=a.start&&x.t<=a.end+10*60000);let pk=null;for(const x of dur)if(!pk||x.p>pk.p)pk=x;const rise=pk?pk.p-base:0;ex.offRise=rise;
-      if(rise>500){const t0=dur.find(x=>x.p-base>250)?.t??pk.t;it.push({lvl:rise>1500?'bad':'warn',t:'frac hit en el pozo vecino',d:`La presión del pozo vecino ${p.offset.name} subió ${nf(rise,0)} psi (de ${nf(base,0)} a ${nf(pk.p,0)} psi) a las ${hm(pk.t)}. ${rise>1500?'Pasó el umbral de acción de 1.500 psi: bajar caudal o acortar la etapa.':'Pasó el umbral de aviso de 500 psi: vigilar y avisar a producción.'}`,span:[t0,pk.t]})}}}
+      if(rise>500){const t0=dur.find(x=>x.p-base>250)?.t??pk.t,alt=offAlt(p,st,a.start-30*60000,pk.t).filter(x=>x.k!=='wl');ex.offAlt=alt;it.push({lvl:rise>1500&&!alt.length?'bad':'warn',t:'posible comunicación con el pozo vecino',d:`La presión del pozo vecino ${p.offset.name} subió ${nf(rise,0)} psi (de ${nf(base,0)} a ${nf(pk.p,0)} psi) a las ${hm(pk.t)}, mientras se bombeaba. ${alt.length?`Ojo: en ese momento también hubo ${alt.map(x=>x.txt).join('; ')}. Puede explicar la subida sin comunicación.`:'No hay otra maniobra registrada que la explique.'} Una subida aislada no prueba comunicación ni daño: revisalo en «Pozo vecino».`,span:[t0,pk.t]})}}}
   if(!D){ex.status=it.some(x=>x.lvl==='bad')?'bad':it.length?'warn':null;return ex}
   const plim=D.pmax||null,sandPct=D.sand?a.sand/D.sand*100:null,volPct=D.vol?a.vol/D.vol*100:null;Object.assign(ex,{plim,sandPct,volPct});
   const tail=rows.filter(r=>r.t>=a.end-8*60000&&r.t<=a.end&&r.p!=null),pTail=Math.max(0,...tail.map(r=>r.p));
@@ -805,7 +857,7 @@ function vHome(){
 /* ---------- App ---------- */
 const NAV=[['panel','Panel'],['campo','Campo'],['pads','Pads'],['recl','Reclamos'],['emp','Empresas'],['ajustes','Ajustes']];
 const ICO={campo:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',panel:'<path d="M4 13h6V4H4zM14 20h6V11h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',pads:'<path d="M12 3v7m0 0c0 5 3 6 8 6M5 21h14"/><circle cx="12" cy="3" r="1.5"/>',recl:'<path d="M4 5h16v11H8l-4 4z"/>',emp:'<path d="M3 21h18M5 21V8l7-4 7 4v13M9 12h.01M15 12h.01M9 16h.01M15 16h.01"/>',ajustes:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M2 12h3m14 0h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'};
-const PADSCR=['archivos','dia','informe','pad','etapa','arena'];
+const PADSCR=['archivos','dia','informe','pad','etapa','arena','vecino'];
 function shell(inner){
   const open=allItems().filter(i=>stOf(i)==='pendiente').length,act=PADSCR.includes(S.screen)||S.screen==='new'?'pads':S.screen;
   return`<div class="shell"><aside class="side"><a class="brand" href="#" data-act="go" data-to="home"><img src="logo-simbolo.png" alt="" width="32" height="32"><b>Shale.ai</b></a>
@@ -1128,7 +1180,7 @@ function padHead(p,tab){
   const r=ready(p)&&ensure(p),s=padSummary(p);
   return`<div class="crumb"><button data-act="go" data-to="pads">Pads</button><span>/</span><span>${esc(p.name)}</span></div>
   <div class="row between" style="align-items:flex-end"><div><h1 style="font-size:clamp(1.8rem,3.4vw,2.6rem)">${esc(p.name)}</h1><p class="mut" style="margin-top:.3rem">${r?`${s.wells} pozo${s.wells>1?'s':''} · ${s.n} etapas · `:''}${p.raw.length} archivos · actualizado el ${day(p.updatedAt)}</p></div>${r?health(s):''}</div>
-  <div class="tabs">${[['dia','Parte del día'],['pad','Calidad del dato'],['etapa','Etapas'],['arena','Arena'],['archivos','Archivos']].map(([id,l])=>`<button data-act="go" data-to="${id}" ${tab===id?'aria-current="page"':''} ${id!=='archivos'&&!r?'disabled':''}>${l}${id==='archivos'&&allDoubts(p).length?' · <span class="hl">dudas</span>':''}</button>`).join('')}</div>`;
+  <div class="tabs">${[['dia','Parte del día'],['pad','Calidad del dato'],['etapa','Etapas'],['arena','Arena'],...(p.offset?[['vecino','Pozo vecino']]:[]),['archivos','Archivos']].map(([id,l])=>`<button data-act="go" data-to="${id}" ${tab===id?'aria-current="page"':''} ${id!=='archivos'&&!r?'disabled':''}>${l}${id==='archivos'&&allDoubts(p).length?' · <span class="hl">dudas</span>':''}</button>`).join('')}</div>`;
 }
 function vArchivos(p){
   const D=allDoubts(p),n=D.length;
@@ -1145,7 +1197,7 @@ function vArchivos(p){
   ${msgBox()}${aiReadCard(p)}${D.map(card).join('')}
   ${S.cls[p.id]?'':n?`<div class="row"><button class="btn pri" disabled>Ver el resultado →</button><span class="mut">Respondé las dudas para seguir.</span></div>`:`<div class="row"><button class="btn pri" data-act="openpad" data-id="${esc(p.id)}">Ver el resultado →</button><span class="ok">✓ No hay dudas.</span></div>`}
   <section class="card"><div class="row between"><h2>Archivos del pad</h2><div class="row"><label class="row">Nombre <input data-padname value="${esc(p.name)}" style="width:14rem"></label><button class="btn sm" data-act="pick">Agregar archivos</button></div></div>
-  <div style="margin-top:.6rem">${p.raw.map(r=>{const f=p.files.find(x=>x.name===r.name);return`<div class="row between" style="padding:.6rem 0;border-top:1px solid var(--line)"><span>${esc(r.name)} ${f?`<span class="mut">· ${esc(f.provider)} · ${f.rows.length.toLocaleString('es-AR')} filas</span>`:''}</span><span class="pill">${f?(f.known?'Formato conocido':'Formato nuevo'):({parte:'Parte',cert:'Certificado',diseno:'Programa',wireline:'Wireline',vecino:'Pozo vecino'})[r.kind||classify(r.name,(tableFrom(parseText(r.text)).headers||[]).map(norm))]||'Archivo'}</span></div>`}).join('')}</div></section>
+  <div style="margin-top:.6rem">${p.raw.map(r=>{const f=p.files.find(x=>x.name===r.name);return`<div class="row between" style="padding:.6rem 0;border-top:1px solid var(--line)"><span>${esc(r.name)} ${f?`<span class="mut">· ${esc(f.provider)} · ${f.rows.length.toLocaleString('es-AR')} filas</span>`:''}</span><span class="pill">${f?(f.known?'Formato conocido':'Formato nuevo'):({parte:'Parte',cert:'Certificado',diseno:'Programa',wireline:'Wireline',vecino:'Pozo vecino',vecman:'Maniobras del vecino'})[r.kind||classify(r.name,(tableFrom(parseText(r.text)).headers||[]).map(norm))]||'Archivo'}</span></div>`}).join('')}</div></section>
   ${p.files.map((f,i)=>`<details class="card"><summary>Ver todas las columnas de ${esc(f.provider)} <span class="mut">(${esc(f.name)})</span></summary>
     <div class="row" style="margin:.9rem 0"><label class="row">Empresa <input data-meta="provider" data-f="${i}" value="${esc(f.provider)}" style="width:13rem"></label>${f.map.some(m=>m.field==='well')?'':`<label class="row">Pozo <input data-meta="well" data-f="${i}" value="${esc(f.well)}" style="width:9rem"></label>`}${sampleFn?`<button class="btn sm" data-act="ai" data-i="${i}" ${S.busy[i]?'disabled':''}>${S.busy[i]?'La IA está revisando…':'Pedile a la IA que lo revise'}</button>`:''}</div>
     <div class="scroll"><table style="min-width:42rem"><thead><tr><th>Columna del archivo</th><th>Qué es</th><th>Unidad</th><th>Por qué</th></tr></thead><tbody>
@@ -1272,7 +1324,7 @@ function vEmp(){
     <div class="row"><button class="btn sm ${c.open?'pri':''}" data-act="filter-emp" data-v="${esc(c.name)}">${c.open?`${c.open} reclamo${c.open>1?'s':''} abierto${c.open>1?'s':''}`:'Ver reclamos'}</button></div></section>`}).join('')}</div>`:emptyState()}`;
 }
 /* ---------- Modo presentación: 6 pasos, un clic cada uno ---------- */
-const PRES=[['La IA entiende una carpeta desordenada','Archivos con nombres genéricos de la empresa de fractura y de wireline. La IA dice qué es cada uno, de qué pozo y de qué empresa.'],['El parte del día','Horas de bombeo efectivo, tiempos muertos y programa contra real. La IA escribe el parte de la mañana, listo para mandar o escuchar.'],['El arenamiento y la plata','Cuánta arena entró contra el programa y cuánto se cobró de más, con la evidencia en la curva.'],['El reclamo, redactado','El certificado cobra lo programado. La IA escribe el reclamo con el monto y verifica cada número.']];
+const PRES=[['La IA entiende una carpeta desordenada','Archivos con nombres genéricos de la empresa de fractura y de wireline. La IA dice qué es cada uno, de qué pozo y de qué empresa.'],['El parte del día','Horas de bombeo efectivo, tiempos muertos y programa contra real. La IA escribe el parte de la mañana, listo para mandar o escuchar.'],['El arenamiento y la plata','Cuánta arena entró contra el programa y cuánto se cobró de más, con la evidencia en la curva.'],['El pozo vecino, sin falsas alarmas','Qué respuesta del pozo vecino coincide con una etapa y qué otra maniobra la explica. La IA dice qué investigar primero y qué pedirle al responsable del vecino.'],['El reclamo, redactado','El certificado cobra lo programado. La IA escribe el reclamo con el monto y verifica cada número.']];
 function acceptDoubts(p){for(const f of p.files){f.map.forEach(m=>{if(m.conf==='media')m.conf='alta'});if(f.raw?.ai)f.raw.ai.ok=true}for(const r of p.raw)if(r.ai)r.ai.ok=true;p.res=p.stages=null}
 function presPrep(){loadSamples();lsSet('ec-guia-oculta',true);const n=S.pads.find(p=>p.id==='demo-norte');if(n)acceptDoubts(n);S.fEmp=S.fPad=null;S.ai={};S.hl=null}
 function presStart(){presPrep();S.pres={step:0};go('panel')}
@@ -1282,9 +1334,10 @@ async function presStep(i){S.pres.step=i+1;const o=()=>S.pads.find(p=>p.id==='de
   if(i===0){await loadMessy();return}
   const p=o();if(!p)return;
   if(i===1){acceptDoubts(p);openPad(p);go('dia');if(sampleFn){await aiDay(p);render();scTo(()=>document.getElementById('aiwa')?.closest('section'))}return}
+  if(i===3){const n=S.pads.find(x=>x.id==='demo-norte');if(!n||!ensure(n))return;S.cur=n.id;S.hl=null;go('vecino');if(sampleFn){await aiVecino(n);render();scTo(()=>document.getElementById('aioff')?.closest('section'))}return}
   if(!ensure(p))return;S.cur=p.id;
   if(i===2){const st=soStage(p);if(!st)return;S.sel=st.key;S.hl=st.ex?.items.length?{key:st.key,fi:'ex',zoom:true}:null;S.fixOn=false;go('etapa');if(sampleFn)await aiExplain(p,p.res[st.key]);return}
-  if(i===3){S.fEmp=S.fPad=null;const pr=presClaimProv(p);savePads();go('recl');const its=allItems().filter(x=>x.prov===pr&&stOf(x)==='pendiente');if(sampleFn&&its.length){const sc=()=>[...document.querySelectorAll('[data-act="ai-claim"]')].find(b=>b.dataset.v===pr)?.closest('section');scTo(sc);await aiClaim(pr,its);render();scTo(sc)}return}}
+  if(i===4){S.fEmp=S.fPad=null;const pr=presClaimProv(p);savePads();go('recl');const its=allItems().filter(x=>x.prov===pr&&stOf(x)==='pendiente');if(sampleFn&&its.length){const sc=()=>[...document.querySelectorAll('[data-act="ai-claim"]')].find(b=>b.dataset.v===pr)?.closest('section');scTo(sc);await aiClaim(pr,its);render();scTo(sc)}return}}
 function presBar(){if(!S.pres)return'';const k=S.pres.step,done=k>=PRES.length,nx=PRES[k];
   return`<div class="presbar" role="region" aria-label="Modo presentación"><div class="presdots">${PRES.map((_,i)=>`<span class="${i<k?'on':''}"></span>`).join('')}</div>
   <div class="prestext"><span class="mono">${done?'Listo':k?`Paso ${k} de ${PRES.length}`:'Modo presentación'}</span><b>${k?esc(PRES[k-1][0]):'Todo listo para empezar'}</b><small>${k?esc(PRES[k-1][1]):'Cada clic en «Siguiente» muestra un paso.'}</small></div>
@@ -1298,7 +1351,7 @@ async function warmDemo(){if(!sampleFn){S.msg='La IA no está activada en esta i
   const run=async fns=>{S.warm.total+=fns.length;render();for(const fn of fns){try{await fn()}catch{}S.warm.done++;render()}};
   await run(tasks);
   const ready=pads.filter(p=>{acceptDoubts(p);return ensure(p)}),later=[];
-  for(const p of ready){later.push(()=>aiDay(p));later.push(()=>aiPad(p));for(const st of stagesSorted(p))if(st.kind!=='ok')later.push(()=>aiExplain(p,p.res[st.key]));for(const q of ASKS)later.push(()=>aiAsk(p,q))}
+  for(const p of ready){later.push(()=>aiDay(p));later.push(()=>aiPad(p));for(const st of stagesSorted(p))if(st.kind!=='ok')later.push(()=>aiExplain(p,p.res[st.key]));for(const q of ASKS)later.push(()=>aiAsk(p,q));if(p.offset)later.push(()=>aiVecino(p))}
   if(ready.length){const pend=allItems().filter(i=>stOf(i)==='pendiente');for(const pr of [...new Set(pend.map(i=>i.prov))])later.push(()=>aiClaim(pr,pend.filter(i=>i.prov===pr)));later.push(()=>aiOps())}
   await run(later);
   const before=S.screen;presPrep();await run([async()=>{await loadMessy()},async()=>{const o=S.pads.find(p=>p.id==='demo-oeste');if(!o)return;acceptDoubts(o);if(!ensure(o))return;await aiDay(o);const st=soStage(o);if(st)await aiExplain(o,o.res[st.key]);const pr=presClaimProv(o);const its=allItems().filter(x=>x.prov===pr&&stOf(x)==='pendiente');if(its.length)await aiClaim(pr,its)}]);
@@ -1367,7 +1420,7 @@ function render(){
   const p=cur();document.body?.classList?.toggle?.('pres',!!S.pres);
   if(PADSCR.includes(S.screen)||S.screen==='new'){if(!p)S.screen='panel';else if(S.screen!=='archivos'&&S.screen!=='new'&&!ensure(p))S.screen='archivos'}
   if(S.screen==='home'){app.innerHTML=moveBanner()+vHome()+presBar();return}
-  const v={campo:vCampo,panel:vPanel,pads:vPads,new:vNew,recl:vRecl,emp:vEmp,ajustes:vAjustes,archivos:()=>vArchivos(cur()),dia:()=>vDia(cur()),informe:()=>vInforme(cur()),pad:()=>vResultado(cur()),etapa:()=>vEtapa(cur()),arena:()=>vArena(cur())}[S.screen]||vPanel;
+  const v={campo:vCampo,panel:vPanel,pads:vPads,new:vNew,recl:vRecl,emp:vEmp,ajustes:vAjustes,archivos:()=>vArchivos(cur()),dia:()=>vDia(cur()),informe:()=>vInforme(cur()),pad:()=>vResultado(cur()),etapa:()=>vEtapa(cur()),arena:()=>vArena(cur()),vecino:()=>vVecino(cur())}[S.screen]||vPanel;
   app.innerHTML=moveBanner()+shell(v())+presBar();
   if(S.screen==='etapa'){drawChart();S.seen.add(S.cur+'|'+S.sel);if(S.hlScroll){S.hlScroll=false;document.getElementById('hl')?.scrollIntoView?.({block:'center',behavior:'smooth'})}}
   if(S.screen==='emp')S.seen.add('emp');if(S.screen==='dia')S.seen.add('dia|'+S.cur);
@@ -1417,6 +1470,7 @@ document.addEventListener('click',async e=>{
   else if(a==='warm'){warmDemo()}
   else if(a==='ia-export'){exportIa()}
   else if(a==='mudar'){mudar()}
+  else if(a==='ai-off'){const p=cur();if(p)aiVecino(p)}
   else if(a==='ia-clear'){iaSaved={};try{localStorage.removeItem('ec-ia-cache')}catch{}render()}
   else if(a==='hideguide'){lsSet('ec-guia-oculta',true);render()}
   else if(a==='askdel'){S.confirmDel=b.dataset.id;render()}
