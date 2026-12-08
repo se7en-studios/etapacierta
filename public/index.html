@@ -1366,9 +1366,9 @@ function vAjustes(){
 function render(){
   const p=cur();document.body?.classList?.toggle?.('pres',!!S.pres);
   if(PADSCR.includes(S.screen)||S.screen==='new'){if(!p)S.screen='panel';else if(S.screen!=='archivos'&&S.screen!=='new'&&!ensure(p))S.screen='archivos'}
-  if(S.screen==='home'){app.innerHTML=vHome()+presBar();return}
+  if(S.screen==='home'){app.innerHTML=moveBanner()+vHome()+presBar();return}
   const v={campo:vCampo,panel:vPanel,pads:vPads,new:vNew,recl:vRecl,emp:vEmp,ajustes:vAjustes,archivos:()=>vArchivos(cur()),dia:()=>vDia(cur()),informe:()=>vInforme(cur()),pad:()=>vResultado(cur()),etapa:()=>vEtapa(cur()),arena:()=>vArena(cur())}[S.screen]||vPanel;
-  app.innerHTML=shell(v())+presBar();
+  app.innerHTML=moveBanner()+shell(v())+presBar();
   if(S.screen==='etapa'){drawChart();S.seen.add(S.cur+'|'+S.sel);if(S.hlScroll){S.hlScroll=false;document.getElementById('hl')?.scrollIntoView?.({block:'center',behavior:'smooth'})}}
   if(S.screen==='emp')S.seen.add('emp');if(S.screen==='dia')S.seen.add('dia|'+S.cur);
   const d=document.getElementById('drop');
@@ -1416,6 +1416,7 @@ document.addEventListener('click',async e=>{
   else if(a==='arena-demo'){const q=S.pads.find(x=>x.id==='demo-norte');if(q){if(!ready(q)){openPad(q);return}S.cur=q.id;ensure(q);go('arena')}}
   else if(a==='warm'){warmDemo()}
   else if(a==='ia-export'){exportIa()}
+  else if(a==='mudar'){mudar()}
   else if(a==='ia-clear'){iaSaved={};try{localStorage.removeItem('ec-ia-cache')}catch{}render()}
   else if(a==='hideguide'){lsSet('ec-guia-oculta',true);render()}
   else if(a==='askdel'){S.confirmDel=b.dataset.id;render()}
@@ -1487,7 +1488,22 @@ fileIn.onchange=()=>{const p=cur();if(p)readFiles(p,[...fileIn.files]);fileIn.va
 setInterval(()=>{const el=document.getElementById('swclock');if(!el?.dataset?.t)return;const m=(Date.now()+0-+el.dataset.t)/60000;el.textContent=durm(m);
   if(m>=S.T.nptMin&&!S.swWarned){S.swWarned=true;try{navigator.vibrate?.([300,150,300])}catch{}try{if(Notification?.permission==='granted')new Notification('Shale.ai: demora larga',{body:`El set lleva ${Math.round(m)} min parado.`})}catch{}render()}},15000);
 render();
-loadPads();
+
+// Mudanza de dominio: etapacierta.vercel.app -> shaleai.vercel.app. Los pads viven en el navegador de cada dominio; esto los lleva.
+var NEW_ORIGIN='https://shaleai.vercel.app',OLD_ORIGIN='https://etapacierta.vercel.app',IS_OLD=location.origin===OLD_ORIGIN;
+function moveBanner(){if(!IS_OLD||!S.move)return'';return`<section class="card" style="border:2px solid var(--accent);margin:1rem auto;max-width:900px;position:relative;z-index:50"><h2>Nos mudamos a shaleai.vercel.app</h2><p style="color:var(--soft);margin:.4rem 0 .8rem">${S.move==='done'?'Listo, tus pads ya están en la dirección nueva. Te llevamos ahí…':S.move==='busy'?'Copiando tus pads…':'Tus pads están guardados en este navegador. Tocá el botón para llevarlos a la dirección nueva; no se borra nada de acá.'}</p>${S.move===true?'<button class="btn" data-act="mudar">Llevar mis pads a Shale.ai →</button>':''}</section>`}
+async function mudar(){const pads=await idbGet('pads')||[],ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('ec-'))ls[k]=localStorage.getItem(k)}
+  const w=window.open(NEW_ORIGIN+'/#migrar','_blank');if(!w){location.href=NEW_ORIGIN;return}S.move='busy';render();
+  const on=e=>{if(e.origin!==NEW_ORIGIN)return;if(e.data?.t==='ec-ready')w.postMessage({t:'ec-migrar',pads,ls},NEW_ORIGIN);if(e.data?.t==='ec-done'){removeEventListener('message',on);S.move='done';render();setTimeout(()=>location.replace(NEW_ORIGIN),1500)}};addEventListener('message',on)}
+async function recibirMudanza(){if(location.hash!=='#migrar'||!window.opener)return false;let got=false;
+  addEventListener('message',async e=>{if(e.origin!==OLD_ORIGIN||e.data?.t!=='ec-migrar'||got)return;got=true;const cur=await idbGet('pads')||[],ids=new Set(cur.map(o=>o.id));
+    const add=(Array.isArray(e.data.pads)?e.data.pads:[]).filter(o=>o&&!ids.has(o.id));await idbSet('pads',[...cur,...add]);
+    for(const[k,v]of Object.entries(e.data.ls||{}))if(k.startsWith('ec-')&&localStorage.getItem(k)==null)try{localStorage.setItem(k,v)}catch{}
+    window.opener.postMessage({t:'ec-done'},OLD_ORIGIN);history.replaceState(null,'','/');location.reload()});
+  const ping=setInterval(()=>{if(got)return clearInterval(ping);try{window.opener.postMessage({t:'ec-ready'},OLD_ORIGIN)}catch{}},300);setTimeout(()=>clearInterval(ping),20000);return true}
+
+recibirMudanza();
+loadPads().then(()=>{if(IS_OLD){const mine=S.pads.some(p=>!p.demo);if(!mine){location.replace(NEW_ORIGIN+location.pathname+location.search+location.hash);return}S.move=true;render()}});
 cloudInit();
 (async()=>{
   await loadIaFile();
