@@ -7,10 +7,11 @@ La idea en una frase: **Shale.ai es el copiloto con IA del ingeniero de completa
 ## Antes de empezar
 
 - Abrir https://shaleai.vercel.app en la computadora, con el sonido activado.
-- Hacer una pasada completa del Modo presentación para confirmar que la IA responde. Cada paso tarda entre 5 y 15 segundos en armarse la primera vez.
+- Hacer una pasada completa del Modo presentación para confirmar que la IA responde. Con la IA en vivo, medido el 8/12 a la noche: la carpeta tarda unos 3 segundos, el parte unos 9, el pozo vecino unos 5 y gerencia y el cierre son instantáneos.
 - Al entrar al Modo presentación, esperar a que la barra diga **"Audios del parte listos: 3 de 3"** antes de tocar "Empezar".
 - Tener el celular con la app abierta en **Campo**, por si se usa el agregado opcional.
 - Si se cae la red después de abrir la app, la demo sigue: usa las respuestas y los audios que ya tiene en memoria y lo indica con "Respuesta guardada" y "Audio guardado". Probado con la red cortada desde antes del paso 1. Lo que no funciona sin red es recargar la página: si se corta, no tocar F5.
+- Si la red de la sala anda mal, conviene cortarla a propósito: con la app abierta y la barra en "3 de 3", apagar el Wi-Fi o poner modo avión. Así cada paso sale al instante con la respuesta guardada, en vez de esperar hasta 12 segundos por paso a que la IA no conteste.
 
 ## El guion
 
