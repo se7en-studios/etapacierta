@@ -655,16 +655,47 @@ function vPanel(){
   <div class="split"><div>${demoGuide()}
   <div class="row between"><h2>Pads</h2><button class="btn sm" data-act="go" data-to="pads">Ver todos</button></div>
   ${padsTable(S.pads.slice(0,5))}</div>
-  <div>
+  <div>${opsCard()}
     <section class="card"><div class="row between"><h2>Para enviar</h2><button class="btn sm" data-act="go" data-to="recl">Ir a reclamos</button></div>
     <div class="acts" style="margin-top:.5rem">${byProv.length?byProv.map(([p,n])=>`<div><p><b>${esc(p)}</b> <span class="mut">· ${n} punto${n>1?'s':''} sin enviar</span></p><button class="btn sm" data-act="filter-emp" data-v="${esc(p)}">Ver</button></div>`).join(''):'<div><p class="ok">✓ No hay reclamos sin enviar.</p></div>'}</div></section>
     <section class="card"><div class="row between"><h2>Calidad por empresa</h2><button class="btn sm" data-act="go" data-to="emp">Ver empresas</button></div>
     <div style="margin-top:.8rem;display:flex;flex-direction:column;gap:.9rem">${comp.map(c=>`<div><div class="row between"><b>${esc(c.name)}</b><span class="mono" style="font-size:.85rem">${Math.round(c.avg)}/100</span></div><div class="bar" style="margin-top:.35rem"><span style="width:${c.avg}%;background:${c.avg>=85?'var(--ok)':c.avg>=60?'var(--warn)':'var(--accent)'}"></span></div></div>`).join('')}</div></section>
   </div></div>`;
 }
+function opsFacts(){const L=[],sums=S.pads.map(padSummary),tot=k=>sums.reduce((a,x)=>a+x[k],0),items=allItems();
+  L.push(`Pads: ${S.pads.length}. Etapas revisadas: ${tot('n')}. Se pueden usar: ${tot('ok')}. Revisar antes de usar: ${tot('warn')}. No usar todavía: ${tot('bad')}. Arena certificada sin respaldo: ${nf(tot('tons'),1)} t.`);
+  S.pads.forEach((p,i)=>{const x=sums[i];L.push(`- ${p.name}: ${x.n} etapas, ${x.ok} se pueden usar, ${x.warn} revisar, ${x.bad} no usar${x.tons?`, ${nf(x.tons,1)} t de arena de más`:''}.`)});
+  L.push('Empresas de servicio (índice de confianza promedio de 0 a 100, de peor a mejor):');
+  for(const c of companies())L.push(`- ${c.name}: ${Math.round(c.avg)}/100 en ${c.n} etapas; ${c.bad} no usar, ${c.warn} revisar; ${c.open} reclamos abiertos${c.tons?`; ${nf(c.tons,1)} t de arena de más`:''}.`);
+  const kinds={};for(const i of items){const t=i.title.replace(/\s*[\d.,+\-]+\s*(min|h|s|%)?(?=\s|$)/g,'').trim();kinds[t]=(kinds[t]||0)+1}
+  L.push('Problemas más repetidos: '+Object.entries(kinds).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([t,n])=>`${t} (${n})`).join(', ')+'.');
+  L.push(`Reclamos: ${items.filter(i=>stOf(i)==='pendiente').length} sin enviar, ${items.filter(i=>stOf(i)==='enviado').length} enviados esperando respuesta, ${items.filter(i=>stOf(i)==='resuelto').length} resueltos.`);
+  return L.join('\n')}
+const opsKey=()=>'ops|'+S.pads.map(p=>padKey(p)).join('~')+'|'+allItems().map(stOf).join('');
+async function aiOps(){const key=opsKey(),facts=opsFacts();S.ai[key]={busy:true};render();
+  const prompt=`Sos el líder de ingeniería de completación de una operadora en Vaca Muerta. Escribí un informe breve para gerencia sobre la calidad de los datos de fractura.\nReglas estrictas:\n- Usá SOLO los datos de abajo. No inventes números, causas, nombres, fechas ni costos.\n- Las cuentas ya están hechas: no recalcules nada.\n- Español rioplatense, claro, sin jerga.\nRespondé SOLO un objeto JSON con las claves "titular" (máximo 18 palabras), "puntos" (lista de 3 frases de máximo 30 palabras con lo más importante), "empresas" (lista de objetos {"nombre","comentario"} solo para las empresas con problemas, comentario de máximo 25 palabras), "decision" (una frase de máximo 30 palabras con la decisión que tiene que tomar gerencia).\n\nDatos:\n${facts}`;
+  try{const out=await sampleFn.json(prompt,{modelTier:'default'});if(!out||!out.titular)throw new Error('formato');
+    const str=(x,n)=>String(x??'').slice(0,n),r={titular:str(out.titular,300),puntos:(Array.isArray(out.puntos)?out.puntos:[]).slice(0,3).map(x=>str(x,400)),empresas:(Array.isArray(out.empresas)?out.empresas:[]).slice(0,6).map(e=>({nombre:str(e?.nombre,80),comentario:str(e?.comentario,400)})).filter(e=>e.nombre),decision:str(out.decision,500)};
+    r.extra=numbersOut([r.titular,...r.puntos,...r.empresas.map(e=>e.comentario),r.decision].join(' '),facts);S.ai[key]=r;
+  }catch(e){S.ai[key]={error:e?.code==='not_granted'?'La IA no está habilitada acá.':e?.code==='rate_limited'?'La IA está ocupada. Probá de nuevo en un minuto.':'La IA no respondió. Probá de nuevo.'};if(e?.code==='not_granted')sampleFn=null}
+  render()}
+function opsText(r){return`${r.titular}\n\n${r.puntos.map(x=>'• '+x).join('\n')}${r.empresas.length?`\n\nEmpresas de servicio:\n${r.empresas.map(e=>`• ${e.nombre}: ${e.comentario}`).join('\n')}`:''}${r.decision?`\n\nDecisión: ${r.decision}`:''}`}
+function opsCard(){if(!sampleFn||!S.pads.length)return'';const r=S.ai[opsKey()];
+  const wrap=x=>`<section class="card" style="background:var(--ink);color:#f5f5f4;border-color:var(--ink);display:flex;flex-direction:column;gap:.8rem"><div><div class="eyebrow" style="color:#a1a1a6">IA · Informe para gerencia</div><h3 style="color:#f5f5f4;margin-top:.3rem;font-size:1.25rem">Todos tus pads y empresas, en un párrafo</h3></div>${x}</section>`;
+  if(!r)return wrap(`<p style="color:#c9c9cc">La IA lee los ${S.pads.length} pads, el índice de cada empresa y el estado de los reclamos, y arma el informe de la semana.</p><div class="row"><button class="btn pri" data-act="ai-ops">Armar el informe</button></div>`);
+  if(r.busy)return wrap(`<p style="color:#c9c9cc" role="status">La IA está leyendo ${S.pads.length} pads…</p>`);
+  if(r.error)return wrap(`<p style="color:#ffb4a6" role="status">${esc(r.error)}</p><div class="row"><button class="btn pri" data-act="ai-ops">Probar de nuevo</button></div>`);
+  return wrap(`<p style="font-size:1.15rem;font-weight:600;line-height:1.4">${esc(r.titular)}</p>
+  ${r.puntos.map(x=>`<p style="color:#e4e4e6;padding-top:.5rem;border-top:1px solid rgba(245,245,244,.15)">${esc(x)}</p>`).join('')}
+  ${r.empresas.length?`<div><div class="eyebrow" style="color:#a1a1a6;margin-bottom:.3rem">Empresas de servicio</div>${r.empresas.map(e=>`<p style="color:#e4e4e6;margin:.3rem 0"><b style="color:#f5f5f4">${esc(e.nombre)}:</b> ${esc(e.comentario)}</p>`).join('')}</div>`:''}
+  ${r.decision?`<p style="background:#1b1b1f;border-left:3px solid var(--accent);padding:.7rem .9rem;border-radius:.6rem"><span class="eyebrow" style="color:#a1a1a6;display:block;margin-bottom:.2rem">Decisión para gerencia</span>${esc(r.decision)}</p>`:''}
+  <textarea id="aiops" aria-label="Informe" style="display:none">${esc(opsText(r))}</textarea>
+  <div class="row"><button class="btn pri" data-act="copy" data-src="aiops">Copiar el informe</button><a class="btn" style="background:transparent;color:#f5f5f4;border-color:rgba(245,245,244,.3)" href="mailto:?subject=${encodeURIComponent('Calidad de datos de fractura')}&body=${encodeURIComponent(opsText(r).slice(0,1800))}">Abrir en el mail</a><button class="btn" data-act="ai-ops" style="background:transparent;color:#f5f5f4;border-color:rgba(245,245,244,.3)">Volver a generar</button></div>
+  <p style="font-size:.82rem;color:${r.extra.length?'#ffb4a6':'#a1a1a6'}">${r.extra.length?`Atención: menciona ${esc(r.extra.join(', '))}, que no está en los datos. Revisalo antes de enviarlo.`:'✓ Verificado: todos los números salen de los datos.'}</p>`)}
 function demoGuide(){
   const n=S.pads.find(p=>p.id==='demo-norte');if(!n||lsGet('ec-guia-oculta',false))return'';
   const items=allItems(),steps=[[ready(n),'Respondé la duda del archivo de Servicios Beta','openpad','demo-norte'],[S.seen.has('demo-norte|A-1|7'),'Abrí la etapa 7 y probá la corrección','openitem','A-1|7'],[!!n.observed['A-1|8'],'Agregá la arena de más de la etapa 8 a los reclamos','arena-demo',''],[items.some(i=>stOf(i)!=='pendiente'),'Mandá el mensaje a una empresa y marcalo como enviado','go','recl'],[S.seen.has('emp'),'Mirá qué empresa manda peores datos','go','emp']];
+  if(sampleFn)steps.splice(1,0,[!!S.ai[padKey(n)]?.resumen,'Pedile a la IA el resumen del pad','openpad','demo-norte'],[!!S.ai['ask|demo-norte']?.list?.length,'Hacele una pregunta al pad','openpad','demo-norte']),steps.push([Object.entries(S.ai).some(([k,v])=>k.startsWith('recl|')&&v.mensaje),'Pedile a la IA que redacte un reclamo','go','recl'],[Object.entries(S.ai).some(([k,v])=>k.startsWith('ops|')&&v.titular),'Armá el informe para gerencia con IA','go','panel']);
   const done=steps.filter(x=>x[0]).length;
   return`<section class="card" style="border-color:var(--accent)"><div class="row between"><div><div class="eyebrow">Recorrido de la demo · ${done} de ${steps.length}</div><h2 style="margin-top:.3rem">Probá EtapaCierta en dos minutos</h2></div><button class="btn sm" data-act="hideguide">Ocultar</button></div>
   <div class="bar" style="margin:.9rem 0 .4rem"><span style="width:${done/steps.length*100}%;background:var(--accent)"></span></div>
@@ -897,6 +928,7 @@ document.addEventListener('click',async e=>{
   else if(a==='ai')aiReview(p,+b.dataset.i);
   else if(a==='ai-ask'){const q=cur();if(q&&ensure(q)){const i=document.getElementById('aiq');aiAsk(q,b.dataset.v||i?.value)}}
   else if(a==='ai-claim'){const pr=b.dataset.v,its=allItems().filter(i=>i.prov===pr&&(!S.fEmp||i.prov===S.fEmp)&&(!S.fPad||i.pad.id===S.fPad)&&stOf(i)==='pendiente');if(its.length)aiClaim(pr,its)}
+  else if(a==='ai-ops'){aiOps()}
   else if(a==='ai-pad'){const q=cur();if(q&&ensure(q))aiPad(q)}
   else if(a==='ai-explain'){const q=cur();if(q&&q.res?.[S.sel])aiExplain(q,q.res[S.sel])}
   else if(a==='open'){if(!p)return;S.sel=b.dataset.key;S.fixOn=false;go('etapa')}
