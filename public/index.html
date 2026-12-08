@@ -1252,14 +1252,14 @@ const XCOL={ok:'#4cc38a',warn:'#f5b544',bad:'#ff4d2e'},XW={ok:'A programa',warn:
 const shiftOf=s=>s.F.find(f=>f.fix?.shift)?.fix.shift||0;
 function dayOf(p){if(!ensure(p))return null;
   const st=stagesSorted(p).filter(s=>s.start!=null&&s.end!=null).map(s=>({s,a:s.start+shiftOf(s),b:s.end+shiftOf(s)})).sort((x,y)=>x.a-y.a);if(!st.length)return null;
-  const t0=st[0].a,t1=Math.max(...st.map(x=>x.b)),spanH=(t1-t0)/36e5,pauseMin=st.reduce((m,x)=>m+(x.s.ex?.pauseMin||0),0);
+  const t0=st[0].a,t1=Math.max(...st.map(x=>x.b)),pauseMin=st.reduce((m,x)=>m+(x.s.ex?.pauseMin||0),0);
   const pumpH=st.reduce((m,x)=>m+(x.b-x.a)/60000,0)/60-pauseMin/60;
   const gaps=[];for(let i=1;i<st.length;i++){const g=(st[i].a-st[i-1].b)/60000;if(g>0)gaps.push({from:st[i-1].s,to:st[i].s,a:st[i-1].b,b:st[i].a,min:g,obs:st[i].s.pa?.obs||''})}
-  const dead=gaps.filter(g=>g.min>S.T.nptMin),deadMin=dead.reduce((m,g)=>m+g.min,0)+pauseMin,flat=gaps.filter(g=>g.min<=S.T.nptMin);
-  const wd=st.filter(x=>x.s.ex?.D?.sand),sandAct=wd.reduce((m,x)=>m+x.s.sand,0),sandDes=wd.reduce((m,x)=>m+x.s.ex.D.sand,0);
+  const IDLE=(S.T.idleH||12)*60,idle=gaps.filter(g=>g.min>IDLE),idleMin=idle.reduce((m,g)=>m+g.min,0),dead=gaps.filter(g=>g.min>S.T.nptMin&&g.min<=IDLE),deadMin=dead.reduce((m,g)=>m+g.min,0)+pauseMin,flat=gaps.filter(g=>g.min<=S.T.nptMin);
+  const spanH=Math.max(.01,(t1-t0)/36e5-idleMin/60);const wd=st.filter(x=>x.s.ex?.D?.sand),sandAct=wd.reduce((m,x)=>m+x.s.sand,0),sandDes=wd.reduce((m,x)=>m+x.s.ex.D.sand,0);
   const vd=st.filter(x=>x.s.ex?.D?.vol),volAct=vd.reduce((m,x)=>m+x.s.vol,0),volDes=vd.reduce((m,x)=>m+x.s.ex.D.vol,0);
   const so=st.filter(x=>x.s.ex?.so).length,toProg=st.filter(x=>x.s.ex?.status==='ok').length,withD=st.filter(x=>x.s.ex?.D).length;
-  return{st,t0,t1,spanH,pumpH,eff:pumpH/spanH*100,gaps,dead,deadMin,pauseMin,flatAvg:flat.length?flat.reduce((m,g)=>m+g.min,0)/flat.length:null,sandAct,sandDes,volAct,volDes,so,toProg,withD,n:st.length,wells:[...new Set(st.map(x=>x.s.well))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}))}}
+  return{st,t0,t1,spanH,pumpH,eff:pumpH/spanH*100,gaps,idle,idleMin,dead,deadMin,pauseMin,flatAvg:flat.length?flat.reduce((m,g)=>m+g.min,0)/flat.length:null,sandAct,sandDes,volAct,volDes,so,toProg,withD,n:st.length,wells:[...new Set(st.map(x=>x.s.well))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}))}}
 function dayEvents(p,d){const E=[];
   for(const{s,a}of d.st){if(s.ex)for(const it of s.ex.items)E.push({t:it.span?.[0]??a,lvl:it.lvl,title:`${label(p,s)}: ${it.t}`,text:it.d+(s.pa?.obs?` Parte: «${s.pa.obs}»`:''),key:s.key,fi:'ex'});
     if(s.kind==='bad')E.push({t:a,lvl:'bad',title:`${label(p,s)}: dato no confiable`,text:`${s.F.filter(f=>f.level==='bad').map(f=>f.title).join('; ')}. No uses estos números para decidir hasta corregirlos.`,key:s.key,fi:s.F.findIndex(f=>f.level==='bad')})}
@@ -1268,13 +1268,21 @@ function dayEvents(p,d){const E=[];
     E.push({t:(r.s.end??0)+1,lvl:'bad',title:`${label(p,r.s)}: arena certificada de más`,text:`Se certificaron ${nf(r.c.sand,1)} t y el registro de bombeo respalda ${nf(r.s.sand,1)} t (${nf(r.d,1)} t de más).${asProg?' El certificado coincide con lo programado, no con lo bombeado.':''}${usdNote(r.d)}`,key:r.s.key,fi:'arena'})}
   for(const e of p.events||[])E.push({t:e.t??d.t1,lvl:'info',title:`Bitácora: ${e.causa}${e.min?` (${durm(+e.min)})`:''}`,text:`${e.pozo?`Pozo ${e.pozo}`:''}${e.etapa?`, etapa ${e.etapa}`:''}${e.nota?`. ${e.nota}`:''}`,key:null});
   return E.sort((x,y)=>x.t-y.t)}
-function timelineSvg(p,d){const W=1200,L=56,R=12,top=30,lh=46,H=top+d.wells.length*lh+24,x=t=>L+(t-d.t0)/(d.t1-d.t0)*(W-L-R);
-  const ticks=[];const h0=Math.ceil(d.t0/72e5)*72e5;for(let t=h0;t<=d.t1;t+=72e5)ticks.push(t);
+function timelineSvg(p,d){const W=1200,L=56,R=12,top=30,lh=46,H=top+d.wells.length*lh+24,BR=48;
+  /* Los días sin operación (huecos de más de S.T.idleH horas) se comprimen en un corte de ancho fijo: no son tiempo muerto. */
+  const segs=[];let a0=d.t0;for(const g of d.idle){segs.push([a0,g.a]);a0=g.b}segs.push([a0,d.t1]);
+  const act=segs.reduce((m,[a,b])=>m+(b-a),0)||1,pw=(W-L-R-BR*d.idle.length)/act;
+  const x=t=>{let px=L;for(let k=0;k<segs.length;k++){const[a,b]=segs[k];if(t<=b||k===segs.length-1)return px+Math.max(0,Math.min(t,b)-a)*pw;px+=(b-a)*pw+BR}return px};
+  const stepH=[1,2,3,6,12,24].find(h=>h*36e5*pw>=78)||48,multi=d.idle.length>0||(d.t1-d.t0)>20*36e5,ticks=[];
+  for(const[a,b]of segs){for(let t=Math.ceil(a/(stepH*36e5))*stepH*36e5;t<=b;t+=stepH*36e5)ticks.push(t)}
+  const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],lab=t=>{if(!multi)return hm(t);const z=new Date(t);return`${z.getUTCDate()} ${MES.at(z.getUTCMonth())} ${hm(t)}`};
   const y=w=>top+d.wells.indexOf(w)*lh;
   return`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Línea de tiempo del bombeo por pozo" style="min-width:680px;font-family:Archivo,system-ui,sans-serif">
   <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fff1ee"/><line x1="0" y1="0" x2="0" y2="8" stroke="#ff4d2e" stroke-width="2" opacity=".35"/></pattern></defs>
-  ${ticks.map(t=>`<line x1="${x(t)}" x2="${x(t)}" y1="${top-6}" y2="${H-20}" stroke="#e7e5df"/><text x="${x(t)}" y="${top-12}" font-size="12" text-anchor="middle" fill="#6b6b70" font-family="Chivo Mono,monospace">${hm(t)}</text>`).join('')}
-  ${d.dead.map(g=>`<rect x="${x(g.a)}" y="${top-4}" width="${Math.max(2,x(g.b)-x(g.a))}" height="${d.wells.length*lh}" fill="url(#hatch)"/><text x="${(x(g.a)+x(g.b))/2}" y="${H-6}" font-size="12" text-anchor="middle" fill="#cc3418" font-weight="600">${durm(g.min)} parado</text>`).join('')}
+  ${(()=>{let last=-1e9;return ticks.map(t=>{const xx=x(t),show=xx-last>=(multi?96:64);if(show)last=xx;return`<line x1="${xx}" x2="${xx}" y1="${top-6}" y2="${H-20}" stroke="#e7e5df"/>${show?`<text x="${xx}" y="${top-12}" font-size="12" text-anchor="middle" fill="#6b6b70" font-family="Chivo Mono,monospace">${lab(t)}</text>`:''}`}).join('')})()}
+  ${d.idle.map(g=>{const xa=x(g.a)+4,xb=xa+BR-8;return`<g><title>Sin operación: ${durm(g.min)}. No se cuenta como tiempo muerto.</title><rect x="${xa}" y="${top-4}" width="${BR-8}" height="${d.wells.length*lh}" fill="#f2f1ec"/><path d="M${xa+6} ${top-8}l8 8M${xb-14} ${top-8}l8 8" stroke="#9ca3af" stroke-width="2"/><text x="${xa+(BR-8)/2}" y="${H-6}" font-size="11" text-anchor="middle" fill="#6b6b70">sin op.</text></g>`}).join('')}
+  ${d.dead.map(g=>`<rect x="${x(g.a)}" y="${top-4}" width="${Math.max(2,x(g.b)-x(g.a))}" height="${d.wells.length*lh}" fill="url(#hatch)"><title>${durm(g.min)} parado</title></rect>`).join('')}
+  ${(()=>{let end=-1e9;return d.dead.map(g=>{const txt=`${durm(g.min)} parado`,w=txt.length*6.8,cx=Math.min(W-R-w/2,Math.max(L+w/2,(x(g.a)+x(g.b))/2));if(cx-w/2<end+10)return'';end=cx+w/2;return`<text x="${cx}" y="${H-6}" font-size="12" text-anchor="middle" fill="#cc3418" font-weight="600">${txt}</text>`}).join('')})()}
   ${d.wells.map(w=>`<text x="0" y="${y(w)+lh/2+1}" font-size="14" font-weight="600" fill="#0a0a0b">${esc(w)}</text><line x1="${L}" x2="${W-R}" y1="${y(w)+lh/2}" y2="${y(w)+lh/2}" stroke="#e7e5df"/>`).join('')}
   ${d.st.map(({s,a,b})=>{const c=XCOL[s.ex?.status]||'#9ca3af',bx=x(a),bw=Math.max(3,x(b)-bx),yy=y(s.well)+7,sh=shiftOf(s);
     return`<g><title>${esc(label(p,s))} · ${hm(a)} a ${hm(b)}${s.ex?.status?` · ${XW[s.ex.status]}`:''}</title><rect x="${bx}" y="${yy}" width="${bw}" height="${lh-14}" rx="6" fill="${c}" ${s.kind==='bad'?'stroke="#0a0a0b" stroke-dasharray="4 3" stroke-width="1.5"':''}/>
@@ -1350,6 +1358,7 @@ function vDia(p){const d=dayOf(p);
   const ex=s=>s.ex,cell=(v,okc)=>`<span class="${okc}">${v}</span>`,cls=v=>v==null?'':v>=S.T.sandMin?'ok':v>=90?'warn':'bad';
   return`${padHead(p,'dia')}
   <div class="eyebrow">Parte del día · ${dtl(d.t0)} a ${dtl(d.t1)}</div>
+  ${d.idle.length?`<section class="card" style="border-color:var(--warn);background:var(--warn-soft);box-shadow:none;padding:.9rem 1.1rem"><b>Este pad tiene archivos de días distintos.</b> <span style="color:var(--soft)">Hay ${d.idle.length===1?'un hueco':`${d.idle.length} huecos`} de ${durm(d.idleMin)} sin bombear en total. Lo tomamos como días sin operación: no cuenta como tiempo muerto ni baja la eficiencia. Si los archivos son de otro pad, conviene separarlos en un pad nuevo.</span></section>`:''}
   <h2 style="font-size:clamp(1.6rem,3vw,2.4rem);line-height:1.15;max-width:56rem">${d.n} etapas en ${nf(d.spanH,1)} h: <span class="hl">${nf(d.pumpH,1)} h de bombeo efectivo</span> (${nf(d.eff,0)}%).</h2>
   ${parts.length?`<p class="lead">${listWords(parts)}. Abajo está qué pasó y qué hacer.</p>`:'<p class="lead ok">Sin arenamientos ni demoras largas.</p>'}
   <div class="kpis k6">

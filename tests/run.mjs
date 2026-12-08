@@ -11,7 +11,7 @@ const ctx={console,setTimeout,clearTimeout,setInterval,clearInterval,Date,Math,J
   indexedDB:{open(){throw new Error('sin idb')}},ResizeObserver:class{observe(){}disconnect(){}},matchMedia:()=>({matches:false,addEventListener(){}}),fetch:async()=>({ok:false,json:async()=>({})}),
   addEventListener(){},removeEventListener(){},history:{replaceState(){}},scrollTo(){},requestAnimationFrame:f=>setTimeout(f,0)};
 ctx.window=ctx;ctx.globalThis=ctx;ctx.self=ctx;
-const expose='\n;globalThis.__T={S,loadSamples,ensure,stagesSorted,offRows,offQ,offPlan,durm,classify,claimItems,allItems,numbersOut,mgmtRows,companies,dayOf,lostTime,acceptDoubts,norm,PERM,ACT_PERM,dtFind,causeFrom,DT_TREE,RESP_DEF,CAUSAS,RAIZ,RAIZ_GESTION};';
+const expose='\n;globalThis.__T={S,loadSamples,ensure,stagesSorted,offRows,offQ,offPlan,durm,classify,claimItems,allItems,numbersOut,mgmtRows,companies,dayOf,lostTime,acceptDoubts,norm,PERM,ACT_PERM,dtFind,causeFrom,DT_TREE,RESP_DEF,CAUSAS,RAIZ,RAIZ_GESTION,dayOf,timelineSvg,sampleSur,sampleNorte,newPad,ingest};';
 vm.createContext(ctx);const end=body.lastIndexOf('}');vm.runInContext(body.slice(0,end)+expose+body.slice(end),ctx,{filename:'index.html'});
 const T=ctx.__T;let ok=0,fail=0;const t=(name,fn)=>{try{fn();ok++;console.log('  ✓',name)}catch(e){fail++;console.log('  ✗',name,'\n    ',e.message)}};
 T.loadSamples();const pad=id=>T.S.pads.find(p=>p.id===id);for(const p of T.S.pads){T.acceptDoubts(p);T.ensure(p)}
@@ -46,6 +46,11 @@ t('reconoce la subcausa en el parte',()=>{assert.equal(T.dtFind('Cavitación del
 t('las causas viejas siguen igual',()=>{assert.equal(T.causeFrom('El tapón no asentó'),'Tapón o bola que no asienta');assert.equal(T.causeFrom('Espera por arena: demora del camión'),'Falta de arena')});
 t('reconoce causas nuevas',()=>{assert.equal(T.causeFrom('Fuga en el manifold'),'Manifold, líneas o conexiones');assert.equal(T.causeFrom('Apelmazamiento en el DST'),'DST o dosificación de químicos')});
 t('separa lo que se baja con gestión',()=>{for(const r of ['Falta de comunicación','Falta de criterio o decisión','Operario sin capacitación'])assert.ok(T.RAIZ_GESTION.includes(r));assert.ok(!T.RAIZ_GESTION.includes('Falla del equipo'))});
+console.log('Archivos de días distintos');
+{const m=T.newPad('Mezcla','mix');for(const[n,x]of T.sampleNorte())T.ingest(m,n,x);for(const[n,x]of T.sampleSur())T.ingest(m,n,x);T.acceptDoubts(m);T.ensure(m);const d=T.dayOf(m);
+t('los días sin operación no son tiempo muerto',()=>{assert.ok(d.idle.length>=1);assert.ok(d.dead.every(g=>g.min<=12*60))});
+t('la eficiencia no cuenta los días sin operación',()=>assert.ok(d.eff>40));
+if(process.env.MIX_SVG)fs.writeFileSync(process.env.MIX_SVG,T.timelineSvg(m,d));}
 console.log('IA');
 t('detecta un número que la IA inventó',()=>{const x=T.numbersOut('Subió 1.613 psi y se perdieron 999 min','subió 1.613 psi');assert.ok(x.includes('999'))});
 t('no marca números que están en los datos',()=>assert.equal(T.numbersOut('Subió 1.613 psi','subió 1.613 psi').length,0));
