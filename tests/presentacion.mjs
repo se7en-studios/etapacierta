@@ -12,7 +12,7 @@ const ctx={console,setTimeout,clearTimeout,setInterval,clearInterval,Date,Math,J
   indexedDB:{open(){throw new Error('sin idb')}},ResizeObserver:class{observe(){}disconnect(){}},matchMedia:()=>({matches:false,addEventListener(){}}),fetch:(...a)=>net(...a),
   addEventListener(){},removeEventListener(){},history:{replaceState(){}},scrollTo(){},requestAnimationFrame:f=>setTimeout(f,0)};
 ctx.window=ctx;ctx.globalThis=ctx;ctx.self=ctx;
-const expose='\n;globalThis.__T={S,app,PRES,presStart,presStep,presBar,presEnd,render,mgmtRows,companies,dtGest,dtAll,durm,nf,vozSaved,vozPreload,vozDirect,vozBlob,vozFile};';
+const expose='\n;globalThis.__T={S,app,PRES,presStart,presStep,presBar,presEnd,render,mgmtRows,companies,dtGest,dtAll,durm,nf,vozSaved,vozPreload,vozDirect,vozBlob,vozFile,iaGet,iaFile,iaSaved};';
 vm.createContext(ctx);const end=body.lastIndexOf('}');vm.runInContext(body.slice(0,end)+expose+body.slice(end),ctx,{filename:'index.html'});
 const T=ctx.__T;let ok=0,fail=0;const t=async(name,fn)=>{try{await fn();ok++;console.log('  ✓',name)}catch(e){fail++;console.log('  ✗',name,'\n    ',e.message)}};
 await new Promise(r=>setTimeout(r,50));
@@ -50,5 +50,11 @@ await t('en el escenario o sin conexión el audio sale de memoria; en la mesa se
   T.S.pres={step:2};assert.equal(T.vozDirect('k1'),true);assert.equal(T.vozDirect('k3'),false);
   T.S.pres=null;ctx.navigator.onLine=false;assert.equal(T.vozDirect('k1'),true);ctx.navigator.onLine=true});
 await t('la barra avisa cuántos audios están listos antes de empezar',()=>{T.S.pres={step:0};assert.match(T.presBar(),/Audios del parte listos: 2 de 3/);T.S.pres=null});
+
+console.log('Respuestas guardadas');
+await t('si la IA no responde, gana el respaldo publicado (el que tiene su audio) sobre la última respuesta de este navegador',()=>{
+  T.iaSaved.kx={whatsapp:'del navegador'};assert.equal(T.iaGet('kx').whatsapp,'del navegador');
+  T.iaFile.kx={whatsapp:'del respaldo'};const r=T.iaGet('kx');assert.equal(r.whatsapp,'del respaldo');assert.equal(r.__saved,true);
+  delete T.iaFile.kx;delete T.iaSaved.kx;assert.equal(T.iaGet('kx'),null)});
 
 console.log(`\n${ok} pruebas bien, ${fail} con error`);process.exit(fail?1:0);

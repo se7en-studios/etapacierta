@@ -220,7 +220,8 @@ let iaSaved=(()=>{try{return JSON.parse(localStorage.getItem('ec-ia-cache'))||{}
 const hashS=x=>{let h=5381;for(let i=0;i<x.length;i++)h=(Math.imul(h,33)^x.charCodeAt(i))>>>0;return h.toString(36)+'-'+x.length};
 const iaCount=()=>Object.keys({...iaFile,...iaSaved}).length;
 function iaKeep(k,out){delete iaSaved[k];iaSaved[k]=out;const ks=Object.keys(iaSaved);for(const x of ks.slice(0,Math.max(0,ks.length-300)))delete iaSaved[x];try{localStorage.setItem('ec-ia-cache',JSON.stringify(iaSaved))}catch{}}
-function iaGet(k){const c=iaSaved[k]??iaFile[k];if(c==null)return null;const o=JSON.parse(JSON.stringify(c));if(o&&typeof o==='object')Object.defineProperty(o,'__saved',{value:true});return o}
+/* Si la IA no responde: primero el respaldo publicado (demo-ia.json), que es el que tiene su audio guardado, y después la última respuesta de este navegador. */
+function iaGet(k){const c=iaFile[k]??iaSaved[k];if(c==null)return null;const o=JSON.parse(JSON.stringify(c));if(o&&typeof o==='object')Object.defineProperty(o,'__saved',{value:true});return o}
 function wrapAI(base){return{json:async(prompt,opt)=>{const k=hashS(prompt);
   if(base){try{const out=await Promise.race([base.json(prompt,opt),new Promise((_,rej)=>setTimeout(()=>rej({code:'timeout'}),opt?.file||S.warm&&S.warm.done<S.warm.total?60000:12000))]);if(out&&typeof out==='object')iaKeep(k,out);return out}
     catch(e){const c=iaGet(k);if(c)return c;throw e}}

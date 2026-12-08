@@ -27,7 +27,7 @@ Son unas 270 palabras y cinco clics. Dicho a ritmo normal entra en los 2 minutos
 
 ### Dos agregados opcionales
 
-- **Audio del parte** (en el paso 2, suma unos 8 segundos): tocar "Audio del parte" y después "Escuchar el parte". Decir: "Y si vas manejando a la locación, lo escuchás." Cortar a los pocos segundos: el audio completo dura más de un minuto. En el Modo presentación el audio aparece al instante y dice "Audio guardado": es el de ese mismo texto, generado antes con la misma voz. Fuera del Modo presentación se genera en vivo y tarda unos 8 segundos.
+- **Audio del parte** (en el paso 2, suma entre 8 y 15 segundos): tocar "Audio del parte" y después "Escuchar el parte". Decir: "Y si vas manejando a la locación, lo escuchás." Cortar a los pocos segundos: el audio completo dura más de un minuto. Con red, el audio se genera en vivo y tarda unos 8 segundos. Si la IA no respondió y el parte dice "Respuesta guardada", el audio aparece al instante y dice "Audio guardado": es el de ese mismo texto, generado antes con la misma voz.
 - **Modo campo en el celular** (después del cierre): mostrar el teléfono. Decir: "Y el company man registra una demora en un toque, aunque no tenga señal."
 
 ## Si un mentor o un jurado se sienta con ustedes
