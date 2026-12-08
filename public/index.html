@@ -125,6 +125,8 @@ html:has(.lp),body:has(.lp){background:#0b0b0c}
 .presbar .prestext{flex:1;min-width:0;display:flex;flex-direction:column;gap:.1rem}.presbar .prestext span{font-size:.7rem;letter-spacing:.14em;color:#a1a1a6;text-transform:uppercase}.presbar b{font-size:1.05rem}.presbar small{color:#c9c9cc;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .presbar .btn.sm{background:transparent;color:#f5f5f4;border-color:rgba(245,245,244,.3)}.presdots{display:flex;flex-direction:column;gap:.25rem}.presdots span{width:.45rem;height:.45rem;border-radius:50%;background:#3a3a3f}.presdots span.on{background:var(--accent)}
 body.pres .main,body.pres .land{padding-bottom:8rem}@media(max-width:900px){body.pres .main{padding-bottom:12rem}}
+.numsrc{font:inherit;line-height:inherit;color:inherit;background:none;border:0;border-bottom:1px dashed currentColor;border-radius:0;padding:0;margin:0;cursor:pointer}.numsrc:hover,.numsrc:focus-visible{color:var(--accent)}.numout{border-bottom:2px solid var(--accent)}
+.numbox{font-size:.9rem;border-radius:.8rem;padding:.7rem .9rem;margin-top:.5rem;background:rgba(127,127,127,.16)}.numbox mark{background:var(--accent);color:#fff;border-radius:.25rem;padding:0 .2rem}
 .presend{min-height:100vh;background:var(--ink);color:#f5f5f4;display:flex;align-items:center;padding:clamp(1.5rem,6vh,4.5rem) clamp(1.25rem,7vw,7rem) 9rem}
 .presend-in{max-width:64rem;display:flex;flex-direction:column;gap:1.3rem}
 .presend .brandrow{display:flex;align-items:center;gap:.6rem;font-size:1.15rem}.presend .brandrow img{background:#f5f5f4;border-radius:.55rem;padding:.2rem}
@@ -219,11 +221,12 @@ footer.f{border-top:1px solid var(--line);margin-top:1rem;padding-top:1.1rem;col
 </style>
 <div id="app"><p style="padding:2rem">Cargando Shale.ai…</p></div>
 <input type="file" id="fileIn" multiple accept=".csv,.txt,.xlsx,.xls,.pdf,text/csv,application/pdf,image/*" hidden>
+<input type="file" id="audioIn" accept="audio/*,.ogg,.opus,.oga,.m4a,.mp3,.wav,.aac,.amr" hidden>
 
 <script>
 {
 const BBL=0.158987, KGM3=119.826, LB=0.45359237;
-const app=document.getElementById('app'), fileIn=document.getElementById('fileIn');
+const app=document.getElementById('app'), fileIn=document.getElementById('fileIn'), audioIn=document.getElementById('audioIn');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(x,d=1)=>x==null||!isFinite(x)?'—':x.toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const iso=t=>new Date(t).toISOString(), fa=t=>iso(t).slice(0,10)+' '+iso(t).slice(11,19), hms=t=>iso(t).slice(11,19), hm=t=>iso(t).slice(11,16);
@@ -255,7 +258,7 @@ const GLOSS=[['Pad','La locación desde donde se perforan varios pozos. En la ap
 
 const S={cls:{},ai:{},seen:new Set(),screen:'home',pads:[],cur:null,sel:null,fixOn:false,busy:{},msg:'',confirmDel:null,fEmp:'',fPad:'',T:{...DEF_T,...lsGet('ec-umbrales',{})},status:lsGet('ec-estado',{}),tech:lsGet('ec-tecnico',false),big:lsGet('ec-letra',false),gloss:false,loaded:false};
 let sampleFn=null, downloads=null, aiLive=false, iaFile={};
-let vozLive=false, vozFile=new Set(), vozAudio=null, vozBusy=false;const vozBlob=new Map();
+let vozLive=false, vozFile=new Set(), vozMesa=new Set(), vozAudio=null, vozBusy=false;const vozBlob=new Map();
 /* Respaldo de IA: cada respuesta real se guarda; si la IA falla, tarda más de 12 s o no hay red, se usa la guardada */
 let iaSaved=(()=>{try{return JSON.parse(localStorage.getItem('ec-ia-cache'))||{}}catch{return{}}})();
 const hashS=x=>{let h=5381;for(let i=0;i<x.length;i++)h=(Math.imul(h,33)^x.charCodeAt(i))>>>0;return h.toString(36)+'-'+x.length};
@@ -274,32 +277,39 @@ const cur=()=>S.pads.find(p=>p.id===S.cur);
 /* Audio del parte del día (ElevenLabs, por la ruta /api/voz). Lee el texto "Listo para mandar" tal como está.
    Si la voz falla o no hay red, usa el audio guardado en demo-audio/ para ese mismo texto. */
 const vozOn=()=>vozLive||vozFile.size>0;
+/* Audios del escenario (el parte de cada pad de ejemplo) que ya están en memoria. Los de la mesa no se cuentan acá. */
+const vozListos=()=>[...vozFile].filter(k=>vozBlob.has(k)).length;
+/* El mismo reproductor sirve para el parte del día y para la charla de 5 minutos: cada uno lee su propio cuadro de texto. */
+const VOZ_SRC={aiwa:{key:p=>dayKey(p),que:'el parte',file:'parte',title:'Parte diario de fractura',btn:'Audio del parte'},charlatxt:{key:p=>charlaKey(p),que:'la charla',file:'charla',title:'Charla de 5 minutos',btn:'Audio de la charla'}};
+const vozDe=src=>VOZ_SRC[src]||VOZ_SRC.aiwa;
 function vozClear(){if(vozAudio){vozAudio.pause();vozAudio=null}if(S.voz?.url)URL.revokeObjectURL(S.voz.url);S.voz=null}
-function vozLabel(){const b=document.getElementById('vozbtn');if(b)b.textContent=vozAudio&&!vozAudio.paused?'Pausar':'Escuchar el parte'}
+function vozLabel(){const b=document.getElementById('vozbtn');if(b)b.textContent=vozAudio&&!vozAudio.paused?'Pausar':'Escuchar '+vozDe(S.voz?.src).que}
 /* Audios guardados en memoria. Se bajan al entrar al modo presentación, al preparar la demo o al abrir la app con los pads
    de ejemplo cargados; así el audio del parte anda aunque después se corte la red. */
 async function vozSaved(k){if(vozBlob.has(k))return vozBlob.get(k);try{const res=await fetch(`demo-audio/${k}.mp3`);if(res.ok){const b=await res.blob();vozBlob.set(k,b);return b}}catch{}return null}
-async function vozPreload(){if(vozBusy)return;vozBusy=true;try{for(const k of vozFile)await vozSaved(k)}finally{vozBusy=false}if(S.pres&&!S.pres.step)render()}
+async function vozPreload(){if(vozBusy)return;vozBusy=true;try{for(const k of vozFile)await vozSaved(k)}finally{vozBusy=false}if(S.pres&&!S.pres.step)render();
+  /* Lo que se muestra en la mesa (los audios de la charla y la nota de voz de ejemplo) se baja después, sin demorar lo del escenario. */
+  for(const k of vozMesa)await vozSaved(k);await btNotaBlob()}
 /* En el escenario no se espera: si el audio de ese mismo texto ya está en memoria, sale de ahí (generarlo en vivo tarda unos 8 segundos).
    Fuera del modo presentación se genera en vivo y la copia guardada queda de respaldo. */
 const vozDirect=k=>vozBlob.has(k)&&(!!S.pres||navigator.onLine===false);
-async function vozGen(p){const text=String(document.getElementById('aiwa')?.value||'').trim().slice(0,1600);if(!p||!text)return;
-  vozClear();const k=hashS(text),key=dayKey(p),me=S.voz={key,busy:true};render();let blob=null,saved=false;
+async function vozGen(p,src){src=VOZ_SRC[src]?src:'aiwa';const W=VOZ_SRC[src],text=String(document.getElementById(src)?.value||'').trim().slice(0,1600);if(!p||!text)return;
+  vozClear();const k=hashS(text),key=W.key(p),me=S.voz={key,src,busy:true};render();let blob=null,saved=false;
   if(vozLive&&!vozDirect(k)){try{const res=await Promise.race([fetch('/api/voz',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})}),new Promise((_,rej)=>setTimeout(()=>rej({code:'timeout'}),vozBlob.has(k)?15000:30000))]);if(res.ok)blob=await res.blob()}catch{}}
-  if(!blob&&vozFile.has(k)){blob=await vozSaved(k);saved=!!blob}
+  if(!blob&&(vozFile.has(k)||vozMesa.has(k))){blob=await vozSaved(k);saved=!!blob}
   if(S.voz!==me)return;
-  if(!blob){S.voz={key,err:vozLive?'No se pudo generar el audio. Probá de nuevo.':'No hay un audio guardado para este texto.'};render();return}
-  const name=`parte-${p.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'pad'}.mp3`;
-  S.voz={key,url:URL.createObjectURL(blob),file:new File([blob],name,{type:'audio/mpeg'}),name,saved};
+  if(!blob){S.voz={key,src,err:vozLive?'No se pudo generar el audio. Probá de nuevo.':'No hay un audio guardado para este texto.'};render();return}
+  const name=`${W.file}-${p.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'pad'}.mp3`;
+  S.voz={key,src,url:URL.createObjectURL(blob),file:new File([blob],name,{type:'audio/mpeg'}),name,saved};
   vozAudio=new Audio(S.voz.url);vozAudio.onplay=vozAudio.onpause=vozAudio.onended=vozLabel;render()}
 function vozToggle(){if(!vozAudio)return;if(vozAudio.paused)vozAudio.play().catch(()=>{});else vozAudio.pause()}
 async function vozShare(){const v=S.voz;if(!v?.file)return;
-  try{if(navigator.canShare?.({files:[v.file]})){await navigator.share({files:[v.file],title:'Parte diario de fractura'});return}}catch(e){if(e?.name==='AbortError')return}
+  try{if(navigator.canShare?.({files:[v.file]})){await navigator.share({files:[v.file],title:vozDe(v.src).title});return}}catch(e){if(e?.name==='AbortError')return}
   const a=document.createElement('a');a.href=v.url;a.download=v.name;document.body.appendChild(a);a.click();a.remove()}
-function vozRow(p,dk){const v=S.voz&&S.voz.key===dayKey(p)?S.voz:null,st='style="margin-top:.5rem"';
-  if(v?.busy)return`<div class="row" ${st}><span role="status" style="color:#a1a1a6;font-size:.9rem">Generando el audio…</span></div>`;
-  if(v?.url)return`<div class="row" ${st}><button class="btn pri" id="vozbtn" data-act="voz-play">${vozAudio&&!vozAudio.paused?'Pausar':'Escuchar el parte'}</button><button class="btn" ${dk} data-act="voz-share">Compartir audio</button><a class="btn" ${dk} href="${v.url}" download="${esc(v.name)}">Descargar</a>${v.saved?'<span style="color:#a1a1a6;font-size:.85rem">Audio guardado</span>':''}</div>`;
-  return`<div class="row" ${st}><button class="btn" ${dk} data-act="voz">Audio del parte</button>${v?.err?`<span role="alert" style="color:#ffb4a6;font-size:.9rem">${esc(v.err)}</span>`:`<span style="color:#a1a1a6;font-size:.85rem">Lo lee una voz de ElevenLabs: para generarla se envía este texto.</span>`}</div>`}
+function vozRow(p,dk,src='aiwa'){const W=vozDe(src),v=S.voz&&(S.voz.src||'aiwa')===src&&S.voz.key===W.key(p)?S.voz:null,st='style="margin-top:.5rem"',mu=dk?'color:#a1a1a6':'color:var(--mut)',er=dk?'color:#ffb4a6':'color:var(--accent-ink)';
+  if(v?.busy)return`<div class="row" ${st}><span role="status" style="${mu};font-size:.9rem">Generando el audio…</span></div>`;
+  if(v?.url)return`<div class="row" ${st}><button class="btn pri" id="vozbtn" data-act="voz-play">${vozAudio&&!vozAudio.paused?'Pausar':'Escuchar '+W.que}</button><button class="btn" ${dk} data-act="voz-share">Compartir audio</button><a class="btn" ${dk} href="${v.url}" download="${esc(v.name)}">Descargar</a>${v.saved?`<span style="${mu};font-size:.85rem">Audio guardado</span>`:''}</div>`;
+  return`<div class="row" ${st}><button class="btn" ${dk} data-act="voz" data-src="${src}">${W.btn}</button>${v?.err?`<span role="alert" style="${er};font-size:.9rem">${esc(v.err)}</span>`:`<span style="${mu};font-size:.85rem">Lo lee una voz de ElevenLabs: para generarla se envía este texto.</span>`}</div>`}
 
 /* ---------- Lectura de archivos ---------- */
 function parseT(s){s=String(s).trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2}):?(\d{2})?/);if(m)return Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0));m=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})[ T,]+(\d{1,2}):(\d{2}):?(\d{2})?/);if(m)return Date.UTC(+m[3],m[2]-1,+m[1],+m[4],+m[5],+(m[6]||0));return null}
@@ -702,6 +712,40 @@ function numbersOut(text,facts){const tok=t=>(String(t).match(/\d[\d.,:]*/g)||[]
   const vals=t=>(String(t).match(/\d[\d.,]*/g)||[]).map(x=>Number(x.replace(/[.,]$/,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'))).filter(isFinite);
   const F=new Set(tok(facts)),V=vals(facts),near=x=>V.some(v=>Math.abs(v-x)<=Math.max(.5,Math.abs(v)*.005));
   return[...new Set(tok(text))].filter(x=>!F.has(x)&&!(String(text).match(/\d[\d.,]*/g)||[]).some(r=>r.replace(/[.,:]/g,'')===x&&vals(r).every(near)))}
+/* ---------- ¿De dónde sale este número? ----------
+   Cada número que escribe la IA se puede tocar: la app muestra el renglón de los datos del que sale. Son los mismos
+   datos que se le mandaron a la IA y el mismo criterio que numbersOut (los números de una sola cifra no se controlan).
+   Un número que no está en los datos queda marcado y no se puede tocar. */
+const NUM_RX=/\d+ h \d+ min|\d[\d.,:]*\d|\d/g,rxEsc=x=>String(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const numKeys=raw=>String(raw).split(/[^\d.,]+/).map(x=>x.replace(/[.,]/g,'')).filter(x=>x.length>=2&&Number(x)>=10);
+const numLit=raw=>new RegExp('(^|[^\\d.,:])('+rxEsc(raw)+')(?![\\d:]|[.,]\\d)');
+function numFind(raw,facts){const L=String(facts??'').split('\n').filter(l=>/\d/.test(l)),keys=numKeys(raw),lit=numLit(raw),tk=l=>new Set((l.match(NUM_RX)||[]).flatMap(numKeys));
+  let hit=L.filter(l=>lit.test(l));
+  if(!hit.length&&keys.length)hit=L.filter(l=>{const t=tk(l);return keys.every(k=>t.has(k))});
+  if(!hit.length&&keys.length>1)hit=L.filter(l=>{const t=tk(l);return keys.some(k=>t.has(k))});
+  if(!hit.length&&!/[:h]/.test(raw)){const val=x=>Number(String(x).replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.')),v=val(raw);
+    if(isFinite(v)&&Math.abs(v)>=10)hit=L.filter(l=>(l.match(/\d[\d.,]*\d|\d/g)||[]).some(x=>{const w=val(x);return isFinite(w)&&Math.abs(w-v)<=Math.max(.5,Math.abs(w)*.005)}))}
+  return hit}
+function numWrap(text,facts,ctx,extra){const s=String(text??'');try{const X=new Set(extra||[]);let out='',i=0;
+    for(const m of s.matchAll(NUM_RX)){const raw=m[0],keys=numKeys(raw);out+=esc(s.slice(i,m.index));i=m.index+raw.length;
+      if(!keys.length&&!raw.includes(' h '))out+=esc(raw);
+      else if(keys.some(k=>X.has(k)))out+=`<span class="numout" title="Este número no está en los datos">${esc(raw)}</span>`;
+      else if(numFind(raw,facts).length)out+=`<button type="button" class="numsrc" data-act="num-src" data-ctx="${ctx}" data-n="${esc(raw)}" aria-label="¿De dónde sale ${esc(raw)}?">${esc(raw)}</button>`;
+      else out+=esc(raw)}
+    return out+esc(s.slice(i))}catch{return esc(s)}}
+function numBox(p,ctx,raw,facts,near){const tk=l=>new Set((String(l??'').match(NUM_RX)||[]).flatMap(numKeys)),ks=tk(near),sc=l=>{const t=tk(l);let n=0;for(const k of ks)if(t.has(k))n++;return n};
+  /* Si el número figura en varios renglones, van primero los que comparten más números con la frase que se tocó (la etapa, por ejemplo). */
+  const hit=numFind(raw,facts).map(l=>[sc(l),l]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]),show=hit.slice(0,3),lit=numLit(raw),more=hit.length-show.length;
+  /* Un renglón largo se recorta a la oración donde está el número (y, si es de una etapa, se le deja el nombre de la etapa). */
+  const row=l=>{const key=(l.match(/\[clave ([^\]]+)\]/)||[])[1];let t=l.replace(/^- /,'').replace(/ \[clave [^\]]+\]/,''),m=lit.exec(t);
+    if(m&&t.length>200){const at=m.index+m[1].length,B=[0];for(const x of t.matchAll(/\. (?=[A-ZÁÉÍÓÚÑ«])/g)){const h=t.slice(0,x.index);if(h.split('«').length===h.split('»').length)B.push(x.index+2)}B.push(t.length);
+      const i=B.findIndex((b,j)=>at>=b&&at<B[j+1]),lab=i>0?(t.slice(0,B[1]).match(/^.*?etapa \d+/i)||[''])[0]:'';t=(lab?lab+': … ':i>0?'… ':'')+t.slice(B[i],B[i+1]).trim()+(i<B.length-2?' …':'');m=lit.exec(t)}
+    const a=m?m.index+m[1].length:-1;
+    return`<p style="margin:.4rem 0">${m?`${esc(t.slice(0,a))}<mark>${esc(m[2])}</mark>${esc(t.slice(a+m[2].length))}`:esc(t)}${key&&p?.stages?.[key]?` <button class="link" style="color:inherit" data-act="open" data-key="${esc(key)}">Ver la etapa</button>`:''}</p>`};
+  return`<div class="numbox" role="status"><div class="row between" style="gap:.6rem;flex-wrap:nowrap"><b>¿De dónde sale ${esc(raw)}?</b><button class="link" style="color:inherit;font-weight:500" data-act="num-x" data-ctx="${ctx}">Cerrar</button></div>
+  ${show.length?show.map(row).join(''):'<p style="margin:.4rem 0">Ese número no figura en los datos.</p>'}${more>0?`<p style="margin:.4rem 0;opacity:.75">Aparece en ${more} renglón${more===1?'':'es'} más de los datos.</p>`:''}
+  <p style="margin-top:.4rem;opacity:.75">Son los datos que la app armó con sus reglas, a partir de los archivos del pad y de la bitácora. La IA solo los puso en palabras.</p></div>`}
+const numFacts=(p,ctx)=>{const d=dayOf(p);if(!d)return'';return ctx==='charla'?(S.ai[charlaKey(p)]?.facts||charlaFacts(p,d)):(S.ai[dayKey(p)]?.facts||dayFacts(p,d))};
 async function aiExplain(p,b){
   const key=aiKey(p,b),facts=stageFacts(p,b);S.ai[key]={busy:true};render();
   const prompt=`Sos un ingeniero de completación con experiencia en Vaca Muerta que revisa datos de fractura. Explicale esta etapa a alguien del equipo que no es técnico.\nReglas estrictas:\n- Usá SOLO los datos de abajo. No inventes números, horarios, causas, nombres ni equipos. Si algo no está en los datos, no lo digas.\n- Las cuentas ya las hicieron las reglas: no recalcules nada, solo explicá.\n- Español rioplatense, frases cortas, sin jerga. Si usás un término técnico, explicalo en pocas palabras.\nRespondé SOLO un objeto JSON con estas claves: "resumen" (una frase de máximo 25 palabras con el veredicto), "que_paso" (máximo 60 palabras), "por_que_importa" (máximo 40 palabras), "que_pedir" (máximo 40 palabras: qué pedirle a la empresa de servicio), "mensaje" (un mensaje cordial y concreto para la empresa de servicio, máximo 90 palabras, que cite la evidencia y termine con "Equipo de completación"), "evidencia" (lista con el título exacto de cada hallazgo que respalda lo que decís). Si no hay hallazgos de las reglas ni problemas de ejecución, decí que la etapa se puede usar y dejá "que_pedir" y "mensaje" vacíos. Si hubo un problema de ejecución (arenamiento, pausa, caudal o arena por debajo del programa), explicalo aunque el dato sea confiable, y si el certificado cobra lo programado y no lo bombeado, decilo.\n\nDatos de la etapa:\n${facts}`;
@@ -1382,6 +1426,7 @@ function vDia(p){const d=dayOf(p);
   </div><div>
   ${dayAiCard(p,d)}
   ${lostCard(p,d)}
+  ${charlaCard(p,d)}
   ${gapCard(p,d)}
   ${wlCard(p,d)}
   ${vecCard(p,d)}
@@ -1407,7 +1452,7 @@ function btDictar(){const SR=btSR(),ta=document.getElementById('bt-libre');if(!S
 function btEjemplo(p){const d=dayOf(p);if(!d)return'';const L=d.dead.slice(0,2).map((g,i)=>`[${hm(g.a)}] Se paró el set antes de ${label(p,g.to)}. ${g.obs||'Todavía no sabemos por qué.'} Retomamos ${hm(g.b)}, fueron ${Math.round(g.min)} minutos.${i?'':' Tardó de más porque nadie avisó a tiempo.'}`);
   const pa=d.st.find(x=>x.s.ex?.pauseMin);if(pa)L.push(`En ${label(p,pa.s)} hubo que parar ${Math.round(pa.s.ex.pauseMin)} minutos. ${pa.s.pa?.obs||''}`.trim());
   return L.join('\n')||'[14:20] Se paró el set por cavitación del blender, estuvimos 15 minutos.'}
-async function aiBitacora(p,txt){const d=dayOf(p);txt=String(txt||'').trim().slice(0,4000);if(!d||!txt||!sampleFn)return;S.btIA={pad:p.id,busy:true,txt};render();
+async function aiBitacora(p,txt,audio){const d=dayOf(p);txt=String(txt||'').trim().slice(0,4000);if(!d||!txt||!sampleFn)return;S.btIA={pad:p.id,busy:true,txt,audio};render();
   const prompt=`Sos el company man de un set de fractura en Vaca Muerta. Abajo hay un texto libre: una nota dictada o mensajes pegados del grupo de WhatsApp. Sacá de ahí las demoras o paradas del bombeo y devolvelas como filas de la bitácora.\nReglas estrictas:\n- Usá SOLO lo que dice el texto. No inventes pozos, etapas, horas ni minutos: si un dato no está, dejalo vacío ("").\n- Una fila por demora. Si el texto no habla de ninguna demora o parada, devolvé un array vacío.\n- "causa" tiene que ser EXACTAMENTE una de estas: ${CAUSAS.join(' | ')}.\n- "detalle" dice qué falló. Si una de las opciones de este inventario aplica con claridad, copiala EXACTAMENTE (solo la opción, sin el nombre del sistema); si ninguna aplica, dejalo vacío (""):\n${DT_TXT}\n- "por_que" dice por qué la demora duró de más, y va SOLO si el texto lo dice (por ejemplo: nadie avisó, se decidió tarde, el operario no sabía hacerlo, faltó un repuesto). Tiene que ser EXACTAMENTE una de estas o "": ${RAIZ.join(' | ')}.\n- "pozo" tiene que ser uno de estos o "": ${d.wells.join(', ')}. "etapa" es un número o "".\n- "hora" es la hora en que empezó la demora, como HH:MM de 24 horas, o "". Copiala tal como figura en el texto: no la calcules. "minutos" es cuánto duró, en minutos, como número, o "".\n- "nota" son hasta 20 palabras con lo que pasó, en castellano simple y sin agregar nada que no esté en el texto.\nRespondé SOLO un array JSON de objetos {"pozo","etapa","hora","minutos","causa","detalle","por_que","nota"}.\n\nEtapas del pad, para ubicarte: ${d.st.map(({s,a})=>`${s.well} etapa ${s.n} (empezó ${hm(a)})`).join('; ')}.\n\nTexto:\n${txt}`;
   try{const out=await sampleFn.json(prompt,{modelTier:'default'});if(!Array.isArray(out))throw new Error('formato');
     const str=(x,n)=>String(x??'').trim().slice(0,n),has=re=>new RegExp(re,'i').test(txt);
@@ -1415,20 +1460,44 @@ async function aiBitacora(p,txt){const d=dayOf(p);txt=String(txt||'').trim().sli
       const it={pozo:d.wells.includes(po)?po:'',etapa:/^\d+$/.test(et)&&+et>0?String(+et):'',hora,min,...dtPick(o?.detalle,o?.por_que,ca),nota:str(o?.nota,200)};
       const hh=hora&&+hora.slice(0,2),mm=hora&&hora.slice(3),okH=!hora||has(`(^|\\D)0?${hh}\\s?[:.h]\\s?${mm}(\\D|$)`)||(mm==='00'&&has(`(^|\\D)0?${hh}\\s?(hs|h|horas)(\\W|$)`)),okM=!min||has(`(^|\\D)${min}(\\D|$)`);
       it.warn=[!okH&&'la hora',!okM&&'los minutos'].filter(Boolean);return it});
-    S.btIA={pad:p.id,txt,items,saved:!!out.__saved}
-  }catch(e){S.btIA={pad:p.id,txt,err:e?.code==='rate_limited'?'La IA está ocupada. Probá de nuevo en un minuto.':e?.code==='offline'?'La IA no está disponible ahora. Cargá la demora a mano, acá abajo.':'La IA no pudo ordenar el texto. Probá de nuevo o cargá la demora a mano.'}}
+    S.btIA={pad:p.id,txt,items,saved:!!out.__saved,audio}
+  }catch(e){S.btIA={pad:p.id,txt,audio,err:e?.code==='rate_limited'?'La IA está ocupada. Probá de nuevo en un minuto.':e?.code==='offline'?'La IA no está disponible ahora. Cargá la demora a mano, acá abajo.':'La IA no pudo ordenar el texto. Probá de nuevo o cargá la demora a mano.'}}
   render()}
+/* ---------- Toma de datos con IA: el audio de WhatsApp ----------
+   La nota de voz se pasa a texto (ElevenLabs, por la ruta /api/escucha), el texto queda a la vista para corregirlo y
+   sigue el mismo camino que una nota escrita: la IA lo ordena como filas de la bitácora y la persona confirma.
+   El Pad Sur de ejemplo trae una nota de voz y su texto guardado, para cuando no hay red o no se puede pasar a texto. */
+let oidoLive=false,btNota=null;
+const BT_AUDIO='nota-de-voz-pad-sur.mp3',BT_AUDIO_PAD='demo-sur';
+const BT_AUDIO_TXT='Buenas, paso la novedad del Pad Sur. A las 10:32 se paró el set antes de la etapa 34 del pozo S-1: nos quedamos sin arena malla 100. El camión venía demorado y nadie avisó a locación, nos enteramos cuando ya no quedaba arena en el silo. Retomamos el bombeo a las 11:53, fueron 81 minutos parados. Para la próxima, que logística avise apenas el camión sale con atraso.';
+const audioMime=f=>f.type||({ogg:'audio/ogg',opus:'audio/ogg',oga:'audio/ogg',mp3:'audio/mpeg',m4a:'audio/mp4',wav:'audio/wav',aac:'audio/aac',amr:'audio/amr',webm:'audio/webm'})[String(f.name||'').split('.').pop().toLowerCase()]||'application/octet-stream';
+async function btNotaBlob(){if(btNota)return btNota;try{const r=await fetch('demo-audio/'+BT_AUDIO);if(r.ok)btNota=await r.blob()}catch{}return btNota}
+async function btEscucha(f){let res;try{res=await Promise.race([fetch('/api/escucha',{method:'POST',headers:{'Content-Type':audioMime(f)},body:f}),new Promise((_,rej)=>setTimeout(()=>rej({code:'timeout'}),45000))])}catch(e){throw{code:e?.code||'red'}}
+  const j=await res.json().catch(()=>({}));if(!res.ok||typeof j.text!=='string'||!j.text.trim())throw{code:j.code||(res.status===429?'rate_limited':'falla')};return j.text.trim()}
+const btDrop=()=>{const u=S.btIA?.audio?.url;if(u)try{URL.revokeObjectURL(u)}catch{}S.btIA=null};
+async function btAudio(p,f,ej){if(!p||(!f&&!ej))return;btDrop();let url=null;if(f)try{url=URL.createObjectURL(f)}catch{}
+  const au={name:ej?'Nota de voz de ejemplo':f.name||'Audio',url},stop=err=>{S.btIA={pad:p.id,txt:'',audio:au,err};render()};
+  if(f&&!ej&&f.size>4e6)return stop('El audio pesa más de 4 MB. Mandá una nota más corta o escribí lo que pasó.');
+  S.btIA={pad:p.id,busy:true,oyendo:true,txt:'',audio:au};render();let txt='',code='';
+  if(f&&oidoLive&&!(ej&&navigator.onLine===false)){try{txt=await btEscucha(f)}catch(e){code=e?.code||'falla'}}
+  if(S.btIA?.audio!==au)return;
+  if(code==='permiso')oidoLive=false; /* la clave no puede pasar audio a texto: no se vuelve a ofrecer subir uno */
+  if(!txt&&ej){txt=BT_AUDIO_TXT;au.saved=true}
+  if(!txt)return stop(code==='rate_limited'?'La transcripción está ocupada. Probá de nuevo en un minuto.':code==='vacio'?'No se escuchó ninguna palabra en el audio. Probá con otro o escribí lo que pasó.':code==='big'?'El audio pesa más de 4 MB. Mandá una nota más corta o escribí lo que pasó.':code==='tipo'?'Ese archivo no es un audio que podamos leer. Probá con el audio de WhatsApp (.ogg, .opus, .m4a o .mp3).':code==='permiso'?'Pasar audios a texto todavía no está habilitado en esta instalación. Escribí o dictá lo que pasó.':oidoLive?'No pudimos pasar el audio a texto. Probá de nuevo o escribí lo que pasó.':'Pasar audios a texto no está activado en esta instalación.');
+  await aiBitacora(p,txt,au)}
+async function btAudioEj(p){const b=await btNotaBlob();let f=null;if(b)try{f=new File([b],BT_AUDIO,{type:'audio/mpeg'})}catch{}await btAudio(p,f,true)}
+const btAudioRow=X=>`<div style="margin-bottom:.6rem;padding:.6rem .8rem;border-radius:.8rem;background:var(--s2)"><div class="row between" style="gap:.5rem"><b style="font-size:.92rem">${esc(X.audio.name)}</b>${X.audio.saved?'<span class="pill" style="font-size:.75rem;background:var(--s1)">Texto guardado</span>':''}</div>${X.audio.url?`<audio controls preload="metadata" src="${X.audio.url}" style="width:100%;margin-top:.45rem"></audio>`:''}<p class="mut" ${X.oyendo?'role="status"':''} style="font-size:.85rem;margin-top:.35rem">${X.oyendo?'Escuchando el audio…':!X.txt?'No se pudo pasar a texto.':X.audio.saved?'Abajo está el texto guardado de esta nota de ejemplo. Corregilo si hace falta y volvé a ordenarlo.':'Abajo está lo que se escuchó, pasado a texto por ElevenLabs. Corregilo si hace falta y volvé a ordenarlo.'}</p></div>`;
 function btIASave(p){const X=S.btIA,d=dayOf(p);if(!X?.items?.length||X.pad!==p.id)return;const now=Date.now()-new Date().getTimezoneOffset()*6e4,day0=Math.floor((d?d.t0:now)/864e5)*864e5;
   const evs=X.items.map((it,i)=>{let t=now;if(it.hora){t=day0+(+it.hora.slice(0,2))*36e5+(+it.hora.slice(3))*6e4;if(d&&t<d.t0-36e5)t+=864e5}return{id:'e'+(Date.now()+i).toString(36),t,pozo:it.pozo,etapa:it.etapa,causa:it.causa,sub:it.sub||'',raiz:it.raiz||'',min:it.min,nota:it.nota,ia:true}});
-  p.events=[...(p.events||[]),...evs];p.updatedAt=Date.now();S.btIA=null;savePads();render()}
+  p.events=[...(p.events||[]),...evs];p.updatedAt=Date.now();btDrop();savePads();render()}
 function btIA(p){if(!sampleFn)return'';const X=S.btIA&&S.btIA.pad===p.id?S.btIA:null;
   const row=it=>`<p style="padding:.45rem 0;border-top:1px solid var(--line)"><b>${esc([it.hora,[it.pozo,it.etapa&&`etapa ${it.etapa}`].filter(Boolean).join(', ')].filter(Boolean).join(' · ')||'Sin hora ni etapa')}</b> · ${esc(it.causa)}${it.sub&&it.sub!==it.causa?` · ${esc(it.sub)}`:''}${it.min?` · ${esc(it.min)} min`:''}${it.raiz?` <span class="pill">${esc(it.raiz)}</span>`:''}${it.nota?`<br><span class="mut" style="font-size:.9rem">${esc(it.nota)}</span>`:''}${it.warn.length?`<br><span style="font-size:.85rem;color:var(--accent-ink)">Atención: ${it.warn.join(' y ')} no figura${it.warn.length>1?'n':''} así en el texto. Revisalo antes de guardar.</span>`:''}</p>`;
   const list=!X?.items?'':X.items.length?`<div style="margin-top:.7rem"><div class="eyebrow" style="margin-bottom:.3rem">Esto entendió la IA · revisalo antes de guardar</div>${X.items.map(row).join('')}
     <div class="row" style="margin-top:.6rem"><button class="btn pri" data-act="bt-ia-ok">Guardar ${X.items.length>1?`las ${X.items.length} demoras`:'la demora'} en la bitácora</button><button class="btn sm" data-act="bt-ia-no">Descartar</button>${savedTag(X)}</div></div>`:`<p role="status" class="mut" style="margin-top:.6rem">La IA no encontró ninguna demora en ese texto.</p>`;
   return`<div style="margin-top:.9rem;padding:.9rem 1rem;border:1px solid var(--line2);border-radius:1rem"><div class="eyebrow" style="margin-bottom:.35rem">IA · toma de datos</div><b>Contalo con tus palabras</b>
-  <p class="mut" style="font-size:.9rem;margin:.2rem 0 .6rem">Escribí o dictá qué pasó, o pegá los mensajes del grupo. La IA lo deja como filas de la bitácora, con pozo, etapa, causa, qué falló, por qué duró de más y minutos, y vos confirmás antes de guardar.</p>
-  <textarea id="bt-libre" aria-label="Qué pasó, con tus palabras" style="min-height:5.5rem" placeholder="Ej.: se paró el set 14:20 por cavitación del blender en el N-2 etapa 20, estuvimos 15 minutos">${esc(X?.txt||'')}</textarea>
-  <div class="row" style="margin-top:.5rem"><button class="btn pri" data-act="bt-ia" ${X?.busy?'disabled':''}>${X?.busy?'Ordenando…':'Que lo ordene la IA'}</button>${btSR()?'<button class="btn sm" id="bt-mic" data-act="bt-mic">Dictar</button>':''}<button class="btn sm" data-act="bt-ej">Usar un ejemplo</button>${X?.err?`<span role="alert" style="color:var(--accent-ink);font-size:.9rem">${esc(X.err)}</span>`:''}</div>${list}</div>`}
+  <p class="mut" style="font-size:.9rem;margin:.2rem 0 .6rem">Escribí o dictá qué pasó${oidoLive||p.id===BT_AUDIO_PAD?', pegá los mensajes del grupo o subí la nota de voz de WhatsApp':', o pegá los mensajes del grupo'}. La IA lo deja como filas de la bitácora, con pozo, etapa, causa, qué falló, por qué duró de más y minutos, y vos confirmás antes de guardar.</p>
+  ${X?.audio?btAudioRow(X):''}<textarea id="bt-libre" aria-label="Qué pasó, con tus palabras" style="min-height:5.5rem" placeholder="Ej.: se paró el set 14:20 por cavitación del blender en el N-2 etapa 20, estuvimos 15 minutos">${esc(X?.txt||'')}</textarea>
+  <div class="row" style="margin-top:.5rem"><button class="btn pri" data-act="bt-ia" ${X?.busy?'disabled':''}>${X?.oyendo?'Escuchando…':X?.busy?'Ordenando…':'Que lo ordene la IA'}</button>${btSR()?'<button class="btn sm" id="bt-mic" data-act="bt-mic">Dictar</button>':''}<button class="btn sm" data-act="bt-ej">Usar un ejemplo</button>${oidoLive?'<button class="btn sm" data-act="bt-audio">Subir un audio</button>':''}${p.id===BT_AUDIO_PAD?'<button class="btn sm" data-act="bt-audio-ej">Probar con un audio de ejemplo</button>':''}${X?.err?`<span role="alert" style="color:var(--accent-ink);font-size:.9rem">${esc(X.err)}</span>`:''}</div>${oidoLive?'<p class="mut" style="font-size:.82rem;margin-top:.4rem">Si subís un audio, se envía a ElevenLabs para pasarlo a texto.</p>':''}${list}</div>`}
 function bitacora(p,d){const ev=p.events||[];
   return`<section class="card"><h3>Bitácora de campo</h3><p class="mut" style="font-size:.92rem;margin:.3rem 0 .8rem">Lo que pasó en locación y no queda en los archivos: la causa de cada demora. Se carga en segundos desde el celular, ${navigator.onLine===false?'<b>sin señal: se guarda en este equipo</b>':'funciona sin señal'} y alimenta el parte.</p>${stopwatch(p,d)}${btIA(p)}<details style="margin-top:.8rem"><summary>Cargar una demora a mano</summary>
   <div class="bt"><label>Pozo<select id="bt-pozo">${d.wells.map(w=>`<option>${esc(w)}</option>`).join('')}</select></label><label>Etapa<input id="bt-etapa" type="number" min="1" placeholder="Ej.: 23"></label>
@@ -1452,7 +1521,7 @@ async function aiDay(p){const d=dayOf(p);if(!d)return;const key=dayKey(p),facts=
   const prompt=`Sos el ingeniero de completación de guardia en un pad de Vaca Muerta. Escribí el parte diario de fractura que se manda cada mañana al equipo y a la operadora.\nReglas estrictas:\n- Usá SOLO los datos de abajo. No inventes números, horarios, causas, nombres ni equipos. Si la causa de una demora no está en los datos, decí que falta registrarla.\n- Las cuentas ya están hechas: no recalcules nada.\n- Castellano rioplatense, claro y directo, como escribe un ingeniero de campo. Usá los términos del oficio (screenout, ISIP, NPT, zipper) solo si aparecen en los datos o son imprescindibles.\nRespondé SOLO un objeto JSON con las claves "titulo" (máximo 12 palabras), "resumen" (máximo 40 palabras), "novedades" (lista de hasta 5 frases de máximo 30 palabras, de lo más importante a lo menos), "pendientes" (lista de hasta 4 frases de máximo 25 palabras: qué hacer hoy y con quién), "whatsapp" (el parte listo para mandar por WhatsApp, máximo 110 palabras, sin emojis), "evidencia" (lista de objetos {"etapa": la clave entre corchetes, "control": el problema tal como figura en los datos}).\n\nDatos:\n${facts}`;
   try{const out=await sampleFn.json(prompt,{modelTier:'default'});if(!out||typeof out!=='object'||!out.resumen)throw new Error('formato');
     const str=(x,n)=>String(x??'').slice(0,n),r={titulo:str(out.titulo,160),resumen:str(out.resumen,600),novedades:(Array.isArray(out.novedades)?out.novedades:[]).slice(0,5).map(x=>str(x,400)),pendientes:(Array.isArray(out.pendientes)?out.pendientes:[]).slice(0,4).map(x=>str(x,300)),whatsapp:str(out.whatsapp,1400)};
-    r.extra=numbersOut([r.titulo,r.resumen,...r.novedades,...r.pendientes,r.whatsapp].join(' '),facts);r.saved=!!out.__saved;r.ev=evRefs(p,out.evidencia,d.st.filter(x=>x.s.ex?.status==='bad'||x.s.kind==='bad').map(x=>x.s.key));S.ai[key]=r;
+    r.extra=numbersOut([r.titulo,r.resumen,...r.novedades,...r.pendientes,r.whatsapp].join(' '),facts);r.saved=!!out.__saved;r.facts=facts;r.ev=evRefs(p,out.evidencia,d.st.filter(x=>x.s.ex?.status==='bad'||x.s.kind==='bad').map(x=>x.s.key));S.ai[key]=r;
   }catch(e){S.ai[key]={error:e?.code==='not_granted'?'La IA no está habilitada acá.':e?.code==='rate_limited'?'La IA está ocupada. Probá de nuevo en un minuto.':(e?.code==='offline'?'La IA no está disponible y no hay una respuesta guardada para esto.':'La IA no respondió. Probá de nuevo.')};if(e?.code==='not_granted')sampleFn=null}
   render()}
 function dayAiCard(p,d){if(!sampleFn)return aiOff();const r=S.ai[dayKey(p)];
@@ -1461,13 +1530,47 @@ function dayAiCard(p,d){if(!sampleFn)return aiOff();const r=S.ai[dayKey(p)];
   if(r.busy)return wrap(`<p style="color:#c9c9cc" role="status">La IA está leyendo ${d.n} etapas y ${(p.events||[]).length} registros de la bitácora…</p>`);
   if(r.error)return wrap(`<p style="color:#ffb4a6" role="status">${esc(r.error)}</p><div class="row"><button class="btn pri" data-act="ai-day">Probar de nuevo</button></div>`);
   const dk='style="background:transparent;color:#f5f5f4;border-color:rgba(245,245,244,.3)"';
-  return wrap(`<p style="font-size:1.15rem;font-weight:600;line-height:1.35">${esc(r.titulo)}</p><p style="color:#e4e4e6">${esc(r.resumen)}</p>
-  ${r.novedades.length?`<div><div class="eyebrow" style="color:#a1a1a6;margin-bottom:.3rem">Novedades</div>${r.novedades.map(x=>`<p style="color:#e4e4e6;padding:.45rem 0;border-top:1px solid rgba(245,245,244,.15)">${esc(x)}</p>`).join('')}</div>`:''}
-  ${r.pendientes.length?`<div><div class="eyebrow" style="color:#a1a1a6;margin-bottom:.3rem">Para hoy</div>${r.pendientes.map((x,i)=>`<p style="color:#e4e4e6;padding:.45rem 0;border-top:1px solid rgba(245,245,244,.15)"><span class="mono" style="color:var(--accent);margin-right:.5rem">0${i+1}</span>${esc(x)}</p>`).join('')}</div>`:''}
+  const F=r.facts||dayFacts(p,d),nw=x=>numWrap(x,F,'dia',r.extra);
+  return wrap(`<p style="font-size:1.15rem;font-weight:600;line-height:1.35">${nw(r.titulo)}</p><p style="color:#e4e4e6">${nw(r.resumen)}</p>
+  ${r.novedades.length?`<div><div class="eyebrow" style="color:#a1a1a6;margin-bottom:.3rem">Novedades</div>${r.novedades.map(x=>`<p style="color:#e4e4e6;padding:.45rem 0;border-top:1px solid rgba(245,245,244,.15)">${nw(x)}</p>`).join('')}</div>`:''}
+  ${r.pendientes.length?`<div><div class="eyebrow" style="color:#a1a1a6;margin-bottom:.3rem">Para hoy</div>${r.pendientes.map((x,i)=>`<p style="color:#e4e4e6;padding:.45rem 0;border-top:1px solid rgba(245,245,244,.15)"><span class="mono" style="color:var(--accent);margin-right:.5rem">0${i+1}</span>${nw(x)}</p>`).join('')}</div>`:''}
   ${r.whatsapp?`<div><div class="eyebrow" style="color:#a1a1a6;margin-bottom:.3rem">Listo para mandar</div><textarea id="aiwa" aria-label="Parte para WhatsApp" style="background:#1b1b1f;color:#f5f5f4;border-color:rgba(245,245,244,.2);min-height:9rem">${esc(r.whatsapp)}</textarea>
   <div class="row" style="margin-top:.5rem"><button class="btn pri" data-act="copy" data-src="aiwa">Copiar</button><a class="btn" ${dk} href="https://wa.me/?text=${encodeURIComponent(r.whatsapp)}" target="_blank" rel="noopener">Abrir en WhatsApp</a><a class="btn" ${dk} href="mailto:?subject=${encodeURIComponent(r.titulo||'Parte diario de fractura')}&body=${encodeURIComponent(r.whatsapp)}">Mail</a><button class="btn" ${dk} data-act="ai-day">Volver a escribir</button></div>${vozOn()?vozRow(p,dk):''}</div>`:''}
   ${evChips(p,r.ev,true)}
-  <p style="font-size:.85rem;color:${r.extra.length?'#ffb4a6':'#a1a1a6'}">${savedTag(r)}${r.extra.length?`Atención: menciona ${esc(r.extra.join(', '))}, que no está en los datos. Revisalo antes de mandarlo.`:'✓ Verificado: todos los números salen de los datos del pad.'}</p>`)}
+  <p style="font-size:.85rem;color:${r.extra.length?'#ffb4a6':'#a1a1a6'}">${savedTag(r)}${r.extra.length?`Atención: menciona ${esc(r.extra.join(', '))}, que no está en los datos. Revisalo antes de mandarlo.`:'✓ Verificado: todos los números salen de los datos del pad. Tocá un número subrayado para ver de qué dato sale.'}</p>`)}
+/* ---------- IA: la charla de 5 minutos ----------
+   Antes de arrancar el turno, el supervisor le cuenta a la cuadrilla qué demoró al set y qué se hace distinto hoy.
+   La IA arma el borrador con las demoras del parte y de la bitácora (qué falló y por qué duró de más), sin nombres
+   ni culpables. La app controla cada número contra esos datos, y la charla se puede escuchar o mandar como audio. */
+const charlaKey=p=>`charla|${padKey(p)}|${(p.events||[]).length}`;
+function charlaFacts(p,d){const lt=lostTime(p,d),it=lt.items.slice().sort((a,b)=>b.min-a.min),gz=dtGest(it),sin=it.filter(x=>!x.raiz),L=[];
+  L.push(`Pad: ${p.name.replace(/\s*\(ejemplo\)\s*$/,'')}. Período: ${dtl(d.t0)} a ${dtl(d.t1)}. Etapas bombeadas: ${d.n}.`);
+  L.push(`Tiempo perdido: ${durm(lt.total)} en ${it.length} demora${it.length===1?'':'s'} (paradas de más de ${S.T.nptMin} min entre etapas y pausas dentro de una etapa).`);
+  L.push('Demoras, de la más larga a la más corta:');
+  for(const x of it)L.push(`- ${x.where}: ${durm(x.min)}. Causa: ${x.cause}.${x.sub&&x.sub!==x.cause?` Qué falló: ${x.sub}.`:''} Por qué duró de más: ${x.raiz||'sin registrar'}.${x.obs?` El parte dice: «${x.obs}»`:''}${x.log?.nota&&x.log.nota!==x.obs?` La bitácora dice: «${x.log.nota}»`:''}`);
+  if(gz.length)L.push(`De ese tiempo, ${durm(gz.reduce((a,x)=>a+x.min,0))} dependen de comunicación, criterio o capacitación: se bajan con gestión, sin cambiar equipos.`);
+  if(sin.length)L.push(`Demoras sin registrar por qué duraron de más: ${sin.length} de ${it.length}.`);
+  return L.join('\n')}
+async function aiCharla(p){const d=dayOf(p);if(!d||!sampleFn||!lostTime(p,d).items.length)return;const key=charlaKey(p),facts=charlaFacts(p,d);if(S.voz?.src==='charlatxt')vozClear();S.ai[key]={busy:true};render();
+  const prompt=`Sos el supervisor de un set de fractura en Vaca Muerta. Armá la charla de 5 minutos de arranque de turno: lo que se le dice a la cuadrilla, de pie y antes de empezar, sobre las demoras del turno anterior y qué se hace distinto hoy.\nReglas estrictas:\n- Usá SOLO los datos de abajo. No inventes números, horarios, causas, equipos ni nombres. Las cuentas ya están hechas: no recalcules nada.\n- No busques culpables ni nombres de personas: hablá de la tarea, del aviso y del momento, no de quién falló. Podés nombrar un rol o un servicio solo si figura en los datos.\n- Cada demora trae anotado por qué duró de más: tomalo tal como está. Solo si dice "sin registrar", decilo y pedile a la cuadrilla que lo cuente: no lo supongas.\n- "que_cambia" son acciones simples que la cuadrilla puede hacer hoy y que salen directo de lo registrado: qué se avisa, en qué momento y entre qué roles, o qué se revisa antes de empezar. Primero las que dependen de comunicación, criterio o capacitación. No prometas compras, repuestos ni equipos nuevos, y no pongas plazos ni cantidades que no estén en los datos.\n- Castellano rioplatense, hablado, con frases cortas, sin siglas raras y sin emojis.\nRespondé SOLO un objeto JSON con las claves "titulo" (máximo 10 palabras), "que_paso" (lista de hasta 3 frases de máximo 25 palabras: las demoras, de la más larga a la más corta, con su duración), "que_cambia" (lista de hasta 3 frases de máximo 25 palabras), "pregunta" (una pregunta abierta para que hable la cuadrilla, máximo 20 palabras) y "texto" (la charla completa para leer en voz alta, máximo 120 palabras: arranca con lo que pasó, sigue con lo que se hace distinto hoy y termina con la pregunta).\n\nDatos:\n${facts}`;
+  try{const out=await sampleFn.json(prompt,{modelTier:'default'});if(!out||typeof out!=='object'||!out.texto)throw new Error('formato');
+    const str=(x,n)=>String(x??'').trim().slice(0,n),lst=x=>(Array.isArray(x)?x:[]).slice(0,3).map(y=>str(y,300)).filter(Boolean),r={titulo:str(out.titulo,140),paso:lst(out.que_paso),cambia:lst(out.que_cambia),pregunta:str(out.pregunta,240),texto:str(out.texto,1200)};
+    r.extra=numbersOut([r.titulo,...r.paso,...r.cambia,r.pregunta,r.texto].join(' '),facts);r.saved=!!out.__saved;r.facts=facts;S.ai[key]=r;
+  }catch(e){S.ai[key]={error:e?.code==='not_granted'?'La IA no está habilitada acá.':e?.code==='rate_limited'?'La IA está ocupada. Probá de nuevo en un minuto.':(e?.code==='offline'?'La IA no está disponible y no hay una respuesta guardada para esto.':'La IA no respondió. Probá de nuevo.')};if(e?.code==='not_granted')sampleFn=null}
+  render()}
+function charlaCard(p,d){if(!sampleFn)return'';const n=lostTime(p,d).items.length;if(!n)return'';const r=S.ai[charlaKey(p)],dem=n===1?'la demora':`las ${n} demoras`;
+  const wrap=x=>`<section class="card"><div class="eyebrow">IA · Charla de 5 minutos</div><h3 style="margin-top:.3rem">La charla de arranque de turno</h3>${x}</section>`;
+  if(!r)return wrap(`<p class="mut" style="font-size:.92rem;margin:.3rem 0 .8rem">Con ${dem} de arriba, la IA arma lo que el supervisor le dice a la cuadrilla antes de empezar: qué pasó, qué se hace distinto hoy y una pregunta para que hablen. Sin nombres ni culpables, y con cada número verificado.</p><div class="row"><button class="btn pri" data-act="ai-charla">Armar la charla</button></div>`);
+  if(r.busy)return wrap(`<p class="mut" role="status" style="margin-top:.5rem">La IA está armando la charla con ${dem} del turno…</p>`);
+  if(r.error)return wrap(`<p role="status" style="color:var(--accent-ink);margin:.5rem 0">${esc(r.error)}</p><div class="row"><button class="btn pri" data-act="ai-charla">Probar de nuevo</button></div>`);
+  const F=r.facts||charlaFacts(p,d),nw=x=>numWrap(x,F,'charla',r.extra),li='padding:.45rem 0;border-top:1px solid var(--line)';
+  return wrap(`<p style="font-size:1.12rem;font-weight:600;line-height:1.35;margin:.5rem 0 .7rem">${nw(r.titulo)}</p>
+  ${r.paso.length?`<div class="eyebrow" style="margin-bottom:.3rem">Qué pasó</div>${r.paso.map(x=>`<p style="${li}">${nw(x)}</p>`).join('')}`:''}
+  ${r.cambia.length?`<div class="eyebrow" style="margin:.8rem 0 .3rem">Qué hacemos distinto hoy</div>${r.cambia.map((x,i)=>`<p style="${li}"><span class="mono hl" style="margin-right:.5rem">0${i+1}</span>${nw(x)}</p>`).join('')}`:''}
+  ${r.pregunta?`<div class="eyebrow" style="margin:.8rem 0 .3rem">Para que hable la cuadrilla</div><p style="${li};font-weight:600">${nw(r.pregunta)}</p>`:''}
+  <div class="eyebrow" style="margin:.8rem 0 .3rem">Para leer en voz alta</div><textarea id="charlatxt" aria-label="Charla de 5 minutos, para leer en voz alta" style="min-height:9rem">${esc(r.texto)}</textarea>
+  <div class="row" style="margin-top:.5rem"><button class="btn pri" data-act="copy" data-src="charlatxt">Copiar</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent(r.texto)}" target="_blank" rel="noopener">Abrir en WhatsApp</a><button class="btn" data-act="ai-charla">Volver a armar</button></div>${vozOn()?vozRow(p,'','charlatxt'):''}
+  <p style="font-size:.85rem;margin-top:.7rem;color:${r.extra.length?'var(--accent-ink)':'var(--mut)'}">${savedTag(r)}${r.extra.length?`Atención: menciona ${esc(r.extra.join(', '))}, que no está en los datos. Revisalo antes de leerla.`:'✓ Verificado: todos los números salen de las demoras registradas. Tocá un número subrayado para ver de qué dato sale.'} Es un borrador: la charla la ajusta y la da el supervisor.</p>`)}
 function execCard(p,b){const e=b.ex;if(!e)return'';const D=e.D;
   const bar=(t,v,goal,txt,lvl)=>`<div><div class="row between" style="font-size:.95rem"><span>${t}</span><span class="${lvl}">${txt}</span></div><div class="bar" style="margin-top:.3rem"><span style="width:${Math.min(100,Math.max(0,v??0))}%;background:${lvl==='bad'?'var(--accent)':lvl==='warn'?'var(--warn)':'var(--ok)'}"></span></div></div>`;
   const lv=(v,g1,g2)=>v==null?'':v>=g1?'ok':v>=g2?'warn':'bad',hl=S.hl?.key===S.sel&&S.hl.fi==='ex';
@@ -1666,7 +1769,7 @@ function presEnd(){const R=mgmtRows(companies()),usd=R.reduce((a,r)=>a+r.usd,0),
   ${N.length?`<div class="presnums">${N.map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div><p class="presnote">Es lo que la app encontró en los pads de ejemplo que acaban de ver.</p>`:''}
   <div class="row presask"><a class="btn pri" href="mailto:se7endevv@gmail.com?subject=Piloto%20Shale.ai">Escribinos</a><span class="mono">se7endevv@gmail.com</span><span class="mono">shaleai.vercel.app</span></div>
   </div></main>`}
-function presBar(){if(!S.pres)return'';const n=PRES.length,k=S.pres.step,end=k>n,au=vozFile.size?` Audios del parte listos: ${vozBlob.size} de ${vozFile.size}.`:'';
+function presBar(){if(!S.pres)return'';const n=PRES.length,k=S.pres.step,end=k>n,au=vozFile.size?` Audios del parte listos: ${vozListos()} de ${vozFile.size}.`:'';
   return`<div class="presbar" role="region" aria-label="Modo presentación"><div class="presdots">${PRES.map((_,i)=>`<span class="${i<k?'on':''}"></span>`).join('')}</div>
   <div class="prestext"><span class="mono">${end?'Cierre':k?`Paso ${k} de ${n}`:'Modo presentación'}</span><b>${end?'Fin de la presentación':k?esc(PRES[k-1][0]):'Todo listo para empezar'}</b><small>${end?'«Salir» vuelve a la app para mostrar el resto.':k?esc(PRES[k-1][1]):'Cada clic en «Siguiente» muestra un paso.'+au}</small></div>
   <div class="row" style="gap:.4rem;flex-wrap:nowrap">${end?'':`<button class="btn pri" data-act="pres-next">${k===n?'Cierre':k?'Siguiente':'Empezar'} →</button>`}<button class="btn sm" data-act="pres-exit" aria-label="Salir del modo presentación">Salir</button></div></div>`}
@@ -1679,12 +1782,15 @@ async function warmDemo(){if(!sampleFn){S.msg='La IA no está activada en esta i
   const run=async fns=>{S.warm.total+=fns.length;render();for(const fn of fns){try{await fn()}catch{}S.warm.done++;render()}};
   await run(tasks);
   const ready=pads.filter(p=>{acceptDoubts(p);return ensure(p)}),later=[];
-  for(const p of ready){later.push(()=>aiDay(p));later.push(()=>aiPad(p));if(p.offset)later.push(()=>aiVecino(p));later.push(async()=>{await aiBitacora(p,btEjemplo(p));S.btIA=null});if(docLive&&p.id==='demo-norte')later.push(async()=>{await docEjemplo(p);for(const x of(S.docs||[]).filter(x=>x.pad===p.id))docDrop(x.id)});for(const st of stagesSorted(p))if(st.kind!=='ok')later.push(()=>aiExplain(p,p.res[st.key]));for(const q of ASKS)later.push(()=>aiAsk(p,q));if(p.offset)later.push(()=>aiVecino(p))}
+  for(const p of ready){later.push(()=>aiDay(p));later.push(()=>aiCharla(p));later.push(()=>aiPad(p));if(p.offset)later.push(()=>aiVecino(p));later.push(async()=>{await aiBitacora(p,btEjemplo(p));S.btIA=null});if(docLive&&p.id==='demo-norte')later.push(async()=>{await docEjemplo(p);for(const x of(S.docs||[]).filter(x=>x.pad===p.id))docDrop(x.id)});for(const st of stagesSorted(p))if(st.kind!=='ok')later.push(()=>aiExplain(p,p.res[st.key]));for(const q of ASKS)later.push(()=>aiAsk(p,q));if(p.offset)later.push(()=>aiVecino(p))}
   if(ready.length){const pend=allItems().filter(i=>stOf(i)==='pendiente');for(const pr of [...new Set(pend.map(i=>i.prov))])later.push(()=>aiClaim(pr,pend.filter(i=>i.prov===pr)));later.push(()=>aiOps())}
+  /* La nota de voz de ejemplo: lo que la IA ordena, y el parte y la charla del pad una vez guardada esa demora. */
+  later.push(async()=>{const s=ready.find(p=>p.id===BT_AUDIO_PAD);if(!s)return;const ev0=s.events;
+    try{await aiBitacora(s,BT_AUDIO_TXT);if(S.btIA?.pad===s.id&&S.btIA.items?.length){btIASave(s);await aiDay(s);await aiCharla(s)}}finally{s.events=ev0;S.btIA=null;savePads()}});
   await run(later);
-  const before=S.screen;presPrep();await run([async()=>{await loadMessy()},async()=>{const o=S.pads.find(p=>p.id==='demo-oeste');if(!o)return;acceptDoubts(o);if(!ensure(o))return;await aiDay(o);const st=soStage(o);if(st)await aiExplain(o,o.res[st.key]);const pr=presClaimProv(o);const its=allItems().filter(x=>x.prov===pr&&stOf(x)==='pendiente');if(its.length)await aiClaim(pr,its)}]);
+  const before=S.screen;presPrep();await run([async()=>{await loadMessy()},async()=>{const o=S.pads.find(p=>p.id==='demo-oeste');if(!o)return;acceptDoubts(o);if(!ensure(o))return;await aiDay(o);await aiCharla(o);const st=soStage(o);if(st)await aiExplain(o,o.res[st.key]);const pr=presClaimProv(o);const its=allItems().filter(x=>x.prov===pr&&stOf(x)==='pendiente');if(its.length)await aiClaim(pr,its)}]);
   S.screen=before;await vozPreload();
-  S.warm.note=`Listo: ${iaCount()} respuestas guardadas en este navegador, para el modo presentación y los pads de ejemplo.${vozFile.size?` Audios del parte en memoria: ${vozBlob.size} de ${vozFile.size}.`:''}`;render()}
+  S.warm.note=`Listo: ${iaCount()} respuestas guardadas en este navegador, para el modo presentación y los pads de ejemplo.${vozFile.size?` Audios del parte en memoria: ${vozListos()} de ${vozFile.size}.`:''}`;render()}
 async function exportIa(){if(!downloads){S.msg='Desde acá no se pueden descargar archivos.';render();return}
   const data={generado:new Date().toISOString(),nota:'Respuestas reales de la IA de Shale.ai, guardadas para usar si falla la conexión.',respuestas:{...iaFile,...iaSaved}};
   try{await downloads.save({filename:'demo-ia.json',data:new Blob([JSON.stringify(data)],{type:'application/json'})})}catch{S.msg='La descarga se canceló o no está disponible.';render()}}
@@ -1827,17 +1933,23 @@ document.addEventListener('click',async e=>{
   else if(a==='ai-claim'){const pr=b.dataset.v,its=allItems().filter(i=>i.prov===pr&&(!S.fEmp||i.prov===S.fEmp)&&(!S.fPad||i.pad.id===S.fPad)&&stOf(i)==='pendiente');if(its.length)aiClaim(pr,its)}
   else if(a==='ai-ops'){aiOps()}
   else if(a==='ai-day'){const q=cur();if(q&&ensure(q))aiDay(q)}
-  else if(a==='voz'){vozGen(cur())}
+  else if(a==='voz'){vozGen(cur(),b.dataset.src)}
+  else if(a==='ai-charla'){const q=cur();if(q&&ensure(q))aiCharla(q)}
+  else if(a==='num-src'){const q=cur(),c=b.dataset.ctx==='charla'?'charla':'dia';if(!q)return;let box=document.getElementById('numsrc-'+c);if(!box){box=document.createElement('div');box.id='numsrc-'+c}
+    box.innerHTML=numBox(q,c,b.dataset.n,numFacts(q,c),b.closest('p')?.textContent);(b.closest('p')||b).after(box);box.scrollIntoView?.({block:'nearest',behavior:'smooth'})}
+  else if(a==='num-x'){document.getElementById('numsrc-'+b.dataset.ctx)?.remove()}
   else if(a==='voz-play'){vozToggle()}
   else if(a==='voz-share'){vozShare()}
   else if(a==='doc-ok'){const q=cur();if(q)docAdd(q,b.dataset.id)}
   else if(a==='doc-no'){docDrop(b.dataset.id);render()}
   else if(a==='doc-ej'){const q=cur();if(q)docEjemplo(q)}
-  else if(a==='bt-ia'){const q=cur();if(q)aiBitacora(q,document.getElementById('bt-libre')?.value)}
+  else if(a==='bt-ia'){const q=cur();if(q)aiBitacora(q,document.getElementById('bt-libre')?.value,S.btIA?.pad===q.id?S.btIA.audio:null)}
+  else if(a==='bt-audio'){audioIn.click()}
+  else if(a==='bt-audio-ej'){const q=cur();if(q)btAudioEj(q)}
   else if(a==='bt-ej'){const q=cur(),t=document.getElementById('bt-libre');if(q&&t)t.value=btEjemplo(q)}
   else if(a==='bt-mic'){btDictar()}
   else if(a==='bt-ia-ok'){const q=cur();if(q)btIASave(q)}
-  else if(a==='bt-ia-no'){S.btIA=null;render()}
+  else if(a==='bt-ia-no'){btDrop();render()}
   else if(a==='bt-add'){const q=cur();if(!q)return;const v=id=>document.getElementById(id)?.value?.trim()||'';const e={id:'e'+Date.now().toString(36),t:Date.now()-new Date().getTimezoneOffset()*6e4,pozo:v('bt-pozo'),etapa:v('bt-etapa'),causa:v('bt-sub')?(DT_CAUSE[v('bt-sub')]||DT_TREE.find(x=>x[2].some(y=>y[0]===v('bt-sub')))?.[1]||v('bt-causa')):v('bt-causa'),sub:v('bt-sub'),raiz:v('bt-raiz'),min:v('bt-min'),nota:v('bt-nota').slice(0,200)};q.events=[...(q.events||[]),e];q.updatedAt=Date.now();savePads();render()}
   else if(a==='cp-start'||a==='cp-stop'||a==='cp-cause'){try{await campoAct(a,b.dataset.id,b.dataset.v)}catch(e){C.err='No se pudo guardar: '+(e.code||e.message);render()}}
   else if(a==='rep-well'){S.repWell=b.dataset.v;render()}
@@ -1887,6 +1999,7 @@ document.addEventListener('change',e=>{const s=e.target,p=cur();if(s.dataset?.ca
   if(s.dataset.w==='field'){m.field=s.value;m.unit=UNITS[s.value][0]}else m.unit=s.value;
   m.conf='alta';m.why='Elegido por vos.';m.ai=false;p.res=null;confirmIfClear(f);render()});
 fileIn.onchange=()=>{const p=cur();if(p)readFiles(p,[...fileIn.files]);fileIn.value=''};
+audioIn.onchange=()=>{const p=cur(),f=audioIn.files?.[0];audioIn.value='';if(p&&f)btAudio(p,f)};
 setInterval(()=>{const el=document.getElementById('swclock');if(!el?.dataset?.t)return;const m=(Date.now()+0-+el.dataset.t)/60000;el.textContent=durm(m);
   if(m>=S.T.nptMin&&!S.swWarned){S.swWarned=true;try{navigator.vibrate?.([300,150,300])}catch{}try{if(Notification?.permission==='granted')new Notification('Shale.ai: demora larga',{body:`El set lleva ${Math.round(m)} min parado.`})}catch{}render()}},15000);
 render();
@@ -1918,8 +2031,11 @@ cloudInit();
   /* Voz: ruta /api/voz (ElevenLabs) y audios guardados para cuando no hay red */
   try{const r=await fetch('/api/voz');const j=await r.json();vozLive=!!j.enabled}catch{}
   try{const r=await fetch('demo-audio/index.json',{cache:'no-store'});if(r.ok){const j=await r.json();if(Array.isArray(j))vozFile=new Set(j)}}catch{}
-  if(vozOn())render();
-  if(vozFile.size&&(S.pres||S.pads.some(p=>p.demo)))vozPreload();
+  try{const r=await fetch('demo-audio/mesa.json',{cache:'no-store'});if(r.ok){const j=await r.json();if(Array.isArray(j))vozMesa=new Set(j)}}catch{}
+  /* Oído: ruta /api/escucha (ElevenLabs), para pasar un audio de WhatsApp a la bitácora */
+  try{const r=await fetch('/api/escucha');const j=await r.json();oidoLive=!!j.enabled}catch{}
+  if(vozOn()||oidoLive)render();
+  if((vozFile.size||vozMesa.size)&&(S.pres||S.pads.some(p=>p.demo)))vozPreload();
 })();
 }
 </script>

@@ -34,11 +34,13 @@ Demo: https://shaleai.vercel.app · Hecho por Se7en Studio para Vaca Muerta Buil
 - Evidencia citada: cada respuesta lleva chips que abren el hallazgo en la curva.
 - Las preguntas al pad y el resumen reciben también la operación del período (tiempos, programa contra real, demoras y wireline), igual que el parte del día.
 - Audio del parte: una voz de ElevenLabs lee el parte "Listo para mandar", para escucharlo o compartirlo como audio (por ejemplo, por WhatsApp).
+- Charla de 5 minutos: con las demoras del turno (qué falló y por qué duraron de más), la IA arma el borrador de la charla de arranque para la cuadrilla: qué pasó, qué se hace distinto hoy y una pregunta para que hablen. Sin nombres ni culpables, con cada número verificado y con audio. Es un borrador: la ajusta y la da el supervisor.
+- ¿De dónde sale este número?: cada número de un texto de la IA (el parte y la charla) se puede tocar para ver el dato del que sale y abrir la etapa. Un número que no está en los datos queda marcado.
 - Respaldo sin red: guarda cada respuesta real y la reusa si falla la conexión ("Preparar la demo" en Ajustes, con el Modo técnico activado).
 
 **Equipo en la nube (Firebase)**: ingreso con Google, equipos por operadora con roles, invitaciones por mail, bitácora, cronómetro, reclamos y resumen sincronizados en tiempo real y sin señal. Los archivos del data van no salen del equipo.
 
-**Toma de datos con IA**: en la bitácora de campo, el company man escribe o dicta qué pasó, o pega los mensajes del grupo, y la IA lo deja como filas (pozo, etapa, hora, causa, qué falló, por qué duró de más y minutos). La app marca la hora o los minutos que no figuran en el texto, descarta lo que no está en el inventario de tiempos muertos y nada se guarda sin confirmar.
+**Toma de datos con IA**: en la bitácora de campo, el company man escribe o dicta qué pasó, o pega los mensajes del grupo, y la IA lo deja como filas (pozo, etapa, hora, causa, qué falló, por qué duró de más y minutos). La app marca la hora o los minutos que no figuran en el texto, descarta lo que no está en el inventario de tiempos muertos y nada se guarda sin confirmar. También recibe una nota de voz, por ejemplo un audio de WhatsApp: ElevenLabs la pasa a texto, el texto queda a la vista para corregirlo y sigue el mismo camino. El Pad Sur de ejemplo trae una nota de voz para probarlo.
 
 **Inventario de tiempos muertos**: ocho sistemas del set (DST, bombas de fractura, arena, blender, manifold y líneas, pozo y cambio de etapa, logística, seguridad y clima) con sus causas, armado con un operador de campo. Cada demora del parte o de la bitácora se ubica ahí con reglas fijas, y la bitácora anota además por qué duró de más: falla del equipo, falta de comunicación, falta de criterio, operario sin capacitación, falta de insumo, espera de otro o condición externa. El parte del día, el resumen de gerencia y el Excel muestran cuánto tiempo se baja con gestión, sin cambiar equipos. El inventario completo se ve en Ajustes.
 
@@ -57,10 +59,11 @@ Demo: https://shaleai.vercel.app · Hecho por Se7en Studio para Vaca Muerta Buil
 - `public/index.html`: la app completa (HTML + JS sin framework). Funciona también como artefacto de Claude.
 - `app/api/ia/route.js`: proxy a la API de Anthropic (`ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`). `GET` informa si está activa. Solo acepta pedidos de páginas del mismo sitio y tiene un tope de 150 pedidos por IP cada 10 minutos; el límite de gasto real se pone en la consola de Anthropic.
 - `app/api/voz/route.js`: audio del parte del día con ElevenLabs (`ELEVENLABS_API_KEY`; opcionales `ELEVENLABS_VOICE_ID` y `ELEVENLABS_MODEL`). Mismo freno, con tope de 30 audios por IP cada 10 minutos. Sin la clave, el botón "Audio del parte" no aparece.
+- `app/api/escucha/route.js`: pasa a texto una nota de voz con ElevenLabs (speech to text), para llevar un audio de WhatsApp a la bitácora. Usa la misma `ELEVENLABS_API_KEY`, que necesita el permiso de speech to text (opcional: `ELEVENLABS_STT_MODEL`). Mismo freno, con tope de 12 audios por IP cada 10 minutos y de 4 MB por audio.
 - `app/api/_lib/`: código compartido por las dos rutas (el freno y el texto para voz, que expande unidades y abreviaturas sin IA).
 - `public/voces.html`: página interna para escuchar las voces de la cuenta de ElevenLabs con un texto del parte y elegir cuál usar (la elegida se carga en `ELEVENLABS_VOICE_ID`).
 - `public/demo-docs/`: la foto de un certificado de ejemplo, para probar la lectura de documentos con IA.
-- `public/demo-audio/`: audios guardados del parte de los pads de ejemplo, para cuando no hay red (`index.json` lista las claves).
+- `public/demo-audio/`: audios guardados del parte de los pads de ejemplo, para cuando no hay red (`index.json` lista las claves). `mesa.json` lista los audios de la charla de 5 minutos y `nota-de-voz-pad-sur.mp3` es la nota de voz de ejemplo.
 - `firestore.rules`: reglas de seguridad de Firestore (cada operadora ve solo lo suyo).
 - Firebase: proyecto `etapacierta`, Firestore en `southamerica-east1`, Auth con Google, dominio `shaleai.vercel.app` autorizado.
 - Datos locales en IndexedDB; ejemplos generados a escala real (≈250 t y ≈1.400 m³ por etapa, 95–100 bpm, 9.000–10.500 psi).

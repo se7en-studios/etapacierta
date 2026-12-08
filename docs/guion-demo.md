@@ -35,7 +35,7 @@ Son unas 270 palabras y cinco clics. Dicho a ritmo normal entra en los 2 minutos
 
 ## Si un mentor o un jurado se sienta con ustedes
 
-Seis cosas que no entran en los 2 minutos y se muestran en la mesa. Cada una lleva menos de un minuto. Conviene salir antes del Modo presentación con "Salir".
+Nueve cosas que no entran en los 2 minutos y se muestran en la mesa: elijan dos o tres según quién se siente. Cada una lleva menos de un minuto. Conviene salir antes del Modo presentación con "Salir".
 
 | Qué mostrar | Dónde tocar | Qué decir |
 | --- | --- | --- |
@@ -43,6 +43,9 @@ Seis cosas que no entran en los 2 minutos y se muestran en la mesa. Cada una lle
 | **El reclamo, redactado** | **Reclamos** → la tarjeta de la empresa → "Redactar con IA". | "El certificado cobra lo programado. La IA redacta el reclamo a la empresa de servicio con la evidencia y el monto, y la app verifica cada número. Lo que hoy lleva una tarde lleva un minuto." |
 | **La foto del certificado** | Pads → Pad Norte 14 → pestaña **Archivos** → "Probar con una foto de ejemplo". Después, "Sumar al pad como certificado". | "El certificado muchas veces llega en PDF o es un papel. Le sacás una foto y la IA lee la tabla. La app suma las filas y las compara con el total impreso: si falta una fila o hay un número mal leído, lo marca. Nada entra al pad hasta que lo confirmás." |
 | **La bitácora contada** | En el mismo pad, pestaña **Parte del día** → bajar hasta "Bitácora de campo" → "Usar un ejemplo" → "Que lo ordene la IA". | "El company man no llena formularios: cuenta lo que pasó, lo dicta o pega los mensajes del grupo. La IA lo deja como filas con pozo, etapa, causa, qué falló y minutos. Si el texto dice por qué tardó de más (en el ejemplo, 'nadie avisó a tiempo'), lo marca como falta de comunicación. Si pone una hora o unos minutos que no están en el texto, la app lo avisa." |
+| **El audio de WhatsApp** | Pads → **Pad Sur 3** → pestaña **Parte del día** → bajar hasta "Bitácora de campo" → "Probar con un audio de ejemplo". Se puede escuchar la nota con el reproductor. Después, "Guardar la demora en la bitácora". | "Así llega la información del pozo: una nota de voz en el grupo. La app la pasa a texto y la IA la deja como una fila de la bitácora: pozo, etapa, hora, causa y por qué duró de más, que acá es 'nadie avisó'. Al guardarla, la demora de 1 h 21 min del parte queda como falta de comunicación: se baja con gestión." |
+| **La charla de 5 minutos** | En el mismo pad, tarjeta "Charla de 5 minutos" (debajo de "Tiempo perdido por causa") → "Armar la charla". Después, "Audio de la charla". | "Con esas demoras, la IA arma lo que el supervisor le dice a la cuadrilla antes de arrancar el turno: qué pasó, qué se hace distinto hoy y una pregunta para que hablen. Sin nombres ni culpables. Es un borrador: lo ajusta y lo da el supervisor, y se puede mandar como audio." |
+| **¿De dónde sale este número?** | En el parte que escribió la IA o en la charla, tocar cualquier número subrayado. | "Cada número que escribe la IA se puede tocar: la app muestra el dato del que sale y lleva a la etapa. Si la IA escribiera un número que no está en los datos, queda marcado. Las reglas calculan, la IA explica y la app verifica." |
 | **Los tiempos muertos** | En el mismo pad, **Parte del día** → tarjeta "Tiempo perdido por causa". Después **Empresas** → "Dónde se pierde el tiempo". El inventario completo está en **Ajustes**. | "Un operador de campo nos armó el inventario de dónde se pierde tiempo en una fractura: ocho sistemas, del DST a la logística. Y nos dijo algo más: muchas demoras duran de más por falta de comunicación, de criterio o de capacitación. La app lo separa: en este pad, 2 h 18 min se bajan con gestión, sin cambiar un solo equipo." |
 | **Exportar** | Botón **Exportar**, arriba a la derecha del pad → "Excel completo". | "Y todo sale ordenado: un Excel con una hoja por tema, el parte en Word, el informe en PDF, CSV, JSON o todo junto en un ZIP. No reemplaza sus sistemas: les deja el dato limpio para cargarlo." |
 
@@ -50,6 +53,8 @@ Qué se ve en la foto de ejemplo: la foto a la izquierda, las 12 filas a la dere
 
 Dos avisos para no quedar mal parados:
 
+- Con la IA en vivo, la charla de 5 minutos tarda unos 5 segundos y su audio otros 5. Sin red salen al instante con la respuesta y el audio guardados, en los pads de ejemplo tal como vienen y en el Pad Sur después de guardar la nota de voz.
+- Subir un audio propio (botón "Subir un audio") todavía no anda: a la clave de ElevenLabs le falta el permiso para pasar audio a texto. Hasta que se habilite, muestren "Probar con un audio de ejemplo", que usa el texto guardado de esa nota y lo dice en pantalla ("Texto guardado").
 - El botón "Dictar" usa el micrófono del navegador y no está probado en la sala. Si lo quieren mostrar, pruébenlo antes; si no, usen "Usar un ejemplo".
 - La lectura de documentos está probada con un certificado de ejemplo, en PDF y en foto. Con documentos reales de una empresa de servicio todavía no.
 
@@ -67,6 +72,7 @@ Dos avisos para no quedar mal parados:
 | USD 32.459 | Resumen para gerencia: suma de los tres pads de ejemplo, Norte 14 (16.203), Oeste 2 (13.372) y Sur 3 (2.884). |
 | Más de seis horas | Resumen para gerencia: 6 h 19 min de tiempo perdido imputable a las empresas. Wireline 4 h 22 min, logística de arena 1 h 21 min, Servicios Beta 22 min y Servicios Alfa 15 min. |
 | 2 h 18 min por falta de comunicación | Resumen para gerencia, "Dónde se pierde el tiempo": la demora del tapón en la etapa 23 del N-1 (Pad Norte 14), anotada en la bitácora como alargada por falta de comunicación. |
+| 1 h 21 min por falta de arena | Parte del día del Pad Sur 3: la demora antes de la etapa 34 del S-1, de 10:32 a 11:53 (81 minutos). La nota de voz de ejemplo cuenta esa misma demora. |
 | Los tres números del cierre | Los mismos del resumen para gerencia (USD 32.459, 6 h 19 min y 2 h 18 min), calculados con las mismas funciones. |
 | 3.001,6 t | Total impreso en el certificado de la foto de ejemplo (12 etapas del Pad Norte 14). |
 
