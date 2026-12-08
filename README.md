@@ -68,3 +68,12 @@ Los umbrales de las reglas y el índice de confianza son propuestas a validar co
 - **Responde preguntas** sobre el pad en lenguaje común, con atajos a las etapas que menciona.
 
 Las reglas hacen las cuentas, la IA las explica y la app marca cualquier número del texto que no esté en los datos.
+
+## Parte del día (el trabajo diario del ingeniero de completación)
+
+- **Datos de ejemplo a escala de Vaca Muerta:** pad de 3 pozos en zipper, ~250 t de arena y ~1.400 m³ por etapa, 95 a 100 bpm, presiones de 9.000 a 10.500 psi.
+- **Programa contra real:** con el programa de fractura cargado, cada etapa compara arena colocada, fluido, caudal sostenido, presión máxima contra el límite e ISIP. Detecta arenamientos (screenout), pausas de bombeo y caudal limitado.
+- **Eficiencia del día:** horas de bombeo efectivo, tiempos muertos entre etapas con la causa del parte, línea de tiempo por pozo.
+- **Bitácora de campo:** causa y duración de cada demora, cargadas en segundos desde el celular.
+- **Parte diario con IA:** listo para WhatsApp o mail, con cada número verificado contra los datos.
+- **Certificado contra bombeo:** detecta cuando se certifica la arena programada en una etapa que no la recibió.
