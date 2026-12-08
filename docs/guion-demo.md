@@ -33,12 +33,13 @@ Son unas 270 palabras. Dicho a ritmo normal entra en los 2 minutos con los clics
 
 ## Si un mentor o un jurado se sienta con ustedes
 
-Tres cosas que no entran en los 2 minutos y se muestran en la mesa. Cada una lleva menos de un minuto. Conviene salir antes del Modo presentación con "Salir".
+Cuatro cosas que no entran en los 2 minutos y se muestran en la mesa. Cada una lleva menos de un minuto. Conviene salir antes del Modo presentación con "Salir".
 
 | Qué mostrar | Dónde tocar | Qué decir |
 | --- | --- | --- |
 | **La foto del certificado** | Pads → Pad Norte 14 → pestaña **Archivos** → "Probar con una foto de ejemplo". Después, "Sumar al pad como certificado". | "El certificado muchas veces llega en PDF o es un papel. Le sacás una foto y la IA lee la tabla. La app suma las filas y las compara con el total impreso: si falta una fila o hay un número mal leído, lo marca. Nada entra al pad hasta que lo confirmás." |
-| **La bitácora contada** | En el mismo pad, pestaña **Parte del día** → bajar hasta "Bitácora de campo" → "Usar un ejemplo" → "Que lo ordene la IA". | "El company man no llena formularios: cuenta lo que pasó, lo dicta o pega los mensajes del grupo. La IA lo deja como filas con pozo, etapa, causa y minutos. Si pone una hora o unos minutos que no están en el texto, la app lo avisa." |
+| **La bitácora contada** | En el mismo pad, pestaña **Parte del día** → bajar hasta "Bitácora de campo" → "Usar un ejemplo" → "Que lo ordene la IA". | "El company man no llena formularios: cuenta lo que pasó, lo dicta o pega los mensajes del grupo. La IA lo deja como filas con pozo, etapa, causa, qué falló y minutos. Si el texto dice por qué tardó de más (en el ejemplo, 'nadie avisó a tiempo'), lo marca como falta de comunicación. Si pone una hora o unos minutos que no están en el texto, la app lo avisa." |
+| **Los tiempos muertos** | En el mismo pad, **Parte del día** → tarjeta "Tiempo perdido por causa". Después **Empresas** → "Dónde se pierde el tiempo". El inventario completo está en **Ajustes**. | "Un operador de campo nos armó el inventario de dónde se pierde tiempo en una fractura: ocho sistemas, del DST a la logística. Y nos dijo algo más: muchas demoras duran de más por falta de comunicación, de criterio o de capacitación. La app lo separa: en este pad, 2 h 18 min se bajan con gestión, sin cambiar un solo equipo." |
 | **Exportar** | Botón **Exportar**, arriba a la derecha del pad → "Excel completo". | "Y todo sale ordenado: un Excel con una hoja por tema, el parte en Word, el informe en PDF, CSV, JSON o todo junto en un ZIP. No reemplaza sus sistemas: les deja el dato limpio para cargarlo." |
 
 Qué se ve en la foto de ejemplo: la foto a la izquierda, las 12 filas a la derecha y abajo "La arena de las filas suma 3.001,6 t, igual que el total impreso en el documento".
