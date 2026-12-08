@@ -48,6 +48,7 @@ Demo: https://etapacierta.vercel.app · Hecho por Se7en Studio para Vaca Muerta 
 - `app/api/ia/route.js`: proxy a la API de Anthropic (`ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`). `GET` informa si está activa. Solo acepta pedidos de páginas del mismo sitio y tiene un tope de 150 pedidos por IP cada 10 minutos; el límite de gasto real se pone en la consola de Anthropic.
 - `app/api/voz/route.js`: audio del parte del día con ElevenLabs (`ELEVENLABS_API_KEY`; opcionales `ELEVENLABS_VOICE_ID` y `ELEVENLABS_MODEL`). Mismo freno, con tope de 30 audios por IP cada 10 minutos. Sin la clave, el botón "Audio del parte" no aparece.
 - `app/api/_lib/`: código compartido por las dos rutas (el freno y el texto para voz, que expande unidades y abreviaturas sin IA).
+- `public/voces.html`: página interna para escuchar las voces de la cuenta de ElevenLabs con un texto del parte y elegir cuál usar (la elegida se carga en `ELEVENLABS_VOICE_ID`).
 - `public/demo-audio/`: audios guardados del parte de los pads de ejemplo, para cuando no hay red (`index.json` lista las claves).
 - `firestore.rules`: reglas de seguridad de Firestore (cada operadora ve solo lo suyo).
 - Firebase: proyecto `etapacierta`, Firestore en `southamerica-east1`, Auth con Google, dominio `etapacierta.vercel.app` autorizado.

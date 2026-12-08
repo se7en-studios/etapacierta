@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Probar voces · EtapaCierta</title>
+<style>
+  :root{--ink:#18181b;--soft:#6b6b73;--line:#e4e4e7;--bg:#fafaf9;--card:#fff;--accent:#f0452b;--ok:#15803d;--bad:#b42318}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  main{max-width:860px;margin:0 auto;padding:2rem 1.25rem 4rem}
+  h1{font-size:1.6rem;line-height:1.2;margin:0 0 .5rem}
+  h2{font-size:1.05rem;margin:2rem 0 .25rem}
+  p{margin:.4rem 0}
+  .soft{color:var(--soft)}
+  .small{font-size:.875rem}
+  label{display:block;font-weight:600;font-size:.9rem;margin:1rem 0 .35rem}
+  textarea,select{width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.65rem .8rem}
+  textarea{min-height:6.5rem;resize:vertical}
+  .voice{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem;margin-top:.6rem;display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center}
+  .voice.now{border-color:var(--accent)}
+  .who{flex:1 1 15rem;min-width:0}
+  .name{font-weight:600}
+  .tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.3rem}
+  .tag{font-size:.75rem;border:1px solid var(--line);border-radius:999px;padding:.05rem .55rem;color:var(--soft);white-space:nowrap}
+  .tag.es{border-color:#a7d7b5;color:var(--ok)}
+  .tag.pay{border-color:#f1b8b0;color:var(--bad)}
+  .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+  button{font:inherit;font-weight:600;font-size:.9rem;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:.5rem .95rem;cursor:pointer}
+  button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+  button:disabled{opacity:.55;cursor:default}
+  button:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .msg{flex-basis:100%;font-size:.875rem;color:var(--soft);min-height:1.2em}
+  .msg.bad{color:var(--bad)}
+  .msg.ok{color:var(--ok)}
+  @media (prefers-color-scheme:dark){:root{--ink:#f5f5f4;--soft:#a1a1a6;--line:#34343a;--bg:#131316;--card:#1b1b1f}}
+</style>
+</head>
+<body>
+<main>
+  <p class="small soft">EtapaCierta · página interna</p>
+  <h1>Probar voces para el audio del parte</h1>
+  <p class="soft">Escuchá cada voz y avisá cuál te gusta <strong>por su nombre</strong>. La elegida queda fija para toda la app.</p>
+  <p id="estado" class="soft" role="status">Cargando las voces de la cuenta…</p>
+
+  <div id="panel" hidden>
+    <label for="texto">Texto de prueba</label>
+    <textarea id="texto" maxlength="600">Parte del Pad Norte 14. Se bombearon 12 etapas, 8 a programa. Hubo un arenamiento en N-2, etapa 20, y se perdieron 2 h 18 min por un tapón que no asentó.</textarea>
+    <p class="small soft"><span id="cuenta"></span> «Probar con el parte» gasta créditos de ElevenLabs por cada voz nueva. «Muestra de ElevenLabs» no gasta nada.</p>
+
+    <label for="modelo">Modelo de voz</label>
+    <select id="modelo"></select>
+    <p class="small soft">Si una voz suena con acento extranjero, probala también con otro modelo: algunos pronuncian mejor el español.</p>
+
+    <h2>Las que podés usar hoy</h2>
+    <p class="small soft">Voces predeterminadas de ElevenLabs. Funcionan con cualquier plan.</p>
+    <div id="propias"></div>
+
+    <div id="bloque-biblioteca" hidden>
+      <h2>De la biblioteca de ElevenLabs</h2>
+      <p class="small soft">Las sumaste a tu cuenta, pero para usarlas desde la app ElevenLabs pide un plan pago. La muestra sí se puede escuchar.</p>
+      <div id="biblioteca"></div>
+    </div>
+  </div>
+</main>
+<script>
+const MODELOS = { eleven_multilingual_v2: 'Multilingüe v2', eleven_v3: 'v3', eleven_v4: 'v4', eleven_v4_turbo: 'v4 Turbo', eleven_flash_v2_5: 'Flash v2.5' };
+const $ = (id) => document.getElementById(id);
+const hechos = new Map(); // audios ya generados (voz|modelo|texto): volver a escucharlos no gasta créditos
+let player = null, sonando = null;
+
+function parar() {
+  if (player) { player.pause(); player = null; }
+  if (sonando) { sonando.btn.textContent = sonando.label; sonando = null; }
+}
+function reproducir(src, btn, label, msg) {
+  parar();
+  player = new Audio(src);
+  sonando = { btn, label };
+  btn.textContent = 'Detener';
+  player.onended = parar;
+  player.onerror = () => { parar(); aviso(msg, 'No se pudo reproducir el audio.', 'bad'); };
+  player.play().catch(() => { parar(); aviso(msg, 'No se pudo reproducir el audio.', 'bad'); });
+}
+function aviso(el, texto, clase) { el.textContent = texto; el.className = 'msg' + (clase ? ' ' + clase : ''); }
+function tag(texto, clase) { const s = document.createElement('span'); s.className = 'tag' + (clase ? ' ' + clase : ''); s.textContent = texto; return s; }
+
+function tarjeta(v, actual) {
+  const card = document.createElement('div'); card.className = 'voice' + (v.id === actual ? ' now' : '');
+  const who = document.createElement('div'); who.className = 'who';
+  const name = document.createElement('div'); name.className = 'name'; name.textContent = v.name; who.append(name);
+  const tags = document.createElement('div'); tags.className = 'tags';
+  if (v.id === actual) tags.append(tag('la que usa la app hoy'));
+  if (v.spanish) tags.append(tag('verificada en español', 'es'));
+  if (v.accent) tags.append(tag('acento: ' + v.accent));
+  if (v.gender) tags.append(tag(v.gender === 'female' ? 'voz femenina' : v.gender === 'male' ? 'voz masculina' : v.gender));
+  if (!v.premade) tags.append(tag('pide plan pago', 'pay'));
+  who.append(tags);
+  const acts = document.createElement('div'); acts.className = 'acts';
+  const msg = document.createElement('div'); msg.className = 'msg'; msg.setAttribute('role', 'status');
+
+  if (v.preview) {
+    const label = v.previewEs ? 'Muestra de ElevenLabs' : 'Muestra de ElevenLabs (en inglés)';
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+    b.onclick = () => { if (sonando && sonando.btn === b) return parar(); aviso(msg, ''); reproducir(v.preview, b, label, msg); };
+    acts.append(b);
+  }
+  const label = 'Probar con el parte';
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'pri'; b.textContent = label;
+  b.onclick = async () => {
+    if (sonando && sonando.btn === b) return parar();
+    const text = $('texto').value.trim(), model = $('modelo').value;
+    if (!text) return aviso(msg, 'Escribí un texto de prueba.', 'bad');
+    const k = v.id + '|' + model + '|' + text;
+    if (!hechos.has(k)) {
+      parar(); b.disabled = true; aviso(msg, 'Generando el audio…');
+      try {
+        const res = await fetch('/api/voz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, voice: v.id, model }) });
+        if (!res.ok) {
+          const j = await res.json().catch(() => ({}));
+          aviso(msg, res.status === 402 ? 'ElevenLabs pide un plan pago para usar esta voz desde la app.' : res.status === 429 ? 'Demasiadas pruebas seguidas. Esperá unos minutos.' : (j.error || 'No se pudo generar el audio.') + (j.detail ? ' ' + j.detail : ''), 'bad');
+          return;
+        }
+        hechos.set(k, URL.createObjectURL(await res.blob()));
+      } catch { aviso(msg, 'No se pudo generar el audio. Revisá la conexión.', 'bad'); return; }
+      finally { b.disabled = false; }
+    }
+    aviso(msg, 'Voz: ' + v.name + ' · modelo: ' + (MODELOS[model] || model), 'ok');
+    reproducir(hechos.get(k), b, label, msg);
+  };
+  acts.append(b);
+  card.append(who, acts, msg);
+  return card;
+}
+
+function contar() { $('cuenta').textContent = $('texto').value.trim().length + ' caracteres.'; }
+
+(async () => {
+  let data;
+  try {
+    const res = await fetch('/api/voz?voces=1', { cache: 'no-store' });
+    data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'error');
+  } catch (e) {
+    $('estado').textContent = 'No se pudieron cargar las voces: ' + (e.message === 'Voz no configurada' ? 'falta cargar ELEVENLABS_API_KEY.' : 'probá recargar la página.');
+    return;
+  }
+  for (const m of data.models || []) { const o = document.createElement('option'); o.value = m; o.textContent = (MODELOS[m] || m) + (m === data.model ? ' (el que usa la app hoy)' : ''); o.selected = m === data.model; $('modelo').append(o); }
+  const propias = data.voices.filter((v) => v.premade), biblioteca = data.voices.filter((v) => !v.premade);
+  for (const v of propias) $('propias').append(tarjeta(v, data.current));
+  for (const v of biblioteca) $('biblioteca').append(tarjeta(v, data.current));
+  if (!propias.length) $('propias').append(Object.assign(document.createElement('p'), { className: 'soft', textContent: 'La cuenta no tiene voces predeterminadas.' }));
+  $('bloque-biblioteca').hidden = !biblioteca.length;
+  $('estado').textContent = data.voices.length + ' voces en la cuenta.';
+  $('panel').hidden = false;
+  $('texto').addEventListener('input', contar); contar();
+})();
+</script>
+</body>
+</html>
