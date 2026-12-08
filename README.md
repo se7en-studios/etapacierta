@@ -48,7 +48,7 @@ Demo: https://shaleai.vercel.app · Hecho por Se7en Studio para Vaca Muerta Buil
 
 **Modo campo**: pantalla para el celular del company man: "Se paró el set", causa en un toque, reloj grande y aviso al pasar el umbral. Funciona sin señal y se comparte con el equipo.
 
-**Modo presentación**: 5 pasos con un clic cada uno, para la demo de 2 minutos: la carpeta desordenada, el parte del día, el arenamiento con la plata cobrada de más, el pozo vecino sin falsas alarmas y el reclamo redactado. El guion está en [docs/guion-demo.md](docs/guion-demo.md). Wireline, modo campo e informe para gerencia siguen en la app, fuera de los pasos.
+**Modo presentación**: 4 pasos con un clic cada uno, para la demo de 2 minutos: la carpeta desordenada, el parte del día, el pozo vecino sin falsas alarmas y el resumen para gerencia. Termina en una pantalla de cierre con el pedido (un piloto de 30 días en un set) y los números del resumen. Al entrar baja a memoria los audios guardados del parte, así la demo sigue aunque se corte la red. El guion está en [docs/guion-demo.md](docs/guion-demo.md). El arenamiento en la curva, el reclamo redactado, wireline y modo campo siguen en la app, fuera de los pasos.
 
 **Precio de referencia de la arena**: USD 145 por tonelada puesta en pozo, una estimación publicada para Vaca Muerta ([+e, LM Neuquén](https://mase.lmneuquen.com/vaca-muerta/vaca-muerta-la-arena-pasa-22-cantera-145-dolares-el-pozo-n1256592/amp)). Se cambia en Ajustes; en 0, la app no muestra montos.
 

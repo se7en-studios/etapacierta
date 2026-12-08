@@ -84,6 +84,15 @@ details>summary{cursor:pointer;font-weight:600;min-height:2rem}
 .presbar .prestext{flex:1;min-width:0;display:flex;flex-direction:column;gap:.1rem}.presbar .prestext span{font-size:.7rem;letter-spacing:.14em;color:#a1a1a6;text-transform:uppercase}.presbar b{font-size:1.05rem}.presbar small{color:#c9c9cc;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .presbar .btn.sm{background:transparent;color:#f5f5f4;border-color:rgba(245,245,244,.3)}.presdots{display:flex;flex-direction:column;gap:.25rem}.presdots span{width:.45rem;height:.45rem;border-radius:50%;background:#3a3a3f}.presdots span.on{background:var(--accent)}
 body.pres .main,body.pres .land{padding-bottom:8rem}@media(max-width:900px){body.pres .main{padding-bottom:12rem}}
+.presend{min-height:100vh;background:var(--ink);color:#f5f5f4;display:flex;align-items:center;padding:clamp(1.5rem,6vh,4.5rem) clamp(1.25rem,7vw,7rem) 9rem}
+.presend-in{max-width:64rem;display:flex;flex-direction:column;gap:1.3rem}
+.presend .brandrow{display:flex;align-items:center;gap:.6rem;font-size:1.15rem}.presend .brandrow img{background:#f5f5f4;border-radius:.55rem;padding:.2rem}
+.presend .eyebrow{color:#a1a1a6;margin-top:.6rem}.presend h1{font-size:clamp(2.3rem,6vw,4.6rem)}.presend .lead{color:#c9c9cc;font-size:clamp(1.1rem,1.7vw,1.4rem);max-width:50rem}
+.presnums{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;margin-top:.5rem}
+.presnums div{border:1px solid rgba(245,245,244,.2);border-radius:1.1rem;padding:1rem 1.15rem;display:flex;flex-direction:column;gap:.25rem}
+.presnums b{font-size:clamp(1.6rem,3vw,2.4rem);letter-spacing:-.03em;color:var(--accent);white-space:nowrap}.presnums span{color:#c9c9cc;font-size:.98rem}
+.presnote{color:#a1a1a6;font-size:.9rem}.presask{margin-top:.7rem;gap:1.2rem}.presask .mono{font-size:1.02rem}
+@media(max-width:900px){.presend{padding-bottom:11rem;align-items:flex-start}}
 @media(max-width:900px){.presbar{bottom:4.9rem;padding:.6rem .7rem;gap:.6rem}.presbar small{display:none}.presdots{display:none}}
 .ev{display:grid;grid-template-columns:3.4rem 1fr auto;gap:.8rem;align-items:start;padding:.75rem 0;border-top:1px solid var(--line)}.ev .mono{color:var(--soft);font-size:.85rem;padding-top:.15rem}.ev b{display:block}.ev p{color:var(--soft);font-size:.94rem;margin-top:.15rem}.ev.bad b{color:var(--accent-ink)}.ev.warn b{color:#92600a}.ev.info b{color:var(--ink)}
 .kpis.k6{grid-template-columns:repeat(6,minmax(0,1fr))}@media(max-width:1280px){.kpis.k6{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:640px){.kpis.k6{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -205,7 +214,7 @@ const GLOSS=[['Pad','La locación desde donde se perforan varios pozos. En la ap
 
 const S={cls:{},ai:{},seen:new Set(),screen:'home',pads:[],cur:null,sel:null,fixOn:false,busy:{},msg:'',confirmDel:null,fEmp:'',fPad:'',T:{...DEF_T,...lsGet('ec-umbrales',{})},status:lsGet('ec-estado',{}),tech:lsGet('ec-tecnico',false),big:lsGet('ec-letra',false),gloss:false,loaded:false};
 let sampleFn=null, downloads=null, aiLive=false, iaFile={};
-let vozLive=false, vozFile=new Set(), vozAudio=null;
+let vozLive=false, vozFile=new Set(), vozAudio=null, vozBusy=false;const vozBlob=new Map();
 /* Respaldo de IA: cada respuesta real se guarda; si la IA falla, tarda más de 12 s o no hay red, se usa la guardada */
 let iaSaved=(()=>{try{return JSON.parse(localStorage.getItem('ec-ia-cache'))||{}}catch{return{}}})();
 const hashS=x=>{let h=5381;for(let i=0;i<x.length;i++)h=(Math.imul(h,33)^x.charCodeAt(i))>>>0;return h.toString(36)+'-'+x.length};
@@ -225,10 +234,17 @@ const cur=()=>S.pads.find(p=>p.id===S.cur);
 const vozOn=()=>vozLive||vozFile.size>0;
 function vozClear(){if(vozAudio){vozAudio.pause();vozAudio=null}if(S.voz?.url)URL.revokeObjectURL(S.voz.url);S.voz=null}
 function vozLabel(){const b=document.getElementById('vozbtn');if(b)b.textContent=vozAudio&&!vozAudio.paused?'Pausar':'Escuchar el parte'}
+/* Audios guardados en memoria. Se bajan al entrar al modo presentación, al preparar la demo o al abrir la app con los pads
+   de ejemplo cargados; así el audio del parte anda aunque después se corte la red. */
+async function vozSaved(k){if(vozBlob.has(k))return vozBlob.get(k);try{const res=await fetch(`demo-audio/${k}.mp3`);if(res.ok){const b=await res.blob();vozBlob.set(k,b);return b}}catch{}return null}
+async function vozPreload(){if(vozBusy)return;vozBusy=true;try{for(const k of vozFile)await vozSaved(k)}finally{vozBusy=false}if(S.pres&&!S.pres.step)render()}
+/* En el escenario no se espera: si el audio de ese mismo texto ya está en memoria, sale de ahí (generarlo en vivo tarda unos 8 segundos).
+   Fuera del modo presentación se genera en vivo y la copia guardada queda de respaldo. */
+const vozDirect=k=>vozBlob.has(k)&&(!!S.pres||navigator.onLine===false);
 async function vozGen(p){const text=String(document.getElementById('aiwa')?.value||'').trim().slice(0,1600);if(!p||!text)return;
   vozClear();const k=hashS(text),key=dayKey(p),me=S.voz={key,busy:true};render();let blob=null,saved=false;
-  if(vozLive){try{const res=await Promise.race([fetch('/api/voz',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})}),new Promise((_,rej)=>setTimeout(()=>rej({code:'timeout'}),30000))]);if(res.ok)blob=await res.blob()}catch{}}
-  if(!blob&&vozFile.has(k)){try{const res=await fetch(`demo-audio/${k}.mp3`);if(res.ok){blob=await res.blob();saved=true}}catch{}}
+  if(vozLive&&!vozDirect(k)){try{const res=await Promise.race([fetch('/api/voz',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})}),new Promise((_,rej)=>setTimeout(()=>rej({code:'timeout'}),vozBlob.has(k)?15000:30000))]);if(res.ok)blob=await res.blob()}catch{}}
+  if(!blob&&vozFile.has(k)){blob=await vozSaved(k);saved=!!blob}
   if(S.voz!==me)return;
   if(!blob){S.voz={key,err:vozLive?'No se pudo generar el audio. Probá de nuevo.':'No hay un audio guardado para este texto.'};render();return}
   const name=`parte-${p.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'pad'}.mp3`;
@@ -1589,26 +1605,35 @@ function vEmp(){
     <p class="mut" style="font-size:.9rem">${[...c.pads].map(esc).join(' · ')}</p>
     <div class="row"><button class="btn sm ${c.open?'pri':''}" data-act="filter-emp" data-v="${esc(c.name)}">${c.open?`${c.open} reclamo${c.open>1?'s':''} abierto${c.open>1?'s':''}`:'Ver reclamos'}</button></div></section>`}).join('')}</div>`:emptyState()}`;
 }
-/* ---------- Modo presentación: 6 pasos, un clic cada uno ---------- */
-const PRES=[['La IA entiende una carpeta desordenada','Archivos con nombres genéricos de la empresa de fractura y de wireline. La IA dice qué es cada uno, de qué pozo y de qué empresa.'],['El parte del día','Horas de bombeo efectivo, tiempos muertos y programa contra real. La IA escribe el parte de la mañana, listo para mandar o escuchar.'],['El arenamiento y la plata','Cuánta arena entró contra el programa y cuánto se cobró de más, con la evidencia en la curva.'],['El pozo vecino, sin falsas alarmas','Qué respuesta del pozo vecino coincide con una etapa y qué otra maniobra la explica. La IA dice qué investigar primero y qué pedirle al responsable del vecino.'],['El reclamo, redactado','El certificado cobra lo programado. La IA escribe el reclamo con el monto y verifica cada número.'],['Gerencia: plata, horas y a quién contratar','Las mismas reglas para todas las empresas: etapas a programa, tiempo perdido imputable, arena sin respaldo y calidad del dato.']];
+/* ---------- Modo presentación: 4 pasos y el cierre con el pedido, un clic cada uno ---------- */
+const PRES=[['La IA entiende una carpeta desordenada','Archivos con nombres genéricos de la empresa de fractura y de wireline. La IA dice qué es cada uno, de qué pozo y de qué empresa.'],['El parte del día','Horas de bombeo efectivo, tiempos muertos y programa contra real. La IA escribe el parte de la mañana, listo para mandar o escuchar.'],['El pozo vecino, sin falsas alarmas','Qué respuesta del pozo vecino coincide con una etapa y qué otra maniobra la explica. La IA dice qué investigar primero y qué pedirle al responsable del vecino.'],['Gerencia: plata, horas y a quién contratar','Las mismas reglas para todas las empresas: etapas a programa, tiempo perdido imputable, arena sin respaldo y calidad del dato.']];
 function acceptDoubts(p){for(const f of p.files){f.map.forEach(m=>{if(m.conf==='media')m.conf='alta'});if(f.raw?.ai)f.raw.ai.ok=true}for(const r of p.raw)if(r.ai)r.ai.ok=true;p.res=p.stages=null}
 function presPrep(){loadSamples();lsSet('ec-guia-oculta',true);const n=S.pads.find(p=>p.id==='demo-norte');if(n)acceptDoubts(n);S.fEmp=S.fPad=null;S.ai={};S.hl=null}
-function presStart(){presPrep();S.pres={step:0};go('panel')}
+function presStart(){presPrep();S.pres={step:0};go('panel');vozPreload()}
 const soStage=p=>stagesSorted(p).find(s=>s.ex?.so)||stagesSorted(p).find(s=>s.ex?.status==='bad')||stagesSorted(p).find(s=>s.kind==='bad');
 function presClaimProv(p){for(const r of concRows(p))if(r.obs)p.observed[r.s.key]=true;const so=soStage(p);return so?.provider||allItems().find(x=>x.pad.id===p.id)?.prov}
-async function presStep(i){S.pres.step=i+1;const o=()=>S.pads.find(p=>p.id==='demo-oeste'),scTo=sel=>setTimeout(()=>{const el=typeof sel==='string'?document.querySelector(sel):sel();el?.scrollIntoView?.({block:'start',behavior:'smooth'})},60);
+async function presStep(i){S.pres.step=Math.min(i,PRES.length)+1;if(i>=PRES.length){window.scrollTo(0,0);return}const o=()=>S.pads.find(p=>p.id==='demo-oeste'),scTo=sel=>setTimeout(()=>{const el=typeof sel==='string'?document.querySelector(sel):sel();el?.scrollIntoView?.({block:'start',behavior:'smooth'})},60);
   if(i===0){await loadMessy();return}
   const p=o();if(!p)return;
   if(i===1){acceptDoubts(p);openPad(p);go('dia');if(sampleFn){await aiDay(p);render();scTo(()=>document.getElementById('aiwa')?.closest('section'))}return}
-  if(i===3){const n=S.pads.find(x=>x.id==='demo-norte');if(!n||!ensure(n))return;S.cur=n.id;S.hl=null;go('vecino');if(sampleFn){await aiVecino(n);render();scTo(()=>document.getElementById('aioff')?.closest('section'))}return}
+  if(i===2){const n=S.pads.find(x=>x.id==='demo-norte');if(!n||!ensure(n))return;S.cur=n.id;S.hl=null;go('vecino');if(sampleFn){await aiVecino(n);render();scTo(()=>document.getElementById('aioff')?.closest('section'))}return}
   if(!ensure(p))return;S.cur=p.id;
-  if(i===2){const st=soStage(p);if(!st)return;S.sel=st.key;S.hl=st.ex?.items.length?{key:st.key,fi:'ex',zoom:true}:null;S.fixOn=false;go('etapa');if(sampleFn)await aiExplain(p,p.res[st.key]);return}
-  if(i===5){S.fEmp=S.fPad=null;go('emp');return}
-  if(i===4){S.fEmp=S.fPad=null;const pr=presClaimProv(p);savePads();go('recl');const its=allItems().filter(x=>x.prov===pr&&stOf(x)==='pendiente');if(sampleFn&&its.length){const sc=()=>[...document.querySelectorAll('[data-act="ai-claim"]')].find(b=>b.dataset.v===pr)?.closest('section');scTo(sc);await aiClaim(pr,its);render();scTo(sc)}return}}
-function presBar(){if(!S.pres)return'';const k=S.pres.step,done=k>=PRES.length,nx=PRES[k];
+  if(i===3){S.fEmp=S.fPad=null;presClaimProv(p);savePads();go('emp');return}}
+/* Cierre: el pedido y los números del resumen para gerencia, calculados con las mismas funciones. */
+function presEnd(){const R=mgmtRows(companies()),usd=R.reduce((a,r)=>a+r.usd,0),npt=R.reduce((a,r)=>a+r.nptMin,0),g=dtGest(dtAll()).reduce((a,x)=>a+x.min,0),
+  N=[usd?[`USD ${nf(usd,0)}`,'en arena cobrada sin respaldo']:null,npt?[durm(npt),'de tiempo perdido imputable a las empresas']:null,g?[durm(g),'de demoras que se bajan con gestión']:null].filter(Boolean);
+  return`<main class="presend"><div class="presend-in">
+  <div class="brandrow"><img src="logo-simbolo.png" alt="" width="34" height="34" onerror="this.remove()"><b>Shale.ai</b></div>
+  <div class="eyebrow">El pedido</div>
+  <h1>Un piloto de 30 días en un set de fractura.</h1>
+  <p class="lead">Nos pasan los archivos del set tal como salen hoy, sin integraciones ni instalación. Cada mañana reciben el parte, los tiempos muertos con su causa y lo que el certificado cobró de más.</p>
+  ${N.length?`<div class="presnums">${N.map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div><p class="presnote">Es lo que la app encontró en los pads de ejemplo que acaban de ver.</p>`:''}
+  <div class="row presask"><a class="btn pri" href="mailto:se7endevv@gmail.com?subject=Piloto%20Shale.ai">Escribinos</a><span class="mono">se7endevv@gmail.com</span><span class="mono">shaleai.vercel.app</span></div>
+  </div></main>`}
+function presBar(){if(!S.pres)return'';const n=PRES.length,k=S.pres.step,end=k>n,au=vozFile.size?` Audios del parte listos: ${vozBlob.size} de ${vozFile.size}.`:'';
   return`<div class="presbar" role="region" aria-label="Modo presentación"><div class="presdots">${PRES.map((_,i)=>`<span class="${i<k?'on':''}"></span>`).join('')}</div>
-  <div class="prestext"><span class="mono">${done?'Listo':k?`Paso ${k} de ${PRES.length}`:'Modo presentación'}</span><b>${k?esc(PRES[k-1][0]):'Todo listo para empezar'}</b><small>${k?esc(PRES[k-1][1]):'Cada clic en «Siguiente» muestra un paso.'}</small></div>
-  <div class="row" style="gap:.4rem;flex-wrap:nowrap">${done?'':`<button class="btn pri" data-act="pres-next">${k?'Siguiente':'Empezar'} →</button>`}<button class="btn sm" data-act="pres-exit" aria-label="Salir del modo presentación">Salir</button></div></div>`}
+  <div class="prestext"><span class="mono">${end?'Cierre':k?`Paso ${k} de ${n}`:'Modo presentación'}</span><b>${end?'Fin de la presentación':k?esc(PRES[k-1][0]):'Todo listo para empezar'}</b><small>${end?'«Salir» vuelve a la app para mostrar el resto.':k?esc(PRES[k-1][1]):'Cada clic en «Siguiente» muestra un paso.'+au}</small></div>
+  <div class="row" style="gap:.4rem;flex-wrap:nowrap">${end?'':`<button class="btn pri" data-act="pres-next">${k===n?'Cierre':k?'Siguiente':'Empezar'} →</button>`}<button class="btn sm" data-act="pres-exit" aria-label="Salir del modo presentación">Salir</button></div></div>`}
 async function warmDemo(){if(!sampleFn){S.msg='La IA no está activada en esta instalación.';render();return}
   if(!S.pads.some(p=>p.demo))loadSamples();S.warm={done:0,total:0,note:''};render();
   const pads=S.pads.filter(p=>p.demo),tasks=[];
@@ -1622,8 +1647,8 @@ async function warmDemo(){if(!sampleFn){S.msg='La IA no está activada en esta i
   if(ready.length){const pend=allItems().filter(i=>stOf(i)==='pendiente');for(const pr of [...new Set(pend.map(i=>i.prov))])later.push(()=>aiClaim(pr,pend.filter(i=>i.prov===pr)));later.push(()=>aiOps())}
   await run(later);
   const before=S.screen;presPrep();await run([async()=>{await loadMessy()},async()=>{const o=S.pads.find(p=>p.id==='demo-oeste');if(!o)return;acceptDoubts(o);if(!ensure(o))return;await aiDay(o);const st=soStage(o);if(st)await aiExplain(o,o.res[st.key]);const pr=presClaimProv(o);const its=allItems().filter(x=>x.prov===pr&&stOf(x)==='pendiente');if(its.length)await aiClaim(pr,its)}]);
-  S.screen=before;
-  S.warm.note=`Listo: ${iaCount()} respuestas guardadas en este navegador, para el modo presentación y los pads de ejemplo.`;render()}
+  S.screen=before;await vozPreload();
+  S.warm.note=`Listo: ${iaCount()} respuestas guardadas en este navegador, para el modo presentación y los pads de ejemplo.${vozFile.size?` Audios del parte en memoria: ${vozBlob.size} de ${vozFile.size}.`:''}`;render()}
 async function exportIa(){if(!downloads){S.msg='Desde acá no se pueden descargar archivos.';render();return}
   const data={generado:new Date().toISOString(),nota:'Respuestas reales de la IA de Shale.ai, guardadas para usar si falla la conexión.',respuestas:{...iaFile,...iaSaved}};
   try{await downloads.save({filename:'demo-ia.json',data:new Blob([JSON.stringify(data)],{type:'application/json'})})}catch{S.msg='La descarga se canceló o no está disponible.';render()}}
@@ -1694,6 +1719,7 @@ function vAjustes(){
 }
 function render(){
   const p=cur();document.body?.classList?.toggle?.('pres',!!S.pres);
+  if(S.pres&&S.pres.step>PRES.length){app.innerHTML=presEnd()+presBar();return}
   if(PADSCR.includes(S.screen)||S.screen==='new'){if(!p)S.screen='panel';else if(S.screen!=='archivos'&&S.screen!=='new'&&!ensure(p))S.screen='archivos'}
   if(S.screen==='home'){app.innerHTML=moveBanner()+vHome()+presBar();return}
   const v={campo:vCampo,panel:vPanel,pads:vPads,new:vNew,recl:vRecl,emp:vEmp,ajustes:vAjustes,archivos:()=>vArchivos(cur()),dia:()=>vDia(cur()),informe:()=>vInforme(cur()),pad:()=>vResultado(cur()),etapa:()=>vEtapa(cur()),arena:()=>vArena(cur()),vecino:()=>vVecino(cur())}[S.screen]||vPanel;
@@ -1857,6 +1883,7 @@ cloudInit();
   try{const r=await fetch('/api/voz');const j=await r.json();vozLive=!!j.enabled}catch{}
   try{const r=await fetch('demo-audio/index.json',{cache:'no-store'});if(r.ok){const j=await r.json();if(Array.isArray(j))vozFile=new Set(j)}}catch{}
   if(vozOn())render();
+  if(vozFile.size&&(S.pres||S.pads.some(p=>p.demo)))vozPreload();
 })();
 }
 </script>
