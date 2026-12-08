@@ -661,6 +661,8 @@ const concText=(p,r)=>`${label(p,r.s)}: se certificaron ${nf(r.c.sand,1)} t de a
 function claimItems(p){const out=[];if(!ensure(p))return out;
   for(const s of stagesSorted(p))for(const f of s.F)out.push({id:`${p.id}|${s.key}|${f.rule}|${f.title.replace(/[\d+\-]+/g,'#')}`,pad:p,key:s.key,prov:s.provider,lab:label(p,s),title:f.title,text:f.claim,plain:f.plain.what,level:f.level,date:s.start});
   for(const r of concRows(p))if(r.obs&&p.observed[r.s.key])out.push({id:`${p.id}|${r.s.key}|conc`,pad:p,key:r.s.key,prov:r.s.provider,lab:label(p,r.s),title:'arena certificada de más',text:concText(p,r),plain:`Se certificaron ${nf(r.d,1)} t de arena más de lo que muestra el registro.`,level:'bad',date:r.s.start});
+  const d=dayOf(p);if(d){for(const x of lostTime(p,d).items){const r=respOf(x.cause);if(!['fractura','wireline','logistica'].includes(r))continue;const s=p.res?.[x.key];if(!s)continue;
+    const prov=r==='fractura'?s.provider:RESP_W[r];out.push({id:`${p.id}|${x.key}|npt|${Math.round(x.min)}`,pad:p,key:x.key,prov,lab:label(p,s),title:`tiempo perdido: ${x.cause.toLowerCase()}`,text:`${x.where[0].toUpperCase()+x.where.slice(1)} se perdieron ${durm(x.min)} por ${x.cause.toLowerCase()}. Según el contrato, este tiempo es imputable a ${RESP_W[r].toLowerCase()}. Pedimos confirmar las horas y su tratamiento en la próxima certificación.`,plain:`${durm(x.min)} de tiempo perdido por ${x.cause.toLowerCase()}.`,level:'warn',date:s.start})}}
   return out}
 const allItems=()=>S.pads.flatMap(claimItems);
 const stOf=i=>S.status[i.id]||'pendiente';
@@ -910,6 +912,9 @@ function timelineSvg(p,d){const W=1200,L=56,R=12,top=30,lh=46,H=top+d.wells.leng
     ${(s.ex?.pauses||[]).map(([pa,pb])=>`<rect x="${x(pa+sh)}" y="${yy}" width="${Math.max(2,x(pb+sh)-x(pa+sh))}" height="${lh-14}" fill="#0a0a0b" opacity=".55"/>`).join('')}
     ${bw>26?`<text x="${bx+bw/2}" y="${yy+(lh-14)/2+5}" font-size="13" text-anchor="middle" fill="#0a0a0b" font-weight="600">${s.n}</text>`:''}</g>`}).join('')}</svg>`}
 const CAUSE_RX=[[/wireline|cañ[oó]n|cañoneo|herramienta/i,'Wireline o cañoneo'],[/tap[oó]n|bola/i,'Tapón o bola que no asienta'],[/bomba|fluid end|motor|transmisi/i,'Falla de bomba'],[/arena|cami[oó]n|mesh|propante/i,'Falta de arena'],[/agua|pileta/i,'Falta de agua'],[/blender|qu[ií]mic|dens[ií]metro|cavitaci/i,'Blender o químicos'],[/v[aá]lvula|zipper/i,'Cambio de válvulas del zipper'],[/viento|clima|lluvia|tormenta/i,'Clima o viento'],[/espera|operadora/i,'Espera de la operadora']];
+const RESP_DEF={'Wireline o cañoneo':'wireline','Tapón o bola que no asienta':'wireline','Falla de bomba':'fractura','Falta de arena':'logistica','Falta de agua':'operadora','Blender o químicos':'fractura','Cambio de válvulas del zipper':'fractura','Clima o viento':'nadie','Espera de la operadora':'operadora','Mantenimiento programado':'nadie','Otro':'revisar','Sin causa registrada':'revisar'};
+const RESP_W={fractura:'Empresa de fractura',wireline:'Wireline',logistica:'Logística de arena',operadora:'Operadora',nadie:'Nadie (no imputable)',revisar:'A definir'};
+const respOf=c=>({...RESP_DEF,...lsGet('ec-resp',{})})[c]||'revisar';
 const causeFrom=t=>t?CAUSE_RX.find(([rx])=>rx.test(t))?.[1]||'Otro':null;
 function lostTime(p,d){const ev=p.events||[],L=[];
   const fromLog=s=>ev.find(e=>e.pozo===s.well&&+e.etapa===s.n);
@@ -924,10 +929,12 @@ function gapCard(p,d){if(d.gaps.length<3)return'';const base=med(d.gaps.map(g=>g
   ${d.gaps.map(g=>{const e=Math.max(0,g.min-base);return`<div style="display:grid;grid-template-columns:8.5rem 1fr 4.5rem;gap:.6rem;align-items:center;margin:.35rem 0;font-size:.88rem"><span class="mono">${esc(g.from.well)}·${g.from.n} → ${esc(g.to.well)}·${g.to.n}</span><div style="display:flex;height:.7rem;border-radius:99px;overflow:hidden;background:var(--s2)"><span style="width:${Math.min(g.min,base)/mx*100}%;background:#9ca3af"></span><span style="width:${e/mx*100}%;background:var(--accent)"></span></div><b style="text-align:right">${durm(g.min)}</b></div>`}).join('')}
   <div class="row" style="gap:1rem;font-size:.85rem;margin-top:.5rem"><span><span style="display:inline-block;width:.8rem;height:.6rem;background:#9ca3af;border-radius:2px"></span> Cambio típico</span><span><span style="display:inline-block;width:.8rem;height:.6rem;background:var(--accent);border-radius:2px"></span> Exceso</span></div>
   ${Object.keys(cyc).length?`<p style="font-size:.9rem;margin-top:.6rem"><b>Ciclo de cada pozo</b> (de fin de etapa a la siguiente del mismo pozo): ${Object.entries(cyc).map(([w,m])=>`${esc(w)} ${durm(m)}`).join(' · ')}. Es la ventana que tiene wireline para cada pozo.</p>`:''}</section>`}
-function lostCard(p,d){const lt=lostTime(p,d);if(!lt.items.length)return'';const mx=Math.max(...lt.by.map(x=>x.min));
+function lostCard(p,d){const lt=lostTime(p,d);if(!lt.items.length)return'';const mx=Math.max(...lt.by.map(x=>x.min)),byR={};for(const x of lt.items){const r=respOf(x.cause);byR[r]=(byR[r]||0)+x.min}
   return`<section class="card"><div class="row between"><h3>Tiempo perdido por causa</h3><span class="mono" style="font-size:.85rem">${durm(lt.total)}</span></div><p class="mut" style="font-size:.9rem;margin:.3rem 0 .8rem">Demoras de más de ${S.T.nptMin} min entre etapas y pausas dentro de una etapa. La causa sale del parte o de la bitácora.</p>
   ${lt.by.map(x=>`<div style="margin:.55rem 0"><div class="row between" style="font-size:.95rem"><span>${esc(x.cause)}${x.n>1?` <span class="mut">· ${x.n} veces</span>`:''}</span><b>${durm(x.min)}</b></div><div class="bar" style="margin-top:.3rem"><span style="width:${x.min/mx*100}%;background:${x.cause==='Sin causa registrada'?'#9ca3af':'var(--accent)'}"></span></div></div>`).join('')}
-  ${lt.by.some(x=>x.cause==='Sin causa registrada')?'<p class="mut" style="font-size:.88rem;margin-top:.5rem">Hay demoras sin causa: registralas en la bitácora para que el parte quede completo.</p>':''}</section>`}
+  ${lt.by.some(x=>x.cause==='Sin causa registrada')?'<p class="mut" style="font-size:.88rem;margin-top:.5rem">Hay demoras sin causa: registralas en la bitácora para que el parte quede completo.</p>':''}
+  <div style="margin-top:.9rem;padding-top:.7rem;border-top:1px solid var(--line)"><div class="eyebrow" style="margin-bottom:.4rem">Quién responde por cada hora</div>${Object.entries(byR).sort((a,b)=>b[1]-a[1]).map(([r,m])=>`<div class="row between" style="font-size:.93rem;padding:.2rem 0"><span>${RESP_W[r]}</span><b class="${r==='fractura'||r==='wireline'||r==='logistica'?'hl':''}">${durm(m)}</b></div>`).join('')}
+  <p class="mut" style="font-size:.85rem;margin-top:.4rem">Según la tabla de responsables de Ajustes. Las horas imputables a una empresa de servicio aparecen en Reclamos.</p></div></section>`}
 function isipCard(p,d){const W=520,H=200,L=48,R=12,T=16,B=30,pts=d.st.filter(x=>x.s.ex?.isip!=null&&!x.s.ex.so),out=d.st.filter(x=>x.s.ex?.so);if(pts.length<3)return'';
   const wl=d.wells,cols=['#0a0a0b','#ff4d2e','#3b82f6','#16a34a'],vals=pts.map(x=>x.s.ex.isip),lo=Math.floor((Math.min(...vals)-150)/250)*250,hi=Math.ceil((Math.max(...vals)+150)/250)*250;
   const ns=pts.map(x=>x.s.n),n0=Math.min(...ns),n1=Math.max(...ns),xs=n=>L+(n1===n0?.5:(n-n0)/(n1-n0))*(W-L-R),ys=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
@@ -1276,6 +1283,8 @@ function vAjustes(){
   <section class="card"><h2>Criterios de revisión</h2><p style="color:var(--soft);margin:.5rem 0 1rem">Cada etapa arranca en 100. Cada advertencia resta ${PEN.warn} y cada falla grave resta ${PEN.bad}. Advertencias: hora corrida u otro huso horario, falta de presión, presión fija, registro cortado al final, horas repetidas, falta de parte. Fallas graves: volumen fuera del margen, unidad de caudal equivocada, presión en cero con bombeo, valores imposibles.</p>
   <div class="grid">${T_LABELS.map(([k,l,u])=>`<label style="display:flex;flex-direction:column;gap:.35rem;font-size:.92rem">${l} (${u})<input type="number" min="0" step="any" data-t="${k}" value="${S.T[k]}"></label>`).join('')}</div>
   <div class="row" style="margin-top:.9rem"><button class="btn sm" data-act="t-reset">Volver a los valores sugeridos</button></div></section>
+  <section class="card"><h2>Responsables del tiempo perdido</h2><p style="color:var(--soft);margin:.4rem 0 .8rem">Quién se hace cargo de cada causa según tu contrato. Las horas de empresas de servicio se suman a los reclamos.</p>
+  <div class="bt">${Object.keys(RESP_DEF).map(c=>`<label>${c}<select data-resp="${esc(c)}">${Object.entries(RESP_W).map(([k,l])=>`<option value="${k}" ${respOf(c)===k?'selected':''}>${l}</option>`).join('')}</select></label>`).join('')}</div></section>
   ${cloudCard()}
   ${iaSection()}
   <section class="card"><h2>Datos guardados</h2><p style="color:var(--soft);margin:.5rem 0 .9rem">${S.pads.length} pads y ${nf2} formatos de archivo recordados, guardados solo en este navegador.</p>
@@ -1388,7 +1397,7 @@ document.addEventListener('click',async e=>{
   else if(a==='copy'){const t=document.getElementById(b.dataset.src);try{await navigator.clipboard.writeText(t.value);b.textContent='✓ Copiado'}catch{t.select();b.textContent='Seleccionado: copialo con Ctrl+C'}}
 });
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.id==='aiq'){e.preventDefault();const q=cur();if(q&&ensure(q))aiAsk(q,t.value);return}if((e.key==='Enter'||e.key===' ')&&t.getAttribute&&t.getAttribute('role')==='button'&&t.dataset?.act){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
-document.addEventListener('change',e=>{const s=e.target,p=cur();
+document.addEventListener('change',e=>{const s=e.target,p=cur();if(s.dataset?.resp){const m=lsGet('ec-resp',{});m[s.dataset.resp]=s.value;lsSet('ec-resp',m);render();return}
   if(s.dataset.t){const v=num(s.value);if(v!=null&&v>=0){S.T[s.dataset.t]=v;lsSet('ec-umbrales',S.T);for(const q of S.pads)q.res=null}render();return}
   if(s.dataset.filter){if(s.dataset.filter==='emp')S.fEmp=s.value;else S.fPad=s.value;render();return}
   if(s.hasAttribute('data-padname')){p.name=s.value.trim()||p.name;p.updatedAt=Date.now();savePads();render();return}

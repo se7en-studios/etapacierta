@@ -23,6 +23,7 @@ Demo: https://etapacierta.vercel.app · Hecho por Se7en Studio para Vaca Muerta 
 - Tiempo perdido por causa (del parte o la bitácora) y exceso recuperable en los cambios entre etapas.
 - ISIP por etapa y pozo (sombra de esfuerzos o depleción).
 - Informe del pozo imprimible a PDF.
+- Responsables del tiempo perdido según contrato (empresa de fractura, wireline, logística, operadora): las horas imputables a una empresa se suman a Reclamos.
 
 **Calidad del dato**: 11 controles (reloj, huso horario, unidad del caudal, volumen contra parte, huecos, presión en cero, presión congelada, registro cortado, horas repetidas, valores imposibles, arena certificada contra bombeada).
 
