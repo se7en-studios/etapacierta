@@ -892,6 +892,13 @@ function lostTime(p,d){const ev=p.events||[],L=[];
   for(const{s}of d.st)if(s.ex?.pauseMin){const e=fromLog(s);L.push({min:s.ex.pauseMin,cause:e?.causa||causeFrom(s.pa?.obs)||'Sin causa registrada',src:e?'bitácora':s.pa?.obs?'parte':null,where:`durante ${label(p,s)}`,key:s.key})}
   const by={};for(const x of L){(by[x.cause]??={cause:x.cause,min:0,n:0}).min+=x.min;by[x.cause].n++}
   return{items:L,by:Object.values(by).sort((a,b)=>b.min-a.min),total:L.reduce((m,x)=>m+x.min,0)}}
+function gapCard(p,d){if(d.gaps.length<3)return'';const base=med(d.gaps.map(g=>g.min)),mx=Math.max(...d.gaps.map(g=>g.min)),ex=d.gaps.reduce((m,g)=>m+Math.max(0,g.min-base),0);
+  const cyc={};for(const w of d.wells){const ws=d.st.filter(x=>x.s.well===w);const c=[];for(let i=1;i<ws.length;i++)c.push((ws[i].a-ws[i-1].b)/60000);if(c.length)cyc[w]=med(c)}
+  return`<section class="card"><div class="row between"><h3>Cambios entre etapas</h3><span class="mono" style="font-size:.85rem">exceso ${durm(ex)}</span></div>
+  <p class="mut" style="font-size:.9rem;margin:.3rem 0 .8rem">En zipper, mientras un pozo se fractura el otro hace wireline, tapón y punzado. El cambio típico de este pad es de ${durm(base)}: lo que pasa de eso es tiempo recuperable.</p>
+  ${d.gaps.map(g=>{const e=Math.max(0,g.min-base);return`<div style="display:grid;grid-template-columns:8.5rem 1fr 4.5rem;gap:.6rem;align-items:center;margin:.35rem 0;font-size:.88rem"><span class="mono">${esc(g.from.well)}·${g.from.n} → ${esc(g.to.well)}·${g.to.n}</span><div style="display:flex;height:.7rem;border-radius:99px;overflow:hidden;background:var(--s2)"><span style="width:${Math.min(g.min,base)/mx*100}%;background:#9ca3af"></span><span style="width:${e/mx*100}%;background:var(--accent)"></span></div><b style="text-align:right">${durm(g.min)}</b></div>`}).join('')}
+  <div class="row" style="gap:1rem;font-size:.85rem;margin-top:.5rem"><span><span style="display:inline-block;width:.8rem;height:.6rem;background:#9ca3af;border-radius:2px"></span> Cambio típico</span><span><span style="display:inline-block;width:.8rem;height:.6rem;background:var(--accent);border-radius:2px"></span> Exceso</span></div>
+  ${Object.keys(cyc).length?`<p style="font-size:.9rem;margin-top:.6rem"><b>Ciclo de cada pozo</b> (de fin de etapa a la siguiente del mismo pozo): ${Object.entries(cyc).map(([w,m])=>`${esc(w)} ${durm(m)}`).join(' · ')}. Es la ventana que tiene wireline para cada pozo.</p>`:''}</section>`}
 function lostCard(p,d){const lt=lostTime(p,d);if(!lt.items.length)return'';const mx=Math.max(...lt.by.map(x=>x.min));
   return`<section class="card"><div class="row between"><h3>Tiempo perdido por causa</h3><span class="mono" style="font-size:.85rem">${durm(lt.total)}</span></div><p class="mut" style="font-size:.9rem;margin:.3rem 0 .8rem">Demoras de más de ${S.T.nptMin} min entre etapas y pausas dentro de una etapa. La causa sale del parte o de la bitácora.</p>
   ${lt.by.map(x=>`<div style="margin:.55rem 0"><div class="row between" style="font-size:.95rem"><span>${esc(x.cause)}${x.n>1?` <span class="mut">· ${x.n} veces</span>`:''}</span><b>${durm(x.min)}</b></div><div class="bar" style="margin-top:.3rem"><span style="width:${x.min/mx*100}%;background:${x.cause==='Sin causa registrada'?'#9ca3af':'var(--accent)'}"></span></div></div>`).join('')}
@@ -939,6 +946,7 @@ function vDia(p){const d=dayOf(p);
   </div><div>
   ${dayAiCard(p,d)}
   ${lostCard(p,d)}
+  ${gapCard(p,d)}
   ${bitacora(p,d)}
   ${isipCard(p,d)}
   </div></div>`}
