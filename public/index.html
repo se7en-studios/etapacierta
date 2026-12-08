@@ -47,6 +47,47 @@ details>summary{cursor:pointer;font-weight:600;min-height:2rem}
 .pill.ok{background:var(--ok-soft)}.pill.warn{background:var(--warn-soft)}.pill.bad{background:var(--accent-soft)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .offt td,.offt th{white-space:normal!important;vertical-align:top}
+
+/* ---------- Landing con la estética de Se7en Studio ---------- */
+@font-face{font-family:'Shale Wide';src:url(fonts/archivo-wdth-latin.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:'Shale Serif';src:url(fonts/instrument-serif-latin-italic-400.woff2) format('woff2');font-weight:400;font-style:italic;font-display:swap}
+.lp{--bg:#0b0b0c;--s1:#141416;--s2:#1b1b1e;--s3:#26262a;--ink:#f2eee6;--soft:rgba(242,238,230,.78);--mut:rgba(242,238,230,.56);--line:rgba(242,238,230,.1);--line2:rgba(242,238,230,.2);--accent-ink:#ff6a4d;--shadow:none;color-scheme:dark;background:#0b0b0c;color:var(--ink);min-height:100vh;position:relative;isolation:isolate}
+.lp::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.lp .shot{--bg:#f6f5f1;--s1:#ffffff;--s2:#efede7;--s3:#e6e3db;--ink:#0a0a0b;--soft:#3b3b40;--mut:#5f5f65;--line:rgba(10,10,11,.1);--line2:rgba(10,10,11,.18);--accent-ink:#cc3418;color-scheme:light;color:var(--ink);border:1px solid rgba(242,238,230,.14);box-shadow:0 40px 120px -40px rgba(255,77,46,.35)}
+.lp .top{background:rgba(11,11,12,.72);border-bottom:1px solid var(--line)}
+.lp .brand b{font-family:'Shale Wide',Archivo,sans-serif;font-stretch:125%;font-weight:800;text-transform:uppercase;letter-spacing:-.02em}
+.lp .eyebrow{font-family:'Chivo Mono',monospace;color:var(--mut);letter-spacing:.14em;text-transform:uppercase}
+.lp .eyebrow::before{content:"( "}.lp .eyebrow::after{content:" )"}
+.lp .hero h1{font-family:'Shale Wide',Archivo,sans-serif;font-stretch:125%;font-weight:800;text-transform:uppercase;letter-spacing:-.035em;line-height:.88;font-size:clamp(2.4rem,5.4vw,5.2rem)}
+.lp .serif,.lp .hero h1 .serif{font-family:'Shale Serif','Times New Roman',serif;font-style:italic;font-weight:400;text-transform:none;letter-spacing:-.02em;color:var(--accent);font-stretch:normal}
+.lp .land h2{font-family:'Shale Wide',Archivo,sans-serif;font-stretch:112%;font-weight:800;text-transform:uppercase;letter-spacing:-.025em;line-height:.95}
+.lp .statement{font-family:'Shale Wide',Archivo,sans-serif;font-stretch:100%;font-weight:600;color:var(--ink)}
+.lp .hl{color:var(--accent)}
+.lp .btn{border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--ink);font-family:'Shale Wide',Archivo,sans-serif;font-stretch:110%;text-transform:uppercase;font-weight:700;letter-spacing:-.005em;font-size:.86rem}
+.lp .btn:hover{border-color:var(--ink)}
+.lp .btn.pri{background:var(--accent);border-color:var(--accent);color:#0b0b0c;padding-right:.45rem;display:inline-flex;align-items:center;gap:.7rem}
+.lp .btn.pri::after{content:"→";display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:#0b0b0c;color:var(--accent);font-family:Archivo,sans-serif;transition:transform .4s var(--ease)}
+.lp .btn.pri:hover::after{transform:translateX(3px)}
+.lp .btn.dark{background:var(--ink);color:#0b0b0c;border-color:var(--ink)}
+.lp .stat{background:var(--s1);border:1px solid var(--line);color:var(--ink)}
+.lp .stat b{font-family:'Shale Wide',Archivo,sans-serif;font-stretch:125%;font-weight:800;color:var(--accent)}
+.lp .stat a{color:var(--mut)}
+.lp .vs .after,.lp .after,.lp .trust{background:var(--s1);border:1px solid rgba(255,77,46,.35);color:var(--ink)}
+.lp .vs .after li,.lp .after li{color:var(--soft);border-color:var(--line)}
+.lp .vs .before{background:transparent;border:1px solid var(--line)}
+html:has(.lp),body:has(.lp){background:#0b0b0c}
+.lp .flow b{color:var(--ink)}
+.lp .cta{background:var(--accent);color:#0b0b0c}
+.lp .cta *{color:#0b0b0c}
+.lp .cta .btn{border-color:#0b0b0c;background:#0b0b0c;color:var(--ink)}
+.lp .cta .btn *{color:var(--ink)}
+.lp .role{border-top-color:var(--accent)}
+.lp .prob,.lp .job,.lp .step{background:var(--s1);transition:border-color .3s var(--ease),transform .4s var(--ease)}
+.lp .prob:hover,.lp .job:hover,.lp .step:hover{border-color:rgba(255,77,46,.45);transform:translateY(-2px)}
+.lp .job .ex,.lp .job [class*="ex"]{background:var(--s2)}
+.lp .pill{background:var(--s2);color:var(--soft)}
+.lp .f{border-top-color:var(--line);color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.lp .prob,.lp .job,.lp .step,.lp .btn.pri::after{transition:none}}
 </style>
 </head>
 <body>
@@ -994,13 +1035,13 @@ function vHome(){
   const probs=[['Pozo vecino','Alarmas sin contexto','Cruza la presión del vecino con cada etapa, sus maniobras y el wireline: qué investigar primero y qué descartar.'],['Eficiencia','Horas perdidas entre etapas','Mide el bombeo efectivo y cada demora entre etapas, con la causa que dice el parte o la bitácora.'],['Ejecución','Programa contra real en planillas','Compara cada etapa con el programa: arena colocada, fluido, caudal sostenido y presión contra el máximo admisible.'],['Arenamientos','Screenouts que se ven tarde','Detecta la subida brusca de presión con arena por debajo del programa y la marca en la curva.'],['Certificación','Se cobra lo programado, no lo bombeado','Cruza certificado, parte y registro de bombeo antes de aprobar, y arma el reclamo.'],['Toma de datos','Causas que se pierden en WhatsApp','La bitácora registra en 20 segundos la causa (80 causas en 8 sistemas del set) y por qué duró de más: falla, comunicación, criterio o capacitación.'],['Calidad del dato','Relojes corridos y sensores sin señal','Detecta archivos en otro huso horario, presión en cero o clavada y tramos sin datos mientras se bombeaba.'],['Formatos','Cada empresa exporta distinto','La IA reconoce archivos y columnas de cualquier empresa y deja todo en un formato único.']];
   const jobs=[['IA 01','Entiende cualquier archivo','Nombres genéricos, columnas en otro orden, títulos arriba de la tabla. La IA dice qué es cada archivo, de qué pozo y empresa, y qué mide cada columna.','<span class="mono">datos final(2).csv</span> → registro de bombeo de Servicios Beta, pozo N-1. <span class="mono">SLR_RT</span> → caudal en bpm.'],['IA 02','Escribe el parte del día','Lee las etapas, los tiempos muertos, el programa y la bitácora, y escribe el parte de la mañana listo para mandar.','12 etapas y 18,4 h de bombeo efectivo. El N-2 tuvo arenamiento en la etapa 20. Hubo 2 h 18 min parados por un tapón que no asentó.'],['IA 03','Explica cada etapa','Qué pasó, por qué importa y qué pedir, con chips que llevan a la evidencia en la curva.','Etapa 20: arenamiento. Se colocaron 128 de 240 t. El certificado cobra las 240 t del programa.'],['IA 04','Lee el pozo vecino','Cruza cada respuesta del vecino con la etapa, sus maniobras y el wireline, y dice qué investigar primero, qué descartar y qué datos pedir.','N-3, etapa 25: +1.613 psi sin otra explicación, investigar. N-2, etapa 21: el vecino estaba cerrado por un ensayo de presión.'],['IA 05','Responde y reclama','Preguntale al pad como a un compañero, y la IA redacta el reclamo a cada empresa con la evidencia.','<span class="mut">¿Puedo aprobar el certificado de arena?</span><br>Todavía no: en la etapa 20 se certificaron 240 t y se bombearon 128 t.']];
   const faqs=[['¿Qué archivos necesito?','Lo que exporta el data van (registro de bombeo), el programa de fractura, el parte y el certificado. Con el registro solo ya ves las horas y los tiempos muertos; con el programa, el diseño contra lo real.'],['¿En qué se diferencia de otras plataformas con IA?','La IA de Shale.ai no calcula ni adivina: explica lo que encontraron once controles verificables, y la app chequea cada número del texto. Además está en español, no requiere instalación y apunta a dos decisiones: usar la etapa y pagarla.'],['¿La IA puede inventar datos?','Las cuentas las hacen las reglas; la IA solo las explica. Si su texto menciona un número que no está en los datos, la app lo marca para que lo revises.'],['¿Hay que instalar algo?','No. Funciona en el navegador, en la compu o en el celular.'],['¿Mis datos salen de mi computadora?','Los archivos se leen y se guardan solo en tu navegador. A la IA le llegan las primeras filas de cada archivo, para entender qué es, y los resultados ya calculados; si subís un PDF o una foto para que la lea, va ese documento. Con el equipo en la nube se comparte la bitácora, el estado de los reclamos y el resumen de cada pad, nunca el registro de bombeo.'],['¿Qué archivos acepta?','CSV y Excel, con comas o punto y coma, decimales con coma, títulos arriba de la tabla y filas de unidades. Si es de una sola etapa, la toma del nombre del archivo. El certificado, el parte o el programa también pueden ir en PDF o en foto: los lee la IA y vos confirmás antes de que entren.'],['¿Cómo trata el pozo vecino?','Cruza la presión del vecino con cada etapa y con sus maniobras, el wireline y otras etapas. Clasifica cada respuesta en investigar, otra explicación o leve. Una subida aislada no prueba comunicación ni daño: ordena qué revisar con Reservorios.'],['¿Quién puede cambiar qué?','En el equipo en la nube cada persona tiene un rol: el company man carga la bitácora, costos y el ingeniero cambian reclamos, gerencia mira. Cada cambio queda en un registro que no se puede borrar.'],['¿Cómo se cobra?','Suscripción mensual por set de fractura activo, con todo el equipo incluido. Empezamos con un piloto de 30 días en un set.'],['¿Reemplaza a nuestro sistema?','No. Revisa los datos antes de que entren a sus sistemas y exporta el resumen a Excel.']];
-  return`<header class="top"><div class="in"><a class="brand" href="#" data-act="go" data-to="home"><img src="logo-simbolo.png" alt="" width="32" height="32"><b>Shale.ai</b><span>POR SE7EN</span></a>
+  return`<div class="lp"><header class="top"><div class="in"><a class="brand" href="#" data-act="go" data-to="home"><img src="logo-simbolo.png" alt="" width="32" height="32"><b>Shale.ai</b><span>POR SE7EN</span></a>
   <div class="row"><button class="btn sm only-d" data-act="scroll" data-to="ia">La IA</button><button class="btn sm only-d" data-act="scroll" data-to="como">Cómo funciona</button><button class="btn sm only-d" data-act="scroll" data-to="operadoras">Operadoras</button><button class="btn sm dark" data-act="go" data-to="panel">${S.pads.length?'Entrar a la app':'Entrar'}</button></div></div></header>
   <main class="land">
   <section class="hero"><div style="display:flex;flex-direction:column;gap:1.3rem">
     <div class="eyebrow">IA para ingenieros de completación · Vaca Muerta</div>
-    <h1>El parte de fractura de cada mañana, <span class="hl">armado y verificado por la IA</span>.</h1>
-    <p class="lead">Subís lo que exporta el data van, el programa, el parte y el certificado, como llegan. Shale.ai te dice cuántas horas se bombeó, dónde se perdió tiempo, qué etapa no llegó al programa, qué dato no es confiable, qué arena no hay que pagar y qué respuesta del pozo vecino conviene investigar. La IA escribe el parte y el reclamo; cada número sale de los datos.</p>
+    <h1>La fractura, <span class="serif">sin planillas.</span></h1>
+    <p class="lead">Subís los archivos de fractura como llegan, de cualquier empresa. Shale.ai te dice dónde se perdió tiempo, qué no hay que pagar y qué pasó en el pozo vecino. La IA escribe el parte y el reclamo; cada número sale de los datos.</p>
     <div class="row"><button class="btn pri" data-act="sample">Probar con un pad de ejemplo</button><button class="btn" data-act="messy">Probar con una carpeta desordenada</button><button class="btn" data-act="pres">Modo presentación</button><button class="btn" data-act="new">Cargar mis archivos</button></div>
     <p class="mut" style="font-size:.9rem">Gratis durante la prueba · Los archivos no salen de tu navegador</p></div>
     <div class="shot" aria-label="Vista previa de la app"><div class="chrome"><i></i><i></i><i></i><span class="mono" style="font-size:.72rem;color:var(--mut);margin-left:.5rem">Pad Norte 14 · Parte del día</span></div>
@@ -1039,7 +1080,7 @@ function vHome(){
     <div class="grid">${faqs.map(([q,a])=>`<div class="card" style="box-shadow:none"><h3>${q}</h3><p style="color:var(--soft);margin-top:.4rem">${a}</p></div>`).join('')}</div></section>
   <section class="band"><div class="cta"><div style="display:flex;flex-direction:column;gap:.5rem;max-width:36rem"><h2 style="color:#f5f5f4">Probalo con un pad de ejemplo en un minuto</h2><p style="color:#c9c9cc">Dos pads simulados, tres empresas de servicio y los errores más comunes, listos para recorrer.</p></div><button class="btn pri" data-act="sample">Probar ahora</button></div></section>
   <footer class="f" style="margin-bottom:2rem"><span>Shale.ai · un producto de Se7en Studio · prototipo para Vaca Muerta Build</span><span>Los criterios son propuestas a validar con ingenieros de completación.</span></footer>
-  </main>`;
+  </main></div>`;
 }
 
 /* ---------- App ---------- */
