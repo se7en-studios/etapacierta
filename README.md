@@ -1,5 +1,7 @@
 # EtapaCierta
 
+Un producto de [Se7en Studio](https://www.se7en.com.ar). Usa la marca de Se7en: Archivo y Chivo Mono, fondo #0a0a0b y el naranja #ff4d2e como señal de atención.
+
 Auditoría de datos de bombeo por etapa de fractura y conciliación contra partes y certificados.
 Prototipo para Vaca Muerta Build (vertical Energía).
 
@@ -26,6 +28,14 @@ Abrí http://localhost:3000 y tocá "Cargar pad de ejemplo".
 4. Deploy.
 
 O desde la terminal: `npx vercel` y después `npx vercel env add ANTHROPIC_API_KEY`.
+
+## Pensada para que la entienda cualquiera
+
+- Una frase arriba dice el resultado: cuántas etapas se pueden usar, cuántas revisar y cuántas no.
+- El pozo dibujado, con cada etapa en su tramo y en color.
+- Las dudas sobre los archivos se preguntan con sí o no; si no hay dudas, se saltan.
+- Cada problema se explica en tres frases: qué pasó, por qué importa y qué hacer.
+- Modo técnico para ingenieros (índice, reglas, umbrales, indicadores), glosario y letra grande.
 
 ## Qué resuelve
 

@@ -4,100 +4,138 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EtapaCierta</title>
-<meta name="claude:search" content="Herramienta web que audita los datos de bombeo de cada etapa de fractura hidráulica. Se cargan CSV o Excel de distintas empresas de servicio, partes y certificados; mapea columnas y unidades, aplica reglas de calidad con umbrales editables, muestra un índice de confianza por etapa y pozo, concilia lo certificado contra lo bombeado, exporta resúmenes y arma reclamos por empresa. Interfaz oscura con acento lima, tipo tablero técnico de completación.">
+<meta name="claude:search" content="Herramienta web de Se7en Studio que revisa los datos de bombeo de cada etapa de fractura hidráulica en Vaca Muerta. Se suben los archivos de las empresas de servicio, partes y certificados; la app responde en una frase qué etapas se pueden usar, dibuja el pozo con cada etapa en color, compara la arena certificada con la bombeada y arma los mensajes de reclamo para cada empresa. Diseño oscuro con acento naranja, tipografías Archivo y Chivo Mono.">
+<link rel="icon" href="logo-simbolo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Chivo+Mono:wght@400;500&display=swap">
 <style>
-/* VOICE: técnica, directa, para el ingeniero de completación.
-   IDEA: la ficha de control de una etapa, como un parte de campo auditado.
-   PICTURE: la radiografía del pozo, etapa por etapa, y la curva con el tramo observado.
-   COLOUR y TYPE: fondo petróleo profundo, verde agua, ámbar y coral; acento lima. Space Grotesk + Inter.
-   LAYOUT: barra de pasos arriba, una pantalla por paso, contenido hasta 1180px. */
-:root{color-scheme:dark;--bg:#0b1416;--card:#12201f;--card2:#1b2e2e;--line:#2b4243;--ink:#e8f1ee;--mut:#9db4ae;--soft:#c9dad5;--lime:#c6f45d;--ok:#5fd4c4;--warn:#ffc857;--bad:#ff8a73;--badbg:#2c1c18}
+/* VOICE: llana y directa; la entiende cualquiera, el ingeniero encuentra el detalle a un clic.
+   IDEA: el corte de un pozo horizontal, como el esquema de una carpeta de completación.
+   PICTURE: el pozo dibujado con cada etapa coloreada en su tramo; la curva de la etapa con el tramo señalado.
+   COLOUR y TYPE: marca Se7en. Fondo #0a0a0b, superficies grafito, naranja #ff4d2e como señal de atención (la llama del quemador), verde y ámbar solo para estados. Archivo y Chivo Mono.
+   LAYOUT: barra de pasos arriba, una pregunta por pantalla, contenido hasta 1180px. */
+:root{color-scheme:dark;--bg:#0a0a0b;--s1:#101012;--s2:#17171a;--s3:#212125;--ink:#f5f5f4;--soft:#c9c9cc;--mut:#8a8a8e;--line:rgba(245,245,244,.1);--line2:rgba(245,245,244,.2);--accent:#ff4d2e;--accent-soft:rgba(255,77,46,.12);--ok:#4cc38a;--ok-soft:rgba(76,195,138,.12);--warn:#f5b544;--warn-soft:rgba(245,181,68,.12);--ease:cubic-bezier(.22,1,.36,1)}
+html{font-size:100%}html.big{font-size:118.75%}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.brand{font-family:'Space Grotesk',sans-serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
-h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:clamp(22px,2.6vw,28px)}
-.wrap{max-width:1180px;margin:0 auto;padding:24px max(4vw,16px) 64px;display:flex;flex-direction:column;gap:20px}
-.card{background:var(--card);border-radius:18px;padding:20px}
-.mut{color:var(--mut)}.small{font-size:13px}
-.btn{min-height:44px;padding:0 20px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
-.btn.pri{background:var(--lime);border-color:var(--lime);color:#0b1416}.btn:disabled{opacity:.4;cursor:not-allowed}
-.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
-.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.6 Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+::selection{background:var(--accent);color:var(--ink)}
+h1,h2,h3{font-weight:600;letter-spacing:-.035em;line-height:1.04;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,4.4vw,3.3rem)}h2{font-size:clamp(1.45rem,2.6vw,1.9rem)}h3{font-size:1.2rem;letter-spacing:-.02em;line-height:1.2}
+p{margin:0}
+.mono{font-family:'Chivo Mono',ui-monospace,monospace}
+.eyebrow{font-family:'Chivo Mono',ui-monospace,monospace;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.hl{color:var(--accent)}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--accent)}
+.lead{font-size:1.2rem;color:var(--soft);max-width:46rem}
+.wrap{max-width:1180px;margin:0 auto;padding:1.75rem max(4vw,16px) 4rem;display:flex;flex-direction:column;gap:1.5rem}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:1.25rem;padding:1.35rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem}
+.row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+.btn{min-height:2.85rem;padding:0 1.3rem;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--ink);font:inherit;font-size:1rem;font-weight:500;cursor:pointer;transition:background .4s var(--ease),border-color .4s var(--ease),color .4s var(--ease)}
+.btn:hover{background:var(--s2);border-color:rgba(245,245,244,.35)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#0a0a0b;font-weight:600}.btn.pri:hover{background:#ff6a50}
+.btn.sm{min-height:2.75rem;padding:0 1rem;font-size:.95rem}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+select,input,textarea{font:inherit;font-size:1rem;background:var(--s2);color:var(--ink);border:1px solid var(--line2);border-radius:.75rem;min-height:2.85rem;padding:0 .8rem}
+textarea{width:100%;min-height:9rem;padding:.8rem;line-height:1.55}
+table{width:100%;border-collapse:collapse;font-size:.95rem}th{color:var(--mut);font-family:'Chivo Mono',monospace;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:400;text-align:left;padding:.6rem}td{padding:.6rem;border-top:1px solid var(--line)}td.n,th.n{text-align:right;white-space:nowrap}
 .scroll{overflow-x:auto}
-select,input,textarea{font:inherit;font-size:16px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px}
-textarea{width:100%;min-height:140px;padding:12px;line-height:1.5}
-table{width:100%;border-collapse:collapse}th{color:var(--mut);font-size:13px;font-weight:500;text-align:left;padding:8px}td{padding:8px;border-top:1px solid var(--line)}td.n,th.n{text-align:right;white-space:nowrap}
-.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+details>summary{cursor:pointer;font-weight:600;min-height:2rem;list-style-position:outside}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-header{border-bottom:1px solid var(--line);padding:14px max(4vw,16px);display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
-.brand{font-size:22px}.brand b{color:var(--lime);font-weight:600}
-nav{display:flex;flex-wrap:wrap;gap:6px}
-nav button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
-nav button[aria-current=page]{background:var(--lime);color:#0b1416;border-color:var(--lime)}
+header{position:sticky;top:0;z-index:20;background:rgba(10,10,11,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{max-width:1180px;margin:0 auto;padding:.75rem max(4vw,16px);display:flex;flex-wrap:wrap;gap:.75rem 1.25rem;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:.6rem}.brand img{width:2rem;height:2rem}
+.brand b{font-weight:600;font-size:1.2rem;letter-spacing:-.03em}.brand span{font-family:'Chivo Mono',monospace;font-size:.68rem;letter-spacing:.14em;color:var(--mut)}
+nav{display:flex;flex-wrap:wrap;gap:.25rem}
+nav button{min-height:2.75rem;padding:0 .85rem;border:0;border-bottom:2px solid transparent;background:none;color:var(--mut);font:inherit;font-size:.95rem;cursor:pointer}
+nav button i{font-style:normal;font-family:'Chivo Mono',monospace;font-size:.72rem;margin-right:.35rem}
+nav button[aria-current=page]{color:var(--ink);border-bottom-color:var(--accent)}
 nav button:disabled{opacity:.35;cursor:not-allowed}
+.tools{display:flex;gap:.4rem;flex-wrap:wrap}
+.tools button{min-height:2.75rem;padding:0 .8rem;border-radius:999px;border:1px solid var(--line);background:none;color:var(--soft);font:inherit;font-size:.88rem;cursor:pointer}
+.tools button[aria-pressed=true]{border-color:var(--accent);color:var(--ink);background:var(--accent-soft)}
 </style>
-<header>
-  <div class="brand">Etapa<b>Cierta</b></div>
+<header><div class="bar">
+  <div class="brand"><img src="logo-simbolo.png" alt="" width="32" height="32"><b>EtapaCierta</b><span>POR SE7EN</span></div>
   <nav id="nav" aria-label="Pasos"></nav>
-</header>
+  <div class="tools" id="tools"></div>
+</div></header>
 <style>
-.drop{border:2px dashed #56787a;border-radius:20px;padding:30px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;background:#101d1f}
-.drop.on{border-color:var(--lime);background:#16261b}
-.chip{display:inline-block;padding:2px 10px;border-radius:12px;font-size:13px;font-weight:600;background:var(--card2)}
-.mapr{display:grid;grid-template-columns:minmax(150px,1fr) minmax(190px,1.1fr) minmax(120px,.7fr) minmax(220px,2fr) 90px;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
-@media(max-width:820px){.mapr{grid-template-columns:1fr 1fr}}
-.strip{display:grid;gap:4px;min-width:640px}
-.stg{min-height:84px;border:0;border-radius:12px;color:#0b1416;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem}
+.slot{border:1px solid var(--line);border-radius:1.25rem;padding:1.2rem;background:var(--s1);display:flex;flex-direction:column;gap:.45rem}
+.slot.done{border-color:rgba(76,195,138,.45)}
+.drop{border:2px dashed var(--line2);border-radius:1.25rem;padding:1.75rem;display:flex;flex-direction:column;align-items:center;gap:.9rem;text-align:center;background:var(--s1)}
+.drop.on{border-color:var(--accent);background:var(--accent-soft)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem;counter-reset:s}
+.steps div{display:flex;gap:.75rem;align-items:baseline}.steps b{font-family:'Chivo Mono',monospace;color:var(--accent);font-weight:400}
+.q{border:1px solid var(--line);border-left:0;border-radius:1.25rem;padding:1.35rem;background:var(--s1);display:flex;flex-direction:column;gap:.75rem}
+.state{border-radius:1.25rem;padding:1.2rem;display:flex;flex-direction:column;gap:.35rem}
+.state.ok{background:var(--ok-soft);border:1px solid rgba(76,195,138,.4)}.state.warn{background:var(--warn-soft);border:1px solid rgba(245,181,68,.4)}.state.bad{background:var(--accent-soft);border:1px solid rgba(255,77,46,.5)}
+.state strong{font-size:1.2rem}.state p{color:var(--ink)}
+.acts{display:flex;flex-direction:column}.acts>div{display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:center;justify-content:space-between;padding:1rem 0;border-top:1px solid var(--line)}.acts>div:first-child{border-top:0}
+.acts span.num{font-family:'Chivo Mono',monospace;color:var(--accent);margin-right:.5rem}
+.well{width:100%;min-width:620px;height:auto;display:block}
+.well [role=button]{cursor:pointer}.well [role=button]:focus{outline:none}.well [role=button]:focus-visible rect.seg{stroke:var(--ink);stroke-width:3}
+.strip{display:grid;gap:.3rem}
+.stg{min-height:3.4rem;border:0;border-radius:.7rem;color:#0a0a0b;font:inherit;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.stg small{font-family:'Chivo Mono',monospace;font-weight:400;font-size:.7rem}
 .stg.sel{outline:3px solid var(--ink);outline-offset:2px}
-.cell{height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:600;color:#0b1416}
-.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.ev{background:var(--card2);border-radius:14px;padding:14px}
-.big{font-size:clamp(36px,5vw,52px);font-weight:600;line-height:1}
-.kpi{background:var(--card2);border-radius:14px;padding:12px 14px}.kpi b{display:block;font-size:20px}
-summary{cursor:pointer;font-weight:600;min-height:32px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem}
+.three>div{border-top:1px solid var(--line2);padding-top:.7rem}
+.fig{position:relative;min-height:18rem}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.kpi{background:var(--s2);border-radius:1rem;padding:.8rem 1rem}.kpi b{display:block;font-size:1.25rem;font-weight:600}
+.big{font-size:clamp(2.3rem,5vw,3.3rem);font-weight:600;letter-spacing:-.035em;line-height:1}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+.trio div{background:var(--s2);border-radius:1rem;padding:.8rem 1rem}.trio b{display:block;font-size:1.5rem;font-weight:600;letter-spacing:-.02em}
+.pill{display:inline-flex;align-items:center;gap:.35rem;padding:.15rem .7rem;border-radius:999px;font-size:.85rem;font-weight:600;background:var(--s3)}
+.cell{height:1.9rem;border-radius:.4rem;display:flex;align-items:center;justify-content:center;font-weight:600;color:#0a0a0b}
+.msg{background:var(--accent-soft);border:1px solid rgba(255,77,46,.4);border-radius:1rem;padding:1rem 1.2rem}
+footer{border-top:1px solid var(--line);margin-top:1rem;padding-top:1.2rem;color:var(--mut);font-size:.9rem;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;justify-content:space-between}
+@media(max-width:600px){.trio{grid-template-columns:1fr}.lead{font-size:1.08rem}}
 </style>
-<main class="wrap" id="app">
-  <p class="mut">Cargando EtapaCierta…</p>
-</main>
+<main class="wrap" id="app"><p class="mut">Cargando EtapaCierta…</p></main>
 <input type="file" id="fileIn" multiple accept=".csv,.txt,.xlsx,.xls,text/csv" hidden>
 
 <script>
 {
 const BBL=0.158987, KGM3=119.826, LB=0.45359237;
-const app=document.getElementById('app'), nav=document.getElementById('nav'), fileIn=document.getElementById('fileIn');
+const app=document.getElementById('app'), nav=document.getElementById('nav'), tools=document.getElementById('tools'), fileIn=document.getElementById('fileIn');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(x,d=1)=>x==null||!isFinite(x)?'—':x.toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d});
-const iso=t=>new Date(t).toISOString(), fa=t=>iso(t).slice(0,10)+' '+iso(t).slice(11,19), hms=t=>iso(t).slice(11,19);
-const mmss=s=>{s=Math.round(s);return s<60?`${s} s`:`${Math.floor(s/60)} min ${String(s%60).padStart(2,'0')} s`};
+const iso=t=>new Date(t).toISOString(), fa=t=>iso(t).slice(0,10)+' '+iso(t).slice(11,19), hms=t=>iso(t).slice(11,19), hm=t=>iso(t).slice(11,16);
+const mmss=s=>{s=Math.round(s);return s<60?`${s} segundos`:s<3600?`${Math.floor(s/60)} min ${String(s%60).padStart(2,'0')} s`:`${Math.floor(s/3600)} h ${Math.round(s%3600/60)} min`};
 const norm=s=>String(s).toLowerCase().replace(/³/g,'3').normalize('NFD').replace(/[̀-ͯ]/g,'');
 function num(v){if(v==null)return null;let s=String(v).trim().replace(/["\s]/g,'');if(s==='')return null;
   if(s.includes(',')&&s.includes('.'))s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');
   else s=s.replace(',','.');const x=Number(s);return isFinite(x)?x:null}
-/* Decide el separador decimal de cada archivo y deja los números en formato 1234.5 */
 function normNums(rows){let cm=0,dt=0;for(const r of rows.slice(0,300))for(const c of r){if(/^-?\d{1,3}(\.\d{3})*,\d+$/.test(c))cm++;else if(/^-?\d+\.\d+$/.test(c))dt++}
   const dec=cm>dt?',':'.';return rows.map(r=>r.map(c=>/^-?[\d.,]+$/.test(c)&&/\d/.test(c)?(dec===','?c.replace(/\./g,'').replace(',','.'):c.replace(/,/g,'')):c))}
 const med=a=>{a=a.filter(x=>x!=null&&isFinite(x)).sort((x,y)=>x-y);return a.length?a[a.length>>1]:null};
 const avg=a=>{a=a.filter(x=>x!=null&&isFinite(x));return a.length?a.reduce((s,x)=>s+x,0)/a.length:null};
-const COL={ok:'var(--ok)',warn:'var(--warn)',bad:'var(--bad)'}, MARK={ok:'✓',warn:'!',bad:'✕'};
+const listWords=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a.at(-1);
+const COL={ok:'var(--ok)',warn:'var(--warn)',bad:'var(--accent)'}, HEX={ok:'#4cc38a',warn:'#f5b544',bad:'#ff4d2e'}, MARK={ok:'✓',warn:'!',bad:'✕'};
+const SW={ok:'Se puede usar',warn:'Revisar antes de usar',bad:'No usar todavía'};
 const FIELDS={time:'Fecha y hora',stage:'Etapa',well:'Pozo',p:'Presión de tratamiento',q:'Caudal de bombeo',c:'Concentración de arena',skip:'Ignorar columna'};
 const UNITS={time:['auto'],stage:['—'],well:['—'],p:['psi','kPa','MPa'],q:['bbl/min','m³/min'],c:['lb/gal','kg/m³'],skip:['—']};
+const UW={'bbl/min':'barriles por minuto','m³/min':'metros cúbicos por minuto',psi:'psi',kPa:'kilopascales',MPa:'megapascales','lb/gal':'libras por galón','kg/m³':'kilos por metro cúbico'};
+const FQ={p:'la presión del bombeo',q:'el caudal de bombeo',c:'la concentración de arena'};
 const CONV={psi:1,kPa:0.145038,MPa:145.038,'bbl/min':1,'m³/min':1/BBL,'lb/gal':1,'kg/m³':1/KGM3};
 const RULES=['Reloj','Unidades','Continuidad','Sensores y rangos','Total contra parte'];
 const PEN={warn:25,bad:60};
 const DEF_T={clockMin:2,gapS:60,zeroS:30,zeroPsi:50,frozenMin:3,cutS:120,volPct:5,tol:2};
-const T_LABELS=[['clockMin','Diferencia de reloj tolerada con el parte','min'],['gapS','Hueco de presión tolerado con bombeo','s'],['zeroPsi','Debajo de esta presión se considera "en cero"','psi'],['zeroS','Presión en cero tolerada con bombeo','s'],['frozenMin','Presión sin variar tolerada con bombeo','min'],['cutS','Registro faltante tolerado al final','s'],['volPct','Diferencia de volumen tolerada con el parte','%'],['tol','Tolerancia de conciliación de arena','%']];
+const T_LABELS=[['clockMin','Diferencia de hora aceptada con el parte','min'],['gapS','Falta de presión aceptada con bombeo','s'],['zeroPsi','Debajo de esta presión se considera "en cero"','psi'],['zeroS','Presión en cero aceptada con bombeo','s'],['frozenMin','Presión fija aceptada con bombeo','min'],['cutS','Registro faltante aceptado al final','s'],['volPct','Diferencia de volumen aceptada con el parte','%'],['tol','Margen aceptado para la arena','%']];
 const ALFA_SIG='Fecha Hora|Etapa|Presion Tratamiento (psi)|Caudal (m3/min)|Conc Arena (kg/m3)';
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const GLOSS=[['Etapa','Cada tramo del pozo que se fractura por separado. Un pozo tiene decenas.'],['Pozo y pad','El pad es la locación; desde un pad se perforan varios pozos.'],['Registro de bombeo','El archivo que graba el equipo de fractura segundo a segundo: presión, caudal y arena.'],['Parte de etapa','El informe que entrega la empresa de servicio: a qué hora empezó y terminó la etapa, cuánta agua y cuánta arena usó.'],['Certificado','El documento con lo que la empresa cobra por cada etapa.'],['Caudal','Cuánto líquido se bombea por minuto. Se mide en barriles o en metros cúbicos.'],['Presión','La fuerza con la que se bombea. Se mide en psi.'],['Arena','El material que mantiene abiertas las fracturas para que salga el petróleo. Se paga por tonelada.'],['Punta y talón','La punta es el extremo del pozo, donde empieza la fractura (etapa 1). El talón es el tramo más cercano a la curva.'],['Huso horario','Cuando un equipo graba en hora internacional (UTC) y otro en hora argentina, quedan 3 horas de diferencia.']];
 
-const S={screen:'carga',raw:[],files:[],partes:{},certs:{},stages:null,res:null,sel:null,fixOn:false,observed:{},busy:{},msg:'',saved:null,T:{...DEF_T,...lsGet('ec-umbrales',{})},status:lsGet('ec-estado',{})};
+const S={screen:'carga',raw:[],files:[],partes:{},certs:{},stages:null,res:null,sel:null,fixOn:false,observed:{},busy:{},msg:'',saved:null,open:{},T:{...DEF_T,...lsGet('ec-umbrales',{})},status:lsGet('ec-estado',{}),tech:lsGet('ec-tecnico',false),big:lsGet('ec-letra',false),gloss:false};
 let sampleFn=null, downloads=null;
+if(S.big)document.documentElement.classList.add('big');
 
 /* ---------- Lectura de archivos ---------- */
 function parseT(s){s=String(s).trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2}):?(\d{2})?/);if(m)return Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0));m=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})[ T,]+(\d{1,2}):(\d{2}):?(\d{2})?/);if(m)return Date.UTC(+m[3],m[2]-1,+m[1],+m[4],+m[5],+(m[6]||0));return null}
@@ -120,10 +158,11 @@ async function xlsxSheets(file){const X=await loadXLSX(),wb=X.read(await file.ar
       if(cell){if(cell.t==='n'&&cell.z&&X.SSF.is_date(cell.z))v=fa(Math.round((cell.v-25569)*86400)*1000);else if(cell.t==='d')v=fa(cell.v.getTime());else v=String(cell.v??'')}row.push(v)}out.push(row)}
     return out.length>2?{sn,text:toCSV(out)}:null}).filter(Boolean)}
 async function readFiles(list){
+  S.msg='';
   for(const f of list){try{
     if(/\.xlsx?$/i.test(f.name)){const sh=await xlsxSheets(f),base=f.name.replace(/\.xlsx?$/i,'');for(const s of sh)ingest(sh.length>1?`${base} - ${s.sn}.csv`:`${base}.csv`,s.text)}
     else ingest(f.name,await f.text());
-  }catch(e){S.msg=e?.message==='xlsx'?'No se pudo cargar el lector de Excel. Guardá la planilla como CSV y volvé a cargarla.':`No se pudo leer ${f.name}.`}}
+  }catch(e){S.msg=e?.message==='xlsx'?'No pudimos abrir el Excel. Guardalo como CSV desde Excel (Archivo › Guardar como) y volvé a subirlo.':`No pudimos leer ${f.name}. Revisá que sea un CSV o un Excel.`}}
   saveSession();render();
 }
 
@@ -135,12 +174,13 @@ function sandUnit(h){h=norm(h);return h.includes('kg')?1/1000:/\blb/.test(h)?LB/
 function volUnit(h){return norm(h).includes('bbl')?BBL:1}
 function ingest(name,text,meta){S.raw=S.raw.filter(r=>r.name!==name);const raw={name,text,...(meta||{})};S.raw.push(raw);addFile(raw)}
 function addFile(raw){
-  const tb=tableFrom(parseText(raw.text)),headers=tb.headers,rows=normNums(tb.rows);if(headers.length<2){S.msg=`${raw.name}: no se encontró una fila de encabezados.`;return}
+  const tb=tableFrom(parseText(raw.text)),headers=tb.headers,rows=normNums(tb.rows);
+  if(headers.length<2){S.msg=`${raw.name}: no encontramos una fila con los nombres de las columnas.`;return}
   const H=headers.map(norm),kind=classify(raw.name,H);
   if(kind==='parte'||kind==='cert'){
     const ie=findCol(H,'etapa','stage','stg'),iw=findCol(H,'pozo','well'),ii=findCol(H,'inicio','start','comienzo'),ifn=findCol(H,'fin','end','final','termino'),iv=findCol(H,'volumen','vol','fluido'),ia=findCol(H,'arena','sand','propante','proppant');
-    const miss=[ia<0&&'arena',iv<0&&kind==='parte'&&'volumen',ifn<0&&kind==='parte'&&'fin'].filter(Boolean);
-    if(miss.length)S.msg=`${raw.name}: no encontré la columna de ${miss.join(', ')}. Lo que falta no se va a poder contrastar.`;
+    const miss=[ia<0&&'arena',iv<0&&kind==='parte'&&'volumen',ifn<0&&kind==='parte'&&'hora de fin'].filter(Boolean);
+    if(miss.length)S.msg=`En ${raw.name} no encontramos la columna de ${listWords(miss)}. Eso no se va a poder comparar.`;
     const fs=ia>=0?sandUnit(headers[ia]):1,fv=iv>=0?volUnit(headers[iv]):1,dst=kind==='parte'?S.partes:S.certs;
     for(const r of rows){const n=parseInt(num(r[ie]));if(!n)continue;const k=(iw>=0?String(r[iw]).trim():'')+'|'+n;
       dst[k]={start:ii>=0?parseT(r[ii]):null,end:ifn>=0?parseT(r[ifn]):null,vol:iv>=0&&num(r[iv])!=null?num(r[iv])*fv:null,sand:ia>=0&&num(r[ia])!=null?num(r[ia])*fs:null}}
@@ -149,47 +189,53 @@ function addFile(raw){
     const map=mem||headers.map((h,k)=>guessCol(h,rows.slice(0,4000).map(r=>r[k])));
     const stg=raw.stage??(raw.name.match(/(?:etapa|stage|stg)[\s_\-]*(\d{1,3})(?!\d)/i)?.[1]),well=raw.well??(raw.name.match(/pozo[\s_\-]*([A-Za-z0-9\-]+?)(?:[_.\s]|$)/i)?.[1])??'Pozo 1';
     S.files=S.files.filter(f=>f.name!==raw.name);
-    S.files.push({name:raw.name,raw,provider:raw.provider??prov(raw.name),headers,rows,map,known,confirmed:known,well,stage:stg?+stg:null});
+    S.files.push({name:raw.name,raw,provider:raw.provider??prov(raw.name),headers,rows,map,known,well,stage:stg?+stg:null});
   }
   S.stages=S.res=null;
 }
 const prov=name=>name.replace(/\.[^.]+$/,'').split(/[_\-\s]/)[0].replace(/([a-z])([A-Z])/g,'$1 $2');
 
-/* ---------- Mapeo de columnas (reglas; la IA revisa a pedido) ---------- */
+/* ---------- Columnas: reglas primero, la IA revisa a pedido ---------- */
 function guessCol(h,vals){
   const n=norm(h),has=(...w)=>w.some(x=>n.includes(x));
   const nums=vals.map(num),pos=nums.filter(x=>x!=null&&x>1),md=med(pos);
   const dates=vals.slice(0,30).filter(v=>parseT(v)!=null).length>15;
-  if(dates||has('fecha','hora','time','stamp','date'))return{field:'time',unit:'auto',conf:dates?'alta':'media',why:dates?'Los valores son fechas y horas que avanzan en orden.':'El nombre sugiere fecha u hora, pero los valores no se leen como fechas. Revisá el formato.'};
-  if(has('etapa','stage','stg'))return{field:'stage',unit:'—',conf:'alta',why:'Números enteros que identifican la etapa.'};
-  if(has('pozo','well'))return{field:'well',unit:'—',conf:'alta',why:'Identifica el pozo del pad.'};
+  if(dates||has('fecha','hora','time','stamp','date'))return{field:'time',unit:'auto',conf:dates?'alta':'error',why:dates?'Son fechas y horas que avanzan en orden.':'El nombre dice fecha u hora, pero no pudimos leer los valores.'};
+  if(has('etapa','stage','stg'))return{field:'stage',unit:'—',conf:'alta',why:'Números que identifican la etapa.'};
+  if(has('pozo','well'))return{field:'well',unit:'—',conf:'alta',why:'Identifica el pozo.'};
   if(has('pres','press','psi','whp','treat')){
-    if(has('kpa'))return{field:'p',unit:'kPa',conf:'alta',why:'El encabezado declara kPa.'};
-    if(has('mpa'))return{field:'p',unit:'MPa',conf:'alta',why:'El encabezado declara MPa.'};
-    if(has('psi'))return{field:'p',unit:'psi',conf:'alta',why:'El encabezado declara psi.'};
-    return md>30000?{field:'p',unit:'kPa',conf:'media',why:`Mediana ${nf(md,0)}: demasiado alta para psi, parece kPa.`}:{field:'p',unit:'psi',conf:'alta',why:`Mediana ${nf(md,0)}: rango típico de presión de tratamiento en psi.`}}
+    if(has('kpa'))return{field:'p',unit:'kPa',conf:'alta',why:'El encabezado dice kPa.'};
+    if(has('mpa'))return{field:'p',unit:'MPa',conf:'alta',why:'El encabezado dice MPa.'};
+    if(has('psi'))return{field:'p',unit:'psi',conf:'alta',why:'El encabezado dice psi.'};
+    return md>30000?{field:'p',unit:'kPa',conf:'media',why:`Los valores rondan ${nf(md,0)}: es mucho para psi, parecen kilopascales.`}:{field:'p',unit:'psi',conf:'alta',why:`Los valores rondan ${nf(md,0)}, lo normal en psi.`}}
   if(has('caudal','rate','slr','slurry','bpm','flow')){
-    if(has('m3'))return{field:'q',unit:'m³/min',conf:'alta',why:'El encabezado declara m³/min.'};
-    if(has('bbl','bpm'))return{field:'q',unit:'bbl/min',conf:'alta',why:'El encabezado declara barriles por minuto.'};
-    return md>25?{field:'q',unit:'bbl/min',conf:'media',why:`Mediana ${nf(md,1)}. En m³/min sería implausible: parece bbl/min, pero el encabezado no lo dice.`}:{field:'q',unit:'m³/min',conf:'media',why:`Mediana ${nf(md,1)}. En bbl/min sería muy bajo: parece m³/min. Confirmalo.`}}
+    if(has('m3'))return{field:'q',unit:'m³/min',conf:'alta',why:'El encabezado dice m³/min.'};
+    if(has('bbl','bpm'))return{field:'q',unit:'bbl/min',conf:'alta',why:'El encabezado dice barriles por minuto.'};
+    return md>25?{field:'q',unit:'bbl/min',conf:'media',why:`Los valores rondan ${nf(md,0)}. En metros cúbicos por minuto sería demasiado; en barriles es lo normal. El encabezado no lo dice.`}:{field:'q',unit:'m³/min',conf:'media',why:`Los valores rondan ${nf(md,1)}. En barriles sería muy poco; en metros cúbicos es lo normal. El encabezado no lo dice.`}}
   if(has('conc','prop','arena','sand','ppa','ppg')){
-    if(has('kg'))return{field:'c',unit:'kg/m³',conf:'alta',why:'El encabezado declara kg/m³.'};
-    if(has('lb','ppa','ppg'))return{field:'c',unit:'lb/gal',conf:'alta',why:'El encabezado declara lb/gal.'};
-    return md>20?{field:'c',unit:'kg/m³',conf:'media',why:`Mediana ${nf(md,1)}: parece kg/m³.`}:{field:'c',unit:'lb/gal',conf:'alta',why:`Sube en escalones entre ${nf(Math.min(...pos),1)} y ${nf(Math.max(...pos),1)}: programa de arena en lb/gal.`}}
-  return{field:'skip',unit:'—',conf:'baja',why:'No se reconoce el canal. Elegilo a mano o ignoralo.'};
+    if(has('kg'))return{field:'c',unit:'kg/m³',conf:'alta',why:'El encabezado dice kg/m³.'};
+    if(has('lb','ppa','ppg'))return{field:'c',unit:'lb/gal',conf:'alta',why:'El encabezado dice lb/gal.'};
+    return md>20?{field:'c',unit:'kg/m³',conf:'media',why:`Los valores rondan ${nf(md,0)}: parecen kilos por metro cúbico.`}:{field:'c',unit:'lb/gal',conf:'alta',why:`Sube en escalones entre ${nf(Math.min(...pos),1)} y ${nf(Math.max(...pos),1)}, como un programa de arena en lb/gal.`}}
+  return{field:'skip',unit:'—',conf:'alta',why:'No la necesitamos.'};
 }
+function doubts(f){const out=[],ix=k=>f.map.findIndex(m=>m.field===k);
+  f.map.forEach((m,k)=>{if(m.conf==='media')out.push({type:'unit',k});if(m.conf==='error')out.push({type:'time',k})});
+  if(ix('time')<0)out.push({type:'need',field:'time'});if(ix('q')<0)out.push({type:'need',field:'q'});
+  if(ix('stage')<0&&!f.stage)out.push({type:'stage'});return out}
+const allDoubts=()=>S.files.flatMap((f,i)=>doubts(f).map(d=>({...d,f,i})));
+function confirmIfClear(f){if(!doubts(f).length){const m=lsGet('ec-formatos',{});m[f.headers.join('|')]=f.map;lsSet('ec-formatos',m)}}
 async function aiReview(i){
   const f=S.files[i];if(!sampleFn||!f)return;S.busy[i]=true;render();
   const stats=f.headers.map((h,k)=>{const v=f.rows.slice(0,4000).map(r=>num(r[k])).filter(x=>x!=null);return`- "${h}": ejemplos ${JSON.stringify(f.rows.slice(0,3).map(r=>r[k]))}`+(v.length?`, mín ${Math.min(...v)}, mediana ${med(v)}, máx ${Math.max(...v)}`:'')}).join('\n');
-  const prompt=`Mapeás columnas de un archivo de bombeo de fractura hidráulica a canales estándar. Respondé SOLO un array JSON, un objeto por columna y en el mismo orden: {"col": nombre exacto, "field": "time"|"stage"|"well"|"p"|"q"|"c"|"skip", "unit": unidad permitida, "conf": "alta"|"media"|"baja", "why": explicación en español rioplatense de máximo 25 palabras basada en el nombre y los valores}.\nCanales: time=fecha y hora, stage=número de etapa, well=pozo, p=presión de tratamiento, q=caudal de bombeo, c=concentración de arena, skip=ignorar.\nUnidades permitidas: time: auto; stage: —; well: —; p: psi, kPa, MPa; q: bbl/min, m³/min; c: lb/gal, kg/m³; skip: —.\nSi el encabezado no declara la unidad, inferila de los rangos (un caudal de 80 m³/min es implausible; 80 bbl/min es normal) y usá conf "media".\nArchivo: ${f.name}\nColumnas:\n${stats}`;
+  const prompt=`Mapeás columnas de un archivo de bombeo de fractura hidráulica a canales estándar. Respondé SOLO un array JSON, un objeto por columna y en el mismo orden: {"col": nombre exacto, "field": "time"|"stage"|"well"|"p"|"q"|"c"|"skip", "unit": unidad permitida, "conf": "alta"|"media", "why": explicación en español rioplatense, simple, para alguien sin formación técnica, de máximo 25 palabras, basada en el nombre y los valores}.\nCanales: time=fecha y hora, stage=número de etapa, well=pozo, p=presión de tratamiento, q=caudal de bombeo, c=concentración de arena, skip=ignorar.\nUnidades permitidas: time: auto; stage: —; well: —; p: psi, kPa, MPa; q: bbl/min, m³/min; c: lb/gal, kg/m³; skip: —.\nSi el encabezado no declara la unidad, inferila de los rangos (un caudal de 80 m³/min es imposible; 80 bbl/min es normal) y usá conf "media".\nArchivo: ${f.name}\nColumnas:\n${stats}`;
   try{const out=await sampleFn.json(prompt,{modelTier:'default'});
-    if(Array.isArray(out))f.headers.forEach((h,k)=>{const o=out[k];if(o&&FIELDS[o.field]&&UNITS[o.field].includes(o.unit))f.map[k]={field:o.field,unit:o.unit,conf:['alta','media','baja'].includes(o.conf)?o.conf:'media',why:String(o.why||'').slice(0,200),ai:true}});
-    f.confirmed=false;S.msg='';
-  }catch(e){S.msg=e?.code==='not_granted'?'La revisión con IA no está habilitada en esta vista.':'La IA no respondió. Seguí con la propuesta por reglas.';if(e?.code==='not_granted')sampleFn=null}
+    if(Array.isArray(out))f.headers.forEach((h,k)=>{const o=out[k];if(o&&FIELDS[o.field]&&UNITS[o.field].includes(o.unit))f.map[k]={field:o.field,unit:o.unit,conf:o.conf==='media'?'media':'alta',why:String(o.why||'').slice(0,200),ai:true}});
+    S.msg='';S.res=null;
+  }catch(e){S.msg=e?.code==='not_granted'?'La revisión con IA no está habilitada acá.':'La IA no respondió. Podés seguir respondiendo las dudas a mano.';if(e?.code==='not_granted')sampleFn=null}
   S.busy[i]=false;render();
 }
 
-/* ---------- Datos de ejemplo (simulados) ---------- */
+/* ---------- Pad de ejemplo (simulado) ---------- */
 function rng(seed){let s=seed>>>0;return()=>(s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296}
 function totals(rows){let vol=0,sand=0;for(let i=1;i<rows.length;i++){const a=rows[i-1],dm=(rows[i].t-a.t)/60000;if(dm<=0||dm>5)continue;const q=a.q??0;vol+=q*dm*BBL;sand+=(a.c??0)*q*42*dm*LB/1000}return{vol,sand}}
 function sampleFiles(){
@@ -219,8 +265,7 @@ function sampleFiles(){
 function buildStages(){
   const st={};
   for(const f of S.files){const ix=k=>f.map.findIndex(m=>m.field===k),it=ix('time'),is=ix('stage'),iw=ix('well'),ip=ix('p'),iq=ix('q'),ic=ix('c');
-    if(it<0||iq<0){f.err='Falta mapear la fecha y hora o el caudal.';continue}
-    if(is<0&&!f.stage){f.err='Este archivo no tiene columna de etapa: indicá a qué etapa corresponde.';continue}f.err=null;
+    if(it<0||iq<0||(is<0&&!f.stage)){f.err='Faltan datos de este archivo: respondé las dudas.';continue}f.err=null;
     const cv=i=>i<0?1:CONV[f.map[i].unit]??1,cp=cv(ip),cq=cv(iq),cc=cv(ic);let bad=0;
     for(const r of f.rows){const t=parseT(r[it]),n=is>=0?parseInt(num(r[is])):f.stage;if(t==null||!n){bad++;continue}
       const w=iw>=0?(String(r[iw]).trim()||f.well):f.well,key=w+'|'+n;
@@ -228,7 +273,7 @@ function buildStages(){
       if(t<=o.last)o.dup++;o.last=Math.max(o.last,t);
       const p=ip<0?null:num(r[ip]),q=num(r[iq]),c=ic<0?null:num(r[ic]);
       o.rows.push({t,p:p==null?null:p*cp,q:q==null?null:q*cq,c:c==null?null:c*cc})}
-    if(bad>f.rows.length*.5)f.err=`${bad} filas sin fecha u hora legible. Revisá el formato de la columna de fecha.`}
+    if(bad>f.rows.length*.5)f.err=`${bad} filas sin una fecha que podamos leer. Usá fechas como 2026-12-09 08:00:00 o 09/12/2026 08:00:00.`}
   for(const o of Object.values(st))o.rows.sort((a,b)=>a.t-b.t);
   return st;
 }
@@ -241,174 +286,231 @@ function analyze(st,fix){
   const n=st.n,P=st.provider,L=label(st),pa=partOf(st),dts=[];
   for(let i=1;i<Math.min(rows.length,400);i++)if(rows[i].t>rows[i-1].t)dts.push(rows[i].t-rows[i-1].t);
   const dt=med(dts)||1000,dur=([a,b])=>(b-a+dt)/1000,F=[];
+  const add=(rule,level,mark,title,what,why,todo,ev,impact,claim,spans,fix)=>F.push({rule,level,mark,title,plain:{what,why,todo},ev,impact,claim,spans:spans||[],fix});
   const pump=rows.filter(r=>(r.q??0)>1),start=pump[0]?.t,end=pump.at(-1)?.t,{vol,sand}=totals(rows);
   let pMax=0,cMax=0;for(const r of rows){if((r.p??0)>pMax)pMax=r.p;if((r.c??0)>cMax)cMax=r.c}
   const k={dur:start!=null?(end-start)/60000:null,qAvg:avg(pump.map(r=>r.q)),pAvg:avg(pump.map(r=>r.p)),pMax,cMax};
   const crazy=rows.filter(r=>(r.p??0)>15000||(r.q??0)>150).length;
-  if(crazy>3)F.push({rule:3,level:'bad',title:'valores fuera de rango físico',ev:[['Lo que dice el archivo',`${crazy} registros con presión sobre 15.000 psi o caudal sobre 150 bbl/min`],['Contra qué se comparó','Límites físicos de un set de fractura'],['Conclusión','Unidad mal declarada o sensor fallado']],impact:'Promedios, máximos y totales de la etapa.',claim:`${L}: hay ${crazy} registros fuera de rango físico. Revisar unidades o sensores y reenviar el archivo.`,spans:[]});
-  if(st.dup>5&&!fix)F.push({rule:2,level:'warn',title:'marcas de tiempo repetidas o desordenadas',ev:[['Lo que dice el archivo',`${st.dup} registros con hora repetida o anterior a la previa`],['Contra qué se comparó','Un registro por instante, en orden'],['Conclusión','Exportación duplicada o reloj que saltó']],impact:'La cronología y la curva de la etapa.',claim:`${L}: el archivo trae ${st.dup} registros con hora repetida o desordenada. Reenviar una exportación limpia.`,spans:[]});
+  if(crazy>3)add(3,'bad','valores imposibles','valores fuera de rango físico','Hay valores imposibles: presión o caudal mucho más altos de lo que puede dar un equipo.','Seguramente la unidad está mal o un sensor falló, y los totales de la etapa no sirven.',`Pedile a ${P} que revise unidades y sensores y reenvíe el archivo.`,[['Lo que dice el archivo',`${crazy} registros con presión sobre 15.000 psi o caudal sobre 150 bbl/min`],['Contra qué se comparó','Límites físicos de un set de fractura'],['Conclusión','Unidad mal declarada o sensor fallado']],'Promedios, máximos y totales de la etapa.',`${L}: hay ${crazy} registros fuera de rango físico. Revisar unidades o sensores y reenviar el archivo.`);
+  if(st.dup>5&&!fix)add(2,'warn','horas repetidas','marcas de tiempo repetidas o desordenadas','Hay horas repetidas o desordenadas en el archivo.','La curva de la etapa puede quedar mal dibujada y confundir el análisis.',`Pedile a ${P} una exportación limpia.`,[['Lo que dice el archivo',`${st.dup} registros con hora repetida o anterior a la previa`],['Contra qué se comparó','Un registro por instante, en orden'],['Conclusión','Exportación duplicada o reloj que saltó']],'La cronología y la curva de la etapa.',`${L}: el archivo trae ${st.dup} registros con hora repetida o desordenada. Reenviar una exportación limpia.`);
   const gaps=runs(rows,r=>r.p==null&&(r.q??0)>1).filter(g=>dur(g)>T.gapS);
-  if(gaps.length){const s=gaps.reduce((a,g)=>a+dur(g),0);F.push({rule:2,level:'warn',title:'falta un tramo de presión',ev:[['Lo que dice el archivo',`Presión vacía durante ${mmss(s)}, desde las ${hms(gaps[0][0])}`],['Contra qué se comparó','El caudal sigue registrando en ese tramo'],['Conclusión','Corte de registro con bombeo activo']],impact:'El análisis de presión de la etapa queda incompleto.',claim:`${L}: no hay presión durante ${mmss(s)} desde las ${hms(gaps[0][0])}, con bombeo activo. Enviar el registro completo.`,spans:gaps})}
+  if(gaps.length){const s=gaps.reduce((a,g)=>a+dur(g),0);add(2,'warn','falta la presión','falta un tramo de presión',`Faltan ${mmss(s)} de datos de presión mientras se bombeaba (desde las ${hm(gaps[0][0])}).`,'Ese tramo de la etapa no se puede analizar.',`Pedile a ${P} el registro completo.`,[['Lo que dice el archivo',`Presión vacía durante ${mmss(s)}, desde las ${hms(gaps[0][0])}`],['Contra qué se comparó','El caudal sigue registrando en ese tramo'],['Conclusión','Corte de registro con bombeo activo']],'El análisis de presión de la etapa queda incompleto.',`${L}: no hay presión durante ${mmss(s)} desde las ${hms(gaps[0][0])}, con bombeo activo. Enviar el registro completo.`,gaps)}
   const zeros=runs(rows,r=>r.p!=null&&r.p<T.zeroPsi&&(r.q??0)>5).filter(g=>dur(g)>T.zeroS);
-  if(zeros.length){const s=zeros.reduce((a,g)=>a+dur(g),0),qz=med(rows.filter(r=>r.t>=zeros[0][0]&&r.t<=zeros[0][1]).map(r=>r.q));F.push({rule:3,level:'bad',title:'presión en cero con bombeo activo',ev:[['Lo que dice el archivo',`Presión en 0 psi durante ${mmss(s)}, desde las ${hms(zeros[0][0])}`],['Contra qué se comparó',`Caudal estable en el mismo tramo (${nf(qz,1)} bbl/min)`],['Conclusión','Falla de sensor o de exportación, no una parada']],impact:'La presión promedio y máxima de la etapa quedan mal calculadas.',claim:`${L}: se registra 0 psi durante ${mmss(s)} desde las ${hms(zeros[0][0])} con bombeo activo. Revisar el sensor o la exportación y reenviar.`,spans:zeros})}
+  if(zeros.length){const s=zeros.reduce((a,g)=>a+dur(g),0),qz=med(rows.filter(r=>r.t>=zeros[0][0]&&r.t<=zeros[0][1]).map(r=>r.q));add(3,'bad','presión en cero','presión en cero con bombeo activo',`La presión marca cero durante ${mmss(s)} aunque se seguía bombeando (desde las ${hm(zeros[0][0])}).`,'Es una falla del sensor o del archivo: la presión promedio y la máxima de la etapa dan mal.',`Pedile a ${P} que revise el sensor y reenvíe el archivo.`,[['Lo que dice el archivo',`Presión en 0 psi durante ${mmss(s)}, desde las ${hms(zeros[0][0])}`],['Contra qué se comparó',`Caudal estable en el mismo tramo (${nf(qz,1)} bbl/min)`],['Conclusión','Falla de sensor o de exportación, no una parada']],'La presión promedio y máxima de la etapa quedan mal calculadas.',`${L}: se registra 0 psi durante ${mmss(s)} desde las ${hms(zeros[0][0])} con bombeo activo. Revisar el sensor o la exportación y reenviar.`,zeros)}
   const frozen=runs(rows,(r,i)=>i>0&&r.p!=null&&rows[i-1].p!=null&&r.p>=T.zeroPsi&&(r.q??0)>1&&Math.abs(r.p-rows[i-1].p)<.5).filter(g=>dur(g)>T.frozenMin*60);
-  if(frozen.length){const s=frozen.reduce((a,g)=>a+dur(g),0);F.push({rule:3,level:'warn',title:'presión congelada',ev:[['Lo que dice el archivo',`La presión no varía durante ${mmss(s)}, desde las ${hms(frozen[0][0])}`],['Contra qué se comparó','Con bombeo activo la presión siempre fluctúa'],['Conclusión','Sensor trabado, valor repetido o datos suavizados']],impact:'Eventos de presión de la etapa (picos, caídas) que no se ven.',claim:`${L}: la presión queda fija durante ${mmss(s)} desde las ${hms(frozen[0][0])} con bombeo activo. Confirmar si el sensor estaba trabado y enviar el dato crudo.`,spans:frozen})}
-  if(!pa)F.push({rule:4,level:'warn',title:'no hay parte para contrastar',ev:[['Lo que dice el archivo',`Volumen calculado: ${nf(vol,0)} m³`],['Contra qué se comparó','No se cargó el parte de esta etapa'],['Conclusión','No se puede verificar reloj ni totales']],impact:'No se puede verificar reloj ni totales.',claim:`${L}: falta el parte de la etapa. Enviarlo para poder validar el registro.`,spans:[]});
+  if(frozen.length){const s=frozen.reduce((a,g)=>a+dur(g),0);add(3,'warn','presión fija','presión congelada',`La presión queda clavada en el mismo valor durante ${mmss(s)}.`,'Con bombeo la presión siempre se mueve: un valor fijo esconde lo que pasó en ese tramo.',`Pedile a ${P} el dato sin procesar.`,[['Lo que dice el archivo',`La presión no varía durante ${mmss(s)}, desde las ${hms(frozen[0][0])}`],['Contra qué se comparó','Con bombeo activo la presión siempre fluctúa'],['Conclusión','Sensor trabado, valor repetido o datos suavizados']],'Eventos de presión de la etapa (picos, caídas) que no se ven.',`${L}: la presión queda fija durante ${mmss(s)} desde las ${hms(frozen[0][0])} con bombeo activo. Confirmar si el sensor estaba trabado y enviar el dato crudo.`,frozen)}
+  if(!pa)add(4,'warn','sin parte','no hay parte para contrastar','No cargaste el parte de esta etapa.','Sin el parte no podemos comprobar la hora ni el volumen.','Conseguí el parte de la etapa y subilo.',[['Lo que dice el archivo',`Volumen calculado: ${nf(vol,0)} m³`],['Contra qué se comparó','No se cargó el parte de esta etapa'],['Conclusión','No se puede verificar reloj ni totales']],'No se puede verificar reloj ni totales.',`${L}: falta el parte de la etapa. Enviarlo para poder validar el registro.`);
   else{
     let clockIssue=false;
     if(start!=null&&pa.start){const d=start-pa.start,h=Math.round(d/3600000);
-      if(h!==0&&Math.abs(h)<=12&&Math.abs(d-h*3600000)<=T.clockMin*60000){clockIssue=true;F.push({rule:0,level:'warn',title:`el reloj está en otro huso horario (${h>0?'+':''}${h} h)`,ev:[['Lo que dice el archivo',`Bombeo desde las ${hms(start)}`],['Contra qué se comparó',`Parte: bombeo desde las ${hms(pa.start)}`],['Conclusión',`Diferencia de ${Math.abs(h)} h exactas: probablemente UTC contra hora local`]],impact:'La cronología no coincide al cruzarla con otros registros, como el pozo vecino o la wireline.',claim:`${L}: el archivo parece estar en otro huso horario (${h>0?'+':''}${h} h respecto del parte). Confirmar la zona horaria de la exportación.`,fix:{shift:-h*3600000},spans:[]})}
-      else if(Math.abs(d)>T.clockMin*60000){clockIssue=true;F.push({rule:0,level:'warn',title:`el reloj está corrido ${Math.round(Math.abs(d)/60000)} min`,ev:[['Lo que dice el archivo',`Bombeo desde las ${hms(start)}`],['Contra qué se comparó',`Parte: bombeo desde las ${hms(pa.start)}`],['Conclusión',`${mmss(Math.abs(d)/1000)} de ${d>0?'atraso':'adelanto'} en el archivo`]],impact:'La cronología no coincide al cruzarla con otros registros, como el pozo vecino o la wireline.',claim:`${L}: el inicio de bombeo del archivo (${hms(start)}) difiere ${mmss(Math.abs(d)/1000)} del parte (${hms(pa.start)}). Confirmar la hora correcta y reenviar el archivo.`,fix:{shift:-d},spans:[[Math.min(start,pa.start),Math.max(start,pa.start)]]})}}
+      if(h!==0&&Math.abs(h)<=12&&Math.abs(d-h*3600000)<=T.clockMin*60000){clockIssue=true;add(0,'warn','otro huso horario',`el reloj está en otro huso horario (${h>0?'+':''}${h} h)`,`La hora del archivo está corrida ${Math.abs(h)} horas exactas: parece grabado en hora internacional y no en hora argentina.`,'Si las horas no coinciden, no se puede cruzar esta etapa con otros registros del pozo.',`Pedile a ${P} que confirme la zona horaria del archivo.`,[['Lo que dice el archivo',`Bombeo desde las ${hms(start)}`],['Contra qué se comparó',`Parte: bombeo desde las ${hms(pa.start)}`],['Conclusión',`Diferencia de ${Math.abs(h)} h exactas: probablemente UTC contra hora local`]],'La cronología no coincide al cruzarla con otros registros, como el pozo vecino o la wireline.',`${L}: el archivo parece estar en otro huso horario (${h>0?'+':''}${h} h respecto del parte). Confirmar la zona horaria de la exportación.`,[],{shift:-h*3600000})}
+      else if(Math.abs(d)>T.clockMin*60000){clockIssue=true;const m=Math.round(Math.abs(d)/60000);add(0,'warn','hora corrida',`el reloj está corrido ${m} min`,`La hora del archivo está ${m} minutos ${d>0?'atrasada':'adelantada'} respecto del parte: el archivo dice ${hm(start)} y el parte ${hm(pa.start)}.`,'Si las horas no coinciden, no se puede cruzar esta etapa con otros registros del pozo.',`Pedile a ${P} que confirme la hora correcta.`,[['Lo que dice el archivo',`Bombeo desde las ${hms(start)}`],['Contra qué se comparó',`Parte: bombeo desde las ${hms(pa.start)}`],['Conclusión',`${mmss(Math.abs(d)/1000)} de ${d>0?'atraso':'adelanto'} en el archivo`]],'La cronología no coincide al cruzarla con otros registros, como el pozo vecino o la wireline.',`${L}: el inicio de bombeo del archivo (${hms(start)}) difiere ${mmss(Math.abs(d)/1000)} del parte (${hms(pa.start)}). Confirmar la hora correcta y reenviar el archivo.`,[[Math.min(start,pa.start),Math.max(start,pa.start)]],{shift:-d})}}
     const lastT=rows.at(-1)?.t;
-    if(!clockIssue&&pa.end&&lastT!=null&&pa.end-lastT>T.cutS*1000)F.push({rule:2,level:'warn',title:'el registro se corta antes del final',ev:[['Lo que dice el archivo',`Último registro a las ${hms(lastT)}`],['Contra qué se comparó',`Parte: fin de bombeo a las ${hms(pa.end)}`],['Conclusión',`Faltan ${mmss((pa.end-lastT)/1000)} de registro`]],impact:'El volumen final y la caída de presión al parar el bombeo, que se usa para leer el cierre de la etapa.',claim:`${L}: el registro termina a las ${hms(lastT)} y el parte indica fin de bombeo a las ${hms(pa.end)}. Enviar el registro completo, incluido el cierre.`,spans:[[lastT,pa.end]]});
+    if(!clockIssue&&pa.end&&lastT!=null&&pa.end-lastT>T.cutS*1000)add(2,'warn','falta el final','el registro se corta antes del final',`El archivo termina ${mmss((pa.end-lastT)/1000)} antes de que termine el bombeo según el parte.`,'Falta el final de la etapa, que es el que muestra cómo cerró.',`Pedile a ${P} el registro completo, con el cierre.`,[['Lo que dice el archivo',`Último registro a las ${hms(lastT)}`],['Contra qué se comparó',`Parte: fin de bombeo a las ${hms(pa.end)}`],['Conclusión',`Faltan ${mmss((pa.end-lastT)/1000)} de registro`]],'El volumen final y la caída de presión al parar el bombeo, que se usa para leer el cierre de la etapa.',`${L}: el registro termina a las ${hms(lastT)} y el parte indica fin de bombeo a las ${hms(pa.end)}. Enviar el registro completo, incluido el cierre.`,[[lastT,pa.end]]);
     if(pa.vol>0&&vol>0){const r=vol/pa.vol,u=[[BBL,1/BBL],[1/BBL,BBL]].find(([x])=>Math.abs(r/x-1)<.06);
-      if(u)F.push({rule:1,level:'bad',title:'el volumen no cierra por la unidad del caudal',ev:[['Lo que dice el archivo',`Volumen calculado: ${nf(vol,0)} m³`],['Contra qué se comparó',`Parte: ${nf(pa.vol,0)} m³`],['Conclusión',`Factor ${nf(r>1?r:1/r,2)}: la relación entre barril y m³`]],impact:'El volumen y la arena de la etapa, y lo que se certifica.',claim:`${L}: el volumen calculado (${nf(vol,0)} m³) no coincide con el parte (${nf(pa.vol,0)} m³). La diferencia coincide con la relación entre barriles y m³. Confirmar la unidad del canal ${st.qcol} y reenviar.`,fix:{scale:u[1]},spans:[[start,end]]});
-      else if(Math.abs(r-1)*100>T.volPct)F.push({rule:4,level:'bad',title:'el volumen no coincide con el parte',ev:[['Lo que dice el archivo',`Volumen calculado: ${nf(vol,0)} m³`],['Contra qué se comparó',`Parte: ${nf(pa.vol,0)} m³`],['Conclusión',`${nf((r-1)*100,1)}% de diferencia (tolerancia ${T.volPct}%)`]],impact:'El volumen de la etapa y lo que se certifica.',claim:`${L}: el volumen calculado (${nf(vol,0)} m³) difiere ${nf((r-1)*100,1)}% del parte (${nf(pa.vol,0)} m³). Explicar la diferencia o corregir el registro.`,spans:[]})}}
+      if(u)add(1,'bad','unidad equivocada','el volumen no cierra por la unidad del caudal',`El caudal parece estar en otra unidad: con lo que dice el archivo, el volumen da ${nf(vol,0)} m³ y el parte dice ${nf(pa.vol,0)} m³. La diferencia es justo la que hay entre barriles y metros cúbicos.`,'El volumen y la arena de esta etapa dan mal, y eso afecta lo que se paga.',`Pedile a ${P} que confirme la unidad del caudal y reenvíe el archivo.`,[['Lo que dice el archivo',`Volumen calculado: ${nf(vol,0)} m³`],['Contra qué se comparó',`Parte: ${nf(pa.vol,0)} m³`],['Conclusión',`Factor ${nf(r>1?r:1/r,2)}: la relación entre barril y m³`]],'El volumen y la arena de la etapa, y lo que se certifica.',`${L}: el volumen calculado (${nf(vol,0)} m³) no coincide con el parte (${nf(pa.vol,0)} m³). La diferencia coincide con la relación entre barriles y m³. Confirmar la unidad del canal ${st.qcol} y reenviar.`,[[start,end]],{scale:u[1]});
+      else if(Math.abs(r-1)*100>T.volPct)add(4,'bad','volumen distinto','el volumen no coincide con el parte',`El volumen del archivo (${nf(vol,0)} m³) no coincide con el del parte (${nf(pa.vol,0)} m³): ${nf(Math.abs(r-1)*100,0)}% de diferencia.`,'No se sabe cuál de los dos es el correcto, y el volumen se usa para certificar.',`Pedile a ${P} que explique la diferencia.`,[['Lo que dice el archivo',`Volumen calculado: ${nf(vol,0)} m³`],['Contra qué se comparó',`Parte: ${nf(pa.vol,0)} m³`],['Conclusión',`${nf((r-1)*100,1)}% de diferencia (tolerancia ${T.volPct}%)`]],'El volumen de la etapa y lo que se certifica.',`${L}: el volumen calculado (${nf(vol,0)} m³) difiere ${nf((r-1)*100,1)}% del parte (${nf(pa.vol,0)} m³). Explicar la diferencia o corregir el registro.`)}}
   const score=Math.max(0,100-F.reduce((a,f)=>a+PEN[f.level],0)),kind=F.some(f=>f.level==='bad')?'bad':F.length?'warn':'ok';
   return{key:st.key,well:st.well,n,provider:P,rows,vol,sand,start,end,F,score,kind,pa,k};
 }
-const wells=()=>[...new Set(Object.values(S.stages||{}).map(s=>s.well))];
-const label=s=>wells().length>1?`${s.well} · etapa ${s.n}`:`Etapa ${s.n}`;
+const wells=()=>[...new Set(Object.values(S.stages||{}).map(s=>s.well))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
+const label=s=>wells().length>1?`${s.well}, etapa ${s.n}`:`Etapa ${s.n}`;
 function runAll(){S.stages=buildStages();S.res={};for(const st of Object.values(S.stages))S.res[st.key]=analyze(st)}
 function stagesSorted(){return Object.values(S.res||{}).sort((a,b)=>a.well.localeCompare(b.well,'es',{numeric:true})||a.n-b.n)}
-function validate(){runAll();const st=stagesSorted();if(!st.length){S.res=null;S.msg='No se encontraron etapas. Revisá los avisos de cada archivo.';render();return}S.sel=(st.find(s=>s.kind==='bad')??st[0]).key;S.fixOn=false;saveSession();go('radio')}
+function validate(){runAll();const st=stagesSorted();if(!st.length){S.res=null;S.msg='No encontramos etapas en los archivos. Revisá las dudas de cada archivo.';go('dudas');return}S.sel=(st.find(s=>s.kind==='bad')??st[0]).key;S.fixOn=false;saveSession();go('radio')}
+function next(){for(const f of S.files)confirmIfClear(f);if(allDoubts().length)go('dudas');else validate()}
 
-/* ---------- Persistencia (solo en este navegador) ---------- */
+/* ---------- Guardado (solo en este navegador) ---------- */
 function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('etapacierta',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
 async function idbSet(k,v){try{const db=await idb();await new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}catch{}}
 async function idbGet(k){try{const db=await idb();return await new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}catch{return null}}
 function saveSession(){if(!S.raw.length)return;for(const f of S.files)Object.assign(f.raw,{well:f.well,stage:f.stage,provider:f.provider});idbSet('pad',{savedAt:Date.now(),raw:S.raw,observed:S.observed})}
 
-/* ---------- Exportes ---------- */
-async function saveFile(name,text){if(!downloads){S.msg='Esta vista no permite descargar archivos.';render();return}
-  try{await downloads.save({filename:name,data:new Blob(['﻿'+text],{type:'text/csv'})})}catch{S.msg='La descarga fue cancelada o no está disponible.';render()}}
-function exportSummary(){const H=['pozo','etapa','empresa','inicio','fin','duracion_min','volumen_m3','arena_t','caudal_prom_bbl_min','presion_prom_psi','presion_max_psi','conc_max_lb_gal','indice','estado','observaciones'];
-  const st={ok:'confiable',warn:'revisar',bad:'no usar'},f=(x,d)=>x==null||!isFinite(x)?'':x.toFixed(d);
-  return toCSV([H,...stagesSorted().map(s=>[s.well,s.n,s.provider,s.start?fa(s.start):'',s.end?fa(s.end):'',f(s.k.dur,1),f(s.vol,1),f(s.sand,2),f(s.k.qAvg,1),f(s.k.pAvg,0),f(s.k.pMax,0),f(s.k.cMax,2),s.score,st[s.kind],s.F.map(x=>x.title).join('; ')])])}
+/* ---------- Descargas ---------- */
+async function saveFile(name,text){if(!downloads){S.msg='Desde acá no se pueden descargar archivos.';render();return}
+  try{await downloads.save({filename:name,data:new Blob(['﻿'+text],{type:'text/csv'})})}catch{S.msg='La descarga se canceló o no está disponible.';render()}}
+function exportSummary(){const H=['pozo','etapa','empresa','estado','inicio','fin','duracion_min','volumen_m3','arena_t','caudal_prom_bbl_min','presion_prom_psi','presion_max_psi','conc_max_lb_gal','indice','observaciones'];
+  const f=(x,d)=>x==null||!isFinite(x)?'':x.toFixed(d);
+  return toCSV([H,...stagesSorted().map(s=>[s.well,s.n,s.provider,SW[s.kind],s.start?fa(s.start):'',s.end?fa(s.end):'',f(s.k.dur,1),f(s.vol,1),f(s.sand,2),f(s.k.qAvg,1),f(s.k.pAvg,0),f(s.k.pMax,0),f(s.k.cMax,2),s.score,s.F.map(x=>x.title).join('; ')])])}
 function exportStage(s){return toCSV([['fecha_hora','pozo','etapa','presion_psi','caudal_bbl_min','conc_lb_gal'],...S.stages[s.key].rows.map(r=>[fa(r.t),s.well,s.n,r.p?.toFixed(1)??'',r.q?.toFixed(3)??'',r.c?.toFixed(3)??''])])}
 
-/* ---------- Pantallas ---------- */
-const TABS=[['carga','1. Carga'],['mapeo','2. Mapeo'],['radio','3. Radiografía'],['inv','4. Investigación'],['conc','5. Conciliación'],['recl','6. Reclamos']];
-function go(s){S.screen=s;S.msg='';render();window.scrollTo(0,0)}
-const msgBox=()=>S.msg?`<div class="card warn" role="status">${esc(S.msg)}</div>`:'';
-function vCarga(){
-  const np=Object.keys(S.partes).length,nc=Object.keys(S.certs).length,has=S.files.length||np||nc;
-  return`<section style="display:flex;flex-direction:column;gap:14px;padding-top:12px">
-  <div style="color:var(--lime);font-weight:600">Para el ingeniero de completación</div>
-  <h1 style="max-width:880px">Antes de aprobar una etapa, verificá que lo certificado sea lo que se bombeó.</h1>
-  <p class="mut" style="margin:0;font-size:18px;max-width:780px">Primero comprobamos que el dato sea confiable. Después lo cruzamos con el parte y el certificado. Sin instalar nada en la locación.</p></section>
-  <div class="grid">${[['1. Confiar','¿Puedo usar esta etapa?','Reglas de reloj, unidades, continuidad, sensores y totales, con umbrales que ajustás vos.'],['2. Conciliar','¿Coincide lo certificado?','Archivo de bombeo contra parte contra certificado, etapa por etapa.'],['3. Reclamar','¿Qué le pido a cada empresa?','Un mensaje por empresa con los números, y seguimiento de qué se resolvió.']].map(([a,b,c])=>`<div class="card"><div style="color:var(--lime);font-weight:600">${a}</div><div style="font-size:19px;font-weight:600;margin:6px 0">${b}</div><div class="mut">${c}</div></div>`).join('')}</div>
-  ${!has&&S.saved?`<div class="card row" style="justify-content:space-between"><div><div style="font-weight:600">Retomar el último pad</div><div class="mut small">${S.saved.raw.length} archivos · guardado el ${new Date(S.saved.savedAt).toLocaleString('es-AR')}</div></div><button class="btn pri" data-act="resume">Retomar</button></div>`:''}
-  <div class="drop" id="drop"><div style="font-size:20px;font-weight:600">Arrastrá acá los archivos de bombeo, partes y certificados</div>
-  <div class="mut">CSV o Excel, de cualquier empresa de servicio, uno por etapa o todo el pad junto. Los archivos se leen y se guardan solo en este navegador.</div>
-  <div class="row" style="justify-content:center"><button class="btn" data-act="pick">Elegir archivos</button><button class="btn pri" data-act="sample">Cargar pad de ejemplo</button>${downloads?'<button class="btn" data-act="dl">Descargar CSV de ejemplo</button>':''}</div></div>
-  ${msgBox()}
-  ${has?`<div class="card"><div style="font-weight:600;margin-bottom:8px">Archivos cargados</div>
-  ${S.files.map(f=>`<div class="row" style="justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)"><span>${esc(f.name)} <span class="mut small">· ${f.rows.length.toLocaleString('es-AR')} filas · ${esc(f.provider)}</span></span><span class="chip ${f.known?'ok':'warn'}">${f.known?'✓ Formato conocido':'! Formato nuevo'}</span></div>`).join('')}
-  <div class="row" style="justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)"><span>Partes de etapa</span><span class="chip ${np?'ok':'warn'}">${np?`✓ ${np} etapas`:'! Faltan'}</span></div>
-  <div class="row" style="justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)"><span>Certificados de servicio</span><span class="chip ${nc?'ok':'warn'}">${nc?`✓ ${nc} etapas`:'! Faltan'}</span></div>
-  <div class="row" style="margin-top:12px"><button class="btn pri" data-act="go" data-to="mapeo" ${S.files.length?'':'disabled'}>Continuar al mapeo</button><button class="btn" data-act="clear">Vaciar</button></div></div>`:''}
-  <details class="card"><summary>Qué formatos acepta</summary><div style="color:var(--soft)"><p>Archivos de bombeo: una fila por instante, con fecha y hora, caudal y, si los hay, presión, concentración de arena, etapa y pozo. Si el archivo es de una sola etapa y no tiene columna de etapa, la toma del nombre (por ejemplo, "Etapa 7") o te la pide. Detecta separador coma, punto y coma o tabulación, decimales con coma, filas de título arriba del encabezado y una fila de unidades debajo. Fechas como 2026-12-09 08:00:00 o 09/12/2026 08:00:00.</p><p>Parte de etapa: columnas de etapa, inicio, fin, volumen (m³ o bbl) y arena (t, kg o lb); pozo es opcional. Certificado: etapa, arena y volumen.</p></div></details>
-  <p class="mut small">El pad de ejemplo es simulado y trae errores puestos a propósito.</p>`;
-}
-function vMapeo(){
-  const all=S.files.every(f=>f.confirmed);
-  return`<h1>La IA propone y explica. Vos confirmás.</h1>
-  <p class="mut" style="margin:0">Nada se valida hasta que confirmes cada formato. El formato confirmado se recuerda para la próxima carga.</p>${msgBox()}
-  ${S.files.map((f,i)=>{const noStage=!f.map.some(m=>m.field==='stage');return`<section class="card">
-    <div class="row" style="justify-content:space-between"><div><div style="font-size:19px;font-weight:600">${esc(f.provider)}</div><div class="mut small">${esc(f.name)}</div></div>
-    <span class="chip ${f.known?'ok':'warn'}">${f.known?'✓ Formato conocido':'! Formato nuevo'}</span></div>
-    <div class="row" style="margin:12px 0"><label>Empresa <input data-meta="provider" data-f="${i}" value="${esc(f.provider)}" style="width:200px"></label>
-    ${f.map.some(m=>m.field==='well')?'':`<label>Pozo <input data-meta="well" data-f="${i}" value="${esc(f.well)}" style="width:140px"></label>`}
-    ${noStage?`<label>Etapa del archivo <input data-meta="stage" data-f="${i}" type="number" min="1" value="${f.stage??''}" style="width:100px" placeholder="—"></label>`:''}</div>
-    ${f.map.map((m,k)=>`<div class="mapr"><div><div style="font-family:monospace;font-size:16px">${esc(f.headers[k])}</div><div class="mut small">${esc(f.rows.slice(0,2).map(r=>r[k]).join(' · '))}</div></div>
-      <label><span class="mut small">Canal</span><br><select data-f="${i}" data-k="${k}" data-w="field">${Object.entries(FIELDS).map(([v,l])=>`<option value="${v}" ${v===m.field?'selected':''}>${l}</option>`).join('')}</select></label>
-      <label><span class="mut small">Unidad</span><br><select data-f="${i}" data-k="${k}" data-w="unit">${UNITS[m.field].map(u=>`<option ${u===m.unit?'selected':''}>${u}</option>`).join('')}</select></label>
-      <div class="small" style="color:var(--soft)">${m.ai?'<span class="chip" style="color:var(--lime)">IA</span> ':''}${esc(m.why)}</div>
-      <div class="${m.conf==='alta'?'ok':m.conf==='media'?'warn':'bad'}" style="font-weight:600">${m.conf==='alta'?'✓ Alta':m.conf==='media'?'! Confirmar':'✕ Baja'}</div></div>`).join('')}
-    ${f.err?`<div class="bad" style="margin-top:8px">${esc(f.err)}</div>`:''}
-    <div class="row" style="margin-top:12px">${f.confirmed?'<span class="ok" style="font-weight:600">✓ Formato confirmado</span>':`<button class="btn pri" data-act="confirm" data-i="${i}">Confirmar formato</button>`}
-    ${sampleFn?`<button class="btn" data-act="ai" data-i="${i}" ${S.busy[i]?'disabled':''}>${S.busy[i]?'La IA está revisando…':'Revisar con IA'}</button>`:''}</div></section>`}).join('')}
-  <div class="row"><button class="btn pri" data-act="validate" ${all&&S.files.length?'':'disabled'}>Validar etapas</button><span class="mut">${all?'Todo confirmado.':'Confirmá cada formato para seguir.'}</span></div>`;
-}
-function strip(list,sel){return`<div class="scroll"><div class="strip" style="grid-template-columns:repeat(${list.length},minmax(48px,1fr))">${list.map(s=>`<button class="stg ${sel===s.key?'sel':''}" style="background:${COL[s.kind]}" data-act="open" data-key="${esc(s.key)}" aria-label="${esc(label(s))}, índice ${s.score}"><span class="small">E${s.n}</span><span style="font-size:22px;font-weight:600">${s.score}</span><span style="font-weight:600">${MARK[s.kind]}</span></button>`).join('')}</div>
-  <div class="row mut small" style="justify-content:space-between;min-width:640px;padding-top:8px"><span>Punta (etapa 1)</span><span>✓ confiable · ! revisar · ✕ no usar</span><span>Talón</span></div></div>`}
-const byWell=()=>wells().sort((a,b)=>a.localeCompare(b,'es',{numeric:true})).map(w=>[w,stagesSorted().filter(s=>s.well===w)]);
-function vRadio(){
-  const st=stagesSorted(),multi=wells().length>1,by=k=>st.filter(s=>s.kind===k).map(s=>multi?`${s.well} E${s.n}`:s.n),pad=Math.round(st.reduce((a,s)=>a+s.score,0)/st.length);
-  const box=(k,t,l)=>`<div style="border:1px solid ${COL[k]};border-radius:14px;padding:14px 18px"><div style="color:${COL[k]};font-weight:600">${t}</div><div>${l.length?esc(l.join(', ')):'Ninguna'}</div></div>`;
-  return`<div class="row" style="justify-content:space-between;align-items:flex-end"><div><h1>Radiografía del pad</h1><div class="mut">${st.length} etapas en ${wells().length} pozo${multi?'s':''}. Tocá una etapa para investigar.</div></div>
-  <div style="text-align:right"><div class="big" style="color:var(--lime)">${pad}</div><div class="mut small">índice de confianza promedio</div></div></div>
-  <div class="grid">${box('ok',`✓ Podés usar ${by('ok').length}`,by('ok'))}${box('warn','! Verificá antes de usar',by('warn'))}${box('bad','✕ No uses todavía',by('bad'))}</div>
-  <div class="row"><button class="btn pri" data-act="go" data-to="conc">Conciliar certificados</button><button class="btn" data-act="go" data-to="recl">Ver reclamos</button><button class="btn" data-act="exp-sum">Exportar resumen del pad (CSV)</button></div>
-  ${byWell().map(([w,list])=>`<section class="card"><h2 style="margin-bottom:12px">${esc(w)}</h2>${strip(list,S.sel)}
-  <div style="font-weight:600;margin:18px 0 10px">Qué regla falló y dónde</div><div class="scroll"><div style="min-width:760px;display:flex;flex-direction:column;gap:6px">
-  ${RULES.map((name,ri)=>`<div style="display:grid;grid-template-columns:160px repeat(${list.length},minmax(0,1fr));gap:4px;align-items:center"><div style="color:var(--soft)">${name}</div>${list.map(s=>{const f=s.F.filter(x=>x.rule===ri),lv=f.some(x=>x.level==='bad')?'bad':f.length?'warn':null;return lv?`<div class="cell" style="background:${COL[lv]}" title="${esc(f.map(x=>x.title).join(' · '))}">${MARK[lv]}</div>`:'<div class="cell" style="background:var(--card2);color:var(--mut)">·</div>'}).join('')}</div>`).join('')}</div></div></section>`).join('')}
-  ${vUmbrales()}`;
-}
-function vUmbrales(){return`<details class="card"><summary>Reglas y umbrales (editables)</summary>
-  <p style="color:var(--soft)">Cada etapa arranca en 100. Cada advertencia (!) resta ${PEN.warn} y cada falla grave (✕) resta ${PEN.bad}. Advertencias: reloj corrido u otro huso horario, hueco de presión, presión congelada, registro cortado al final, horas repetidas, falta de parte. Fallas graves: volumen fuera de tolerancia, factor de unidad barril/m³, presión en cero con bombeo, valores fuera de rango físico. Ajustá los umbrales a los criterios de tu equipo; se guardan en este navegador.</p>
-  <div class="grid">${T_LABELS.map(([k,l,u])=>`<label class="small" style="display:flex;flex-direction:column;gap:6px">${l} (${u})<input type="number" min="0" step="any" data-t="${k}" value="${S.T[k]}"></label>`).join('')}</div>
-  <div class="row" style="margin-top:12px"><button class="btn" data-act="t-reset">Volver a los valores sugeridos</button></div></details>`}
-function vInv(){
-  const st=S.stages[S.sel],base=S.res[S.sel],fix=Object.assign({},...base.F.filter(f=>f.fix).map(f=>f.fix)),canFix=Object.keys(fix).length>0,cur=S.fixOn&&canFix?analyze(st,fix):base;
-  const claims=base.F.map(f=>f.claim).join('\n\n'),k=base.k;
-  return`<div class="row"><button class="btn" data-act="go" data-to="radio">Volver a la radiografía</button></div>
-  ${byWell().map(([w,list])=>`<div class="card">${wells().length>1?`<div style="font-weight:600;margin-bottom:8px">${esc(w)}</div>`:''}${strip(list,S.sel)}</div>`).join('')}
-  <h1>${esc(label(base))}: ${base.F.length?esc(base.F.map(f=>f.title).join(' · ')):'todo coincide'}</h1>
-  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${[['Empresa',esc(base.provider)],['Bombeo',k.dur!=null?nf(k.dur,0)+' min':'—'],['Volumen',nf(base.vol,0)+' m³'],['Arena',nf(base.sand,1)+' t'],['Caudal promedio',nf(k.qAvg,1)+' bbl/min'],['Presión promedio',nf(k.pAvg,0)+' psi'],['Presión máxima',nf(k.pMax,0)+' psi'],['Concentración máx.',nf(k.cMax,2)+' lb/gal']].map(([l,v])=>`<div class="kpi"><span class="mut small">${l}</span><b>${v}</b></div>`).join('')}</div>
-  ${base.F.map(f=>`<div class="card" style="border:1px solid ${COL[f.level]}"><div style="color:${COL[f.level]};font-weight:600;margin-bottom:10px">${MARK[f.level]} ${esc(f.title)} · ${RULES[f.rule]}</div><div class="grid">${f.ev.map(([l,v])=>`<div class="ev"><div class="mut small">${l}</div><div style="padding-top:4px">${esc(v)}</div></div>`).join('')}</div><div style="margin-top:10px"><b>Qué afecta si pasa sin verse:</b> ${esc(f.impact)}</div></div>`).join('')||'<div class="card ok">✓ La etapa pasó todas las reglas. Reloj, unidades, continuidad, sensores y totales coinciden con el parte.</div>'}
-  <div class="row" style="align-items:stretch">
-  <section class="card" style="flex:1 1 560px"><div class="fig" id="fig"></div><div class="mut small">Línea continua: presión (psi) · Trazos: caudal (bbl/min) · Franja ámbar: tramo observado · Líneas verticales: inicio y fin según el parte</div>
-  <div class="row" style="margin-top:10px"><button class="btn" data-act="exp-stage">Exportar etapa normalizada (CSV)</button></div></section>
-  <section style="flex:1 1 300px;display:flex;flex-direction:column;gap:14px">
-    <div class="card"><div style="font-weight:600">Simulador de corrección</div><div class="big" style="color:var(--lime);margin:8px 0">${cur.score}</div>
-    <div style="color:var(--soft)">${canFix?(S.fixOn?`Con la corrección: volumen ${nf(cur.vol,0)} m³${base.pa?.vol?` (parte: ${nf(base.pa.vol,0)} m³)`:''}. El archivo original no se modifica.`:'Índice actual. Probá la corrección antes de pedirla.'):base.F.length?'No se puede corregir sin el dato real. La herramienta no inventa valores.':'No hay nada que corregir.'}</div>
-    ${canFix?`<button class="btn" style="margin-top:10px;border-color:var(--lime);color:var(--lime)" data-act="fix">${S.fixOn?'Ver original':'Simular corrección'}</button>`:''}</div>
-    <div class="card"><div style="font-weight:600;margin-bottom:8px">${base.F.length?'Reclamo redactado':'Sin reclamos'}</div>
-    ${base.F.length?`<textarea id="claim" aria-label="Reclamo">${esc(claims)}</textarea><div class="row" style="margin-top:10px"><button class="btn pri" data-act="copy" data-src="claim">Copiar</button><button class="btn" data-act="go" data-to="recl">Ver reclamos de ${esc(base.provider)}</button></div>`:'<div class="mut">No hace falta reclamar nada.</div>'}</div>
-  </section></div>`;
-}
+/* ---------- Reclamos y arena ---------- */
 function concRows(){return stagesSorted().map(s=>{const c=certOf(s),p=s.pa;
   if(!c||c.sand==null)return{s,p,res:'Sin certificado',k:'warn'};
-  if(s.kind==='bad')return{s,c,p,res:'Falta dato confiable',k:'warn',note:1};
+  if(s.kind==='bad')return{s,c,p,res:'Falta un dato confiable',k:'warn',note:1};
   const d=c.sand-s.sand,pct=s.sand?d/s.sand*100:0;
-  return Math.abs(pct)<=S.T.tol?{s,c,p,d,pct,res:'✓ Coincide',k:'ok'}:{s,c,p,d,pct,res:d>0?'✕ Observar':'! Certificado menor',k:d>0?'bad':'warn',obs:d>0}})}
+  return Math.abs(pct)<=S.T.tol?{s,c,p,d,pct,res:'✓ Coincide',k:'ok'}:{s,c,p,d,pct,res:d>0?'✕ Se cobró de más':'! Se cobró de menos',k:d>0?'bad':'warn',obs:d>0}})}
 const concText=r=>`${label(r.s)}: se certificaron ${nf(r.c.sand,1)} t de arena y el registro de bombeo respalda ${nf(r.s.sand,1)} t (${nf(r.d,1)} t de diferencia, ${nf(r.pct,1)}%). El parte informa ${nf(r.p?.sand,1)} t. Se observa el certificado hasta aclarar la diferencia.`;
-function vConc(){
-  const R=concRows(),obs=R.filter(r=>r.obs),tot=obs.reduce((a,r)=>a+r.d,0);
-  return`<h1>Conciliación antes de certificar</h1>
-  <div class="row"><span class="mut">Arena por etapa, en toneladas. Tolerancia:</span><label class="row" style="gap:6px"><input type="number" min="0" max="20" step="0.5" data-t="tol" value="${S.T.tol}" style="width:90px" aria-label="Tolerancia en porcentaje">%</label></div>
-  <div class="row" style="align-items:flex-start">
-  <section class="card scroll" style="flex:1 1 640px;padding:10px 16px"><table><thead><tr><th>Etapa</th><th>Empresa</th><th class="n">Bombeo</th><th class="n">Parte</th><th class="n">Certificado</th><th class="n">Diferencia</th><th>Resultado</th><th></th></tr></thead><tbody>
-  ${R.map(r=>`<tr style="${r.obs?'background:var(--badbg)':''}"><td>${esc(label(r.s))}</td><td>${esc(r.s.provider)}</td><td class="n">${r.s.kind==='bad'?'—':nf(r.s.sand,1)}</td><td class="n">${nf(r.p?.sand,1)}</td><td class="n">${nf(r.c?.sand,1)}</td><td class="n">${r.d==null?'—':(r.d>0?'+':'')+nf(r.d,1)}</td><td class="${r.k}" style="font-weight:600">${r.res}</td><td>${r.obs?`<button class="btn" data-act="obs" data-key="${esc(r.s.key)}">${S.observed[r.s.key]?'✓ Observado':'Observar'}</button>`:''}</td></tr>`).join('')}</tbody></table></section>
-  <section style="flex:1 1 300px;display:flex;flex-direction:column;gap:14px">
-  <div class="card" style="${obs.length?'background:var(--badbg);border:1px solid var(--bad)':''}"><div style="font-weight:600">${obs.length?`${obs.length} etapa${obs.length>1?'s':''} para revisar antes de aprobar`:'Nada para observar'}</div><div class="big" style="color:${obs.length?'var(--bad)':'var(--ok)'};margin:8px 0">${nf(tot,1)} t</div><div>certificadas que el registro de bombeo no respalda.</div>${obs.length?'<div class="mut small" style="margin-top:8px">Las que marques como observadas pasan a la pantalla de reclamos.</div>':''}</div>
-  ${R.some(r=>r.note)?`<div class="card" style="color:var(--soft)">${R.filter(r=>r.note).map(r=>esc(label(r.s))).join(', ')}: no se concilian porque el dato de bombeo no es confiable. Primero hay que corregirlo.</div>`:''}
-  </section></div>
-  <p class="mut small">La masa de arena se calcula integrando caudal por concentración. Es una aproximación: validala contra el método de certificación de cada contrato.</p>`;
-}
 function claimItems(){const out=[];
   for(const s of stagesSorted())for(const f of s.F)out.push({id:`${s.key}|${f.rule}|${f.title.replace(/[\d+\-]+/g,'#')}`,prov:s.provider,lab:label(s),text:f.claim,level:f.level});
   for(const r of concRows())if(r.obs&&S.observed[r.s.key])out.push({id:`${r.s.key}|conc`,prov:r.s.provider,lab:label(r.s),text:concText(r),level:'bad'});
   return out}
+const stOf=i=>S.status[i.id]||'pendiente';
+
+/* ---------- Pantallas ---------- */
+const TABS=[['carga','Archivos'],['dudas','Dudas'],['radio','Resultado'],['inv','Etapa'],['conc','Arena'],['recl','Mensajes']];
+function go(s){S.screen=s;if(s!=='dudas')S.msg='';render();window.scrollTo(0,0)}
+const msgBox=()=>S.msg?`<div class="msg" role="status">${esc(S.msg)}</div>`:'';
+const techNote=()=>S.tech?'':`<p class="mut" style="font-size:.95rem">¿Sos ingeniero? <button class="btn sm" data-act="tech">Activá el modo técnico</button> para ver los criterios, los indicadores y el detalle de cada regla.</p>`;
+
+function vGloss(){return S.gloss?`<section class="card" aria-label="Glosario"><div class="row" style="justify-content:space-between"><h2>¿Qué significa?</h2><button class="btn sm" data-act="gloss">Cerrar</button></div>
+  <div class="grid" style="margin-top:1rem">${GLOSS.map(([t,d])=>`<div><div style="font-weight:600">${t}</div><p style="color:var(--soft)">${d}</p></div>`).join('')}</div></section>`:''}
+
+function vCarga(){
+  const np=Object.keys(S.partes).length,nc=Object.keys(S.certs).length,nb=S.files.length,has=nb||np||nc;
+  const slot=(done,t,d,ok)=>`<div class="slot ${done?'done':''}"><div class="row" style="justify-content:space-between"><h3>${t}</h3><span class="pill ${done?'ok':''}">${done?'✓ '+ok:'Falta'}</span></div><p style="color:var(--soft)">${d}</p></div>`;
+  return`<section style="display:flex;flex-direction:column;gap:1.1rem;padding-top:1rem">
+  <div class="eyebrow">Control de datos de fractura · Vaca Muerta</div>
+  <h1 style="max-width:58rem">Antes de aprobar una etapa, comprobá que lo <span class="hl">cobrado</span> sea lo que se bombeó.</h1>
+  <p class="lead">Subí los archivos que te mandan las empresas de servicio. En segundos te decimos qué etapas podés usar, cuáles revisar y qué reclamarle a cada empresa.</p></section>
+  <div class="steps"><div><b>01</b><span>Subí los archivos de la etapa</span></div><div><b>02</b><span>Mirá el resultado, etapa por etapa</span></div><div><b>03</b><span>Mandá los reclamos ya redactados</span></div></div>
+  ${!has&&S.saved?`<div class="card row" style="justify-content:space-between"><div><h3>Seguí donde lo dejaste</h3><p class="mut">${S.saved.raw.length} archivos guardados el ${new Date(S.saved.savedAt).toLocaleString('es-AR')}</p></div><button class="btn pri" data-act="resume">Retomar</button></div>`:''}
+  <div class="slots">${slot(nb,'Registro de bombeo','Lo que grabó el equipo de fractura, segundo a segundo: presión, caudal y arena.',`${nb} archivo${nb>1?'s':''}`)}${slot(np,'Parte de la etapa','Lo que informó la empresa: hora de inicio y fin, volumen y arena.',`${np} etapa${np>1?'s':''}`)}${slot(nc,'Certificado','Lo que la empresa cobra por cada etapa.',`${nc} etapa${nc>1?'s':''}`)}</div>
+  <div class="drop" id="drop"><h3>Arrastrá los archivos acá</h3>
+  <p class="mut">CSV o Excel, de cualquier empresa. Pueden ir todos juntos: nosotros nos damos cuenta de qué es cada uno. Tus archivos no salen de este navegador.</p>
+  <div class="row" style="justify-content:center"><button class="btn" data-act="pick">Elegir archivos</button><button class="btn ${has?'':'pri'}" data-act="sample">Probar con un ejemplo</button>${downloads?'<button class="btn" data-act="dl">Descargar el ejemplo</button>':''}</div></div>
+  ${msgBox()}
+  ${has?`<div class="row" style="justify-content:space-between"><button class="btn pri" data-act="next" ${nb?'':'disabled'}>${nb?'Ver el resultado →':'Falta el registro de bombeo'}</button><button class="btn sm" data-act="clear">Empezar de nuevo</button></div>
+  <details class="card"><summary>Archivos que subiste (${S.raw.length})</summary><div style="margin-top:.6rem">${S.files.map(f=>`<div class="row" style="justify-content:space-between;padding:.55rem 0;border-top:1px solid var(--line)"><span>${esc(f.name)} <span class="mut">· ${esc(f.provider)} · ${f.rows.length.toLocaleString('es-AR')} filas</span></span><span class="pill">${f.known?'Formato conocido':'Formato nuevo'}</span></div>`).join('')}${S.raw.filter(r=>!S.files.some(f=>f.name===r.name)).map(r=>`<div style="padding:.55rem 0;border-top:1px solid var(--line)">${esc(r.name)}</div>`).join('')}</div></details>`:''}
+  <details class="card"><summary>¿Qué archivos sirven?</summary><div style="color:var(--soft);display:flex;flex-direction:column;gap:.6rem;margin-top:.6rem"><p><b>Registro de bombeo:</b> una fila por momento, con fecha y hora, caudal y, si los tiene, presión, arena, etapa y pozo. Si es de una sola etapa, la tomamos del nombre del archivo (por ejemplo, "Etapa 7") o te la preguntamos.</p><p><b>Parte de etapa:</b> columnas de etapa, inicio, fin, volumen y arena. <b>Certificado:</b> etapa, arena y volumen.</p><p>Aceptamos comas o punto y coma, decimales con coma, títulos arriba de la tabla y una fila de unidades.</p></div></details>`;
+}
+
+function vDudas(){
+  const D=allDoubts(),n=D.length;
+  const card=d=>{const f=d.f,i=d.i,who=`<div class="eyebrow">${esc(f.provider)} · ${esc(f.name)}</div>`;
+    if(d.type==='unit'){const m=f.map[d.k],nz=f.rows.map(r=>r[d.k]).filter(v=>(num(v)??0)>1),sm=[0,.5,.9].map(p=>nz[Math.floor(p*(nz.length-1))]).filter(v=>v!=null).join(', ')||f.rows.slice(0,3).map(r=>r[d.k]).join(', ');
+      return`<div class="q">${who}<h3>En la columna «${esc(f.headers[d.k])}» vemos valores como ${esc(sm)}. ¿Es ${FQ[m.field]} en ${UW[m.unit]}?</h3><p style="color:var(--soft)">${m.ai?'<span class="pill">IA</span> ':''}${esc(m.why)}</p>
+      <div class="row">${UNITS[m.field].map(u=>`<button class="btn ${u===m.unit?'pri':''}" data-act="ans" data-i="${i}" data-k="${d.k}" data-u="${esc(u)}">${u===m.unit?'Sí, en '+UW[u]:'No, en '+UW[u]}</button>`).join('')}<button class="btn sm" data-act="ans-skip" data-i="${i}" data-k="${d.k}">No es ${FQ[m.field]}</button></div></div>`}
+    if(d.type==='time')return`<div class="q">${who}<h3>No pudimos leer las fechas de la columna «${esc(f.headers[d.k])}».</h3><p style="color:var(--soft)">Vemos valores como ${esc(f.rows.slice(0,2).map(r=>r[d.k]).join(', '))}. Guardá el archivo con fechas como 2026-12-09 08:00:00 o 09/12/2026 08:00:00 y volvé a subirlo.</p><div class="row"><button class="btn sm" data-act="pick">Subir el archivo corregido</button></div></div>`;
+    if(d.type==='need')return`<div class="q">${who}<h3>¿Qué columna tiene ${d.field==='time'?'la fecha y hora':'el caudal de bombeo'}?</h3><label class="row">Columna <select data-need="${d.field}" data-i="${i}"><option value="">Elegí una</option>${f.headers.map((h,k)=>`<option value="${k}">${esc(h)}</option>`).join('')}</select></label></div>`;
+    return`<div class="q">${who}<h3>¿A qué etapa corresponde este archivo?</h3><p style="color:var(--soft)">El archivo no trae una columna de etapa.</p><label class="row">Etapa <input type="number" min="1" data-meta="stage" data-f="${i}" style="width:7rem" placeholder="Ej.: 7"></label></div>`};
+  return`<div class="eyebrow">Paso 2 de 3</div>
+  <h1>${n?`Tenemos <span class="hl">${n} duda${n>1?'s':''}</span> sobre tus archivos`:'Ya no hay dudas'}</h1>
+  <p class="lead">${n?'Cada empresa arma sus archivos a su manera. Respondé y seguimos: lo que confirmes queda guardado para la próxima vez.':'Todo listo para revisar las etapas.'}</p>
+  ${msgBox()}
+  ${D.map(card).join('')}
+  <div class="row"><button class="btn pri" data-act="validate" ${n?'disabled':''}>Ver el resultado →</button>${n?'<span class="mut">Respondé las dudas para seguir.</span>':''}</div>
+  ${S.files.map((f,i)=>`<details class="card"><summary>Ver todas las columnas de ${esc(f.provider)} <span class="mut">(${esc(f.name)})</span></summary>
+    <div class="row" style="margin:.9rem 0"><label class="row">Empresa <input data-meta="provider" data-f="${i}" value="${esc(f.provider)}" style="width:13rem"></label>${f.map.some(m=>m.field==='well')?'':`<label class="row">Pozo <input data-meta="well" data-f="${i}" value="${esc(f.well)}" style="width:9rem"></label>`}${sampleFn?`<button class="btn sm" data-act="ai" data-i="${i}" ${S.busy[i]?'disabled':''}>${S.busy[i]?'La IA está revisando…':'Pedile a la IA que lo revise'}</button>`:''}</div>
+    <div class="scroll"><table style="min-width:42rem"><thead><tr><th>Columna del archivo</th><th>Qué es</th><th>Unidad</th><th>Por qué</th></tr></thead><tbody>
+    ${f.map.map((m,k)=>`<tr><td><div class="mono">${esc(f.headers[k])}</div><div class="mut" style="font-size:.85rem">${esc(f.rows.slice(0,2).map(r=>r[k]).join(' · '))}</div></td>
+      <td><select aria-label="Qué es ${esc(f.headers[k])}" data-f="${i}" data-k="${k}" data-w="field">${Object.entries(FIELDS).map(([v,l])=>`<option value="${v}" ${v===m.field?'selected':''}>${l}</option>`).join('')}</select></td>
+      <td><select aria-label="Unidad de ${esc(f.headers[k])}" data-f="${i}" data-k="${k}" data-w="unit">${UNITS[m.field].map(u=>`<option ${u===m.unit?'selected':''}>${u}</option>`).join('')}</select></td>
+      <td style="color:var(--soft);font-size:.9rem">${m.ai?'<span class="pill">IA</span> ':''}${esc(m.why)}</td></tr>`).join('')}</tbody></table></div></details>`).join('')}`;
+}
+
+function wellSvg(list){
+  const W=1000,H=330,x0=210,x1=960,y=250,n=list.length,gap=5,sw=(x1-x0-gap*(n-1))/n;
+  const xs=s=>x1-(s.n-1)*(sw+gap)-sw;
+  const sorted=[...list].sort((a,b)=>a.n-b.n);
+  return`<svg class="well" viewBox="0 0 ${W} ${H}" role="group" aria-label="Esquema del pozo: cada bloque es una etapa">
+  <rect x="0" y="0" width="${W}" height="70" fill="#101012"/><rect x="0" y="70" width="${W}" height="80" fill="#131316"/><rect x="0" y="150" width="${W}" height="55" fill="#101012"/><rect x="0" y="205" width="${W}" height="95" fill="rgba(245,181,68,.06)"/><rect x="0" y="300" width="${W}" height="30" fill="#101012"/>
+  <line x1="0" y1="70" x2="${W}" y2="70" stroke="rgba(245,245,244,.25)"/>
+  <text x="${W-16}" y="58" text-anchor="end" font-family="Chivo Mono, ui-monospace, monospace" font-size="13" letter-spacing="2" fill="#8a8a8e">SUPERFICIE</text>
+  <text x="${W-16}" y="294" text-anchor="end" font-family="Chivo Mono, ui-monospace, monospace" font-size="13" letter-spacing="2" fill="#f5b544" opacity=".8">FORMACIÓN VACA MUERTA</text>
+  <rect x="76" y="44" width="28" height="26" rx="3" fill="#212125" stroke="rgba(245,245,244,.35)"/><text x="90" y="34" text-anchor="middle" font-family="Chivo Mono, ui-monospace, monospace" font-size="12" fill="#8a8a8e">CABEZA DE POZO</text>
+  <path d="M90 70V170A80 80 0 0 0 170 ${y}H${x1+12}" fill="none" stroke="#2a2a2f" stroke-width="16" stroke-linecap="round"/>
+  <path d="M90 70V170A80 80 0 0 0 170 ${y}H${x1+12}" fill="none" stroke="rgba(245,245,244,.22)" stroke-width="2"/>
+  <text x="${x0}" y="${y+70}" font-family="Chivo Mono, ui-monospace, monospace" font-size="12" fill="#8a8a8e">TALÓN · última etapa</text><text x="${x1}" y="${y+70}" text-anchor="end" font-family="Chivo Mono, ui-monospace, monospace" font-size="12" fill="#8a8a8e">PUNTA · etapa 1</text>
+  ${sorted.map(s=>{const x=xs(s),c=HEX[s.kind],cx=x+sw/2,sel=S.sel===s.key;return`<g role="button" tabindex="0" data-act="open" data-key="${esc(s.key)}" aria-label="${esc(label(s))}: ${SW[s.kind]}">
+    ${[-.28,0,.28].map(o=>`<line x1="${cx+o*sw}" y1="${y-34}" x2="${cx+o*sw}" y2="${y+34}" stroke="${c}" stroke-opacity=".45" stroke-width="1.5"/>`).join('')}
+    <rect class="seg" x="${x}" y="${y-15}" width="${sw}" height="30" rx="5" fill="${c}" ${sel?'stroke="#f5f5f4" stroke-width="3"':''}/>
+    <text x="${cx}" y="${y+5}" text-anchor="middle" font-family="Chivo Mono, ui-monospace, monospace" font-size="${sw<40?11:13}" font-weight="500" fill="#0a0a0b">${sw<30?s.n:'E'+s.n}</text></g>`}).join('')}
+  </svg>`;
+}
+function strip(list){return`<div class="scroll"><div class="strip" style="grid-template-columns:repeat(${list.length},minmax(3rem,1fr));min-width:${Math.max(20,list.length*3.4)}rem">${list.map(s=>`<button class="stg ${S.sel===s.key?'sel':''}" style="background:${COL[s.kind]}" data-act="open" data-key="${esc(s.key)}" aria-label="${esc(label(s))}: ${SW[s.kind]}"><small>ETAPA</small>${s.n} ${MARK[s.kind]}</button>`).join('')}</div></div>`}
+const byWell=()=>wells().map(w=>[w,stagesSorted().filter(s=>s.well===w)]);
+function summary(){
+  const st=stagesSorted(),N=st.length,c=k=>st.filter(s=>s.kind===k).length,ok=c('ok'),w=c('warn'),b=c('bad');
+  if(ok===N)return`Las ${N} etapas están bien: <span class="hl">podés usarlas todas</span>.`;
+  const parts=[ok&&`${ok} ${ok===1?'está bien':'están bien'}`,w&&`${w} ${w===1?'hay que revisarla':'hay que revisarlas'}`,b&&`<span class="hl">${b} no se ${b===1?'puede':'pueden'} usar todavía</span>`].filter(Boolean);
+  return`De ${N} etapas, ${listWords(parts)}.`;
+}
+function actions(){
+  const A=[],items=claimItems().filter(i=>stOf(i)==='pendiente'),provs=[...new Set(items.map(i=>i.prov))];
+  for(const p of provs.slice(0,2)){const n=new Set(items.filter(i=>i.prov===p).map(i=>i.lab)).size;A.push([`Pedile a ${esc(p)} que corrija ${n} etapa${n>1?'s':''}. El mensaje ya está escrito.`,'go','recl','Ver el mensaje'])}
+  const obs=concRows().filter(r=>r.obs);
+  if(obs.length)A.push([`Revisá la arena de la ${listWords(obs.map(r=>label(r.s).toLowerCase()))} antes de aprobar el certificado: se cobró de más.`,'go','conc','Ver la arena']);
+  const ok=stagesSorted().filter(s=>s.kind==='ok');
+  if(ok.length)A.push([`Las etapas ${listWords(ok.map(s=>wells().length>1?s.well+' '+s.n:String(s.n)))} tienen datos confiables: ya las podés usar para tus análisis.`,'exp-sum','','Descargar el resumen']);
+  return A.slice(0,4);
+}
+function vRadio(){
+  const st=stagesSorted(),by=k=>st.filter(s=>s.kind===k),obs=concRows().filter(r=>r.obs),tot=obs.reduce((a,r)=>a+r.d,0),multi=wells().length>1;
+  const box=(k,l)=>`<div class="state ${k}"><strong>${MARK[k]} ${SW[k]}</strong><p>${l.length?(l.length===1?'Etapa ':'Etapas ')+listWords(l.map(s=>multi?s.well+' '+s.n:String(s.n))):'Ninguna'}</p></div>`;
+  return`<div class="eyebrow">Resultado · ${multi?wells().length+' pozos':esc(wells()[0])} · ${st.length} etapas</div>
+  <h1 style="max-width:60rem">${summary()}</h1>
+  ${obs.length?`<p class="lead">Además, en la ${listWords(obs.map(r=>label(r.s).toLowerCase()))} se certificaron <b class="hl">${nf(tot,0)} t de arena</b> que el registro de bombeo no respalda.</p>`:''}
+  ${byWell().map(([w,list])=>`<section class="card" style="padding:1rem 1rem .6rem">${multi?`<h3 style="margin:0 0 .4rem .3rem">Pozo ${esc(w)}</h3>`:''}<div class="scroll">${wellSvg(list)}</div><p class="mut" style="font-size:.9rem;padding:.2rem .3rem">Así es el pozo por dentro: cada bloque del tramo horizontal es una etapa. Tocá una para ver qué pasó. En el celular, deslizá el dibujo hacia los costados.</p></section>`).join('')}
+  <div class="grid">${box('ok',by('ok'))}${box('warn',by('warn'))}${box('bad',by('bad'))}</div>
+  <section class="card"><h2 style="margin-bottom:.4rem">Qué hacer ahora</h2><div class="acts">${actions().map(([t,act,to,b],i)=>`<div><p><span class="num">0${i+1}</span>${t}</p><button class="btn ${i?'':'pri'}" data-act="${act}" ${to?`data-to="${to}"`:''}>${b}</button></div>`).join('')}</div></section>
+  ${S.tech?vTechRadio():techNote()}`;
+}
+function vTechRadio(){
+  const st=stagesSorted(),pad=Math.round(st.reduce((a,s)=>a+s.score,0)/st.length);
+  return`<section class="card"><div class="row" style="justify-content:space-between"><div><div class="eyebrow">Modo técnico</div><h2>Índice de confianza y reglas</h2></div><div style="text-align:right"><div class="big hl">${pad}</div><div class="mut" style="font-size:.9rem">índice promedio, de 0 a 100</div></div></div>
+  ${byWell().map(([w,list])=>`<div style="margin-top:1.2rem">${wells().length>1?`<div class="eyebrow" style="margin-bottom:.4rem">Pozo ${esc(w)}</div>`:''}<div class="scroll"><div style="min-width:46rem;display:flex;flex-direction:column;gap:.3rem">
+  <div style="display:grid;grid-template-columns:10rem repeat(${list.length},minmax(0,1fr));gap:.3rem" class="mono"><span></span>${list.map(s=>`<span style="text-align:center;font-size:.8rem;color:var(--mut)">E${s.n} · ${s.score}</span>`).join('')}</div>
+  ${RULES.map((name,ri)=>`<div style="display:grid;grid-template-columns:10rem repeat(${list.length},minmax(0,1fr));gap:.3rem;align-items:center"><span style="color:var(--soft);font-size:.92rem">${name}</span>${list.map(s=>{const f=s.F.filter(x=>x.rule===ri),lv=f.some(x=>x.level==='bad')?'bad':f.length?'warn':null;return lv?`<div class="cell" style="background:${COL[lv]}" title="${esc(f.map(x=>x.title).join(' · '))}">${MARK[lv]}</div>`:'<div class="cell" style="background:var(--s2);color:var(--mut)">·</div>'}).join('')}</div>`).join('')}</div></div></div>`).join('')}
+  <details style="margin-top:1.2rem"><summary>Criterios y umbrales (editables)</summary>
+  <p style="color:var(--soft);margin:.6rem 0">Cada etapa arranca en 100. Cada advertencia resta ${PEN.warn} y cada falla grave resta ${PEN.bad}. Advertencias: hora corrida u otro huso horario, falta de presión, presión fija, registro cortado al final, horas repetidas, falta de parte. Fallas graves: volumen fuera del margen, unidad de caudal equivocada, presión en cero con bombeo, valores imposibles. Los umbrales se guardan en este navegador.</p>
+  <div class="grid">${T_LABELS.map(([k,l,u])=>`<label style="display:flex;flex-direction:column;gap:.35rem;font-size:.92rem">${l} (${u})<input type="number" min="0" step="any" data-t="${k}" value="${S.T[k]}"></label>`).join('')}</div>
+  <div class="row" style="margin-top:.9rem"><button class="btn sm" data-act="t-reset">Volver a los valores sugeridos</button></div></details></section>`;
+}
+function vInv(){
+  const st=S.stages[S.sel],base=S.res[S.sel],fix=Object.assign({},...base.F.filter(f=>f.fix).map(f=>f.fix)),canFix=Object.keys(fix).length>0,cur=S.fixOn&&canFix?analyze(st,fix):base,k=base.k;
+  return`<div class="row"><button class="btn sm" data-act="go" data-to="radio">← Volver al resultado</button></div>
+  ${byWell().map(([w,list])=>`<div>${wells().length>1?`<div class="eyebrow" style="margin-bottom:.4rem">Pozo ${esc(w)}</div>`:''}${strip(list)}</div>`).join('')}
+  <div class="eyebrow">${esc(base.well)} · etapa ${base.n} · ${esc(base.provider)}</div>
+  <h1>Etapa ${base.n}: <span class="${base.kind}">${SW[base.kind].toLowerCase()}</span></h1>
+  ${base.F.length?base.F.map(f=>`<section class="card" style="border-color:${COL[f.level]}"><div class="row" style="justify-content:space-between;margin-bottom:.9rem"><span class="pill" style="color:${COL[f.level]}">${MARK[f.level]} ${f.level==='bad'?'Grave':'A revisar'}</span>${S.tech?`<span class="eyebrow">${RULES[f.rule]}</span>`:''}</div>
+    <div class="three"><div><div class="eyebrow">Qué pasó</div><p style="margin-top:.3rem">${esc(f.plain.what)}</p></div><div><div class="eyebrow">Por qué importa</div><p style="margin-top:.3rem">${esc(f.plain.why)}</p></div><div><div class="eyebrow">Qué hacer</div><p style="margin-top:.3rem">${esc(f.plain.todo)}</p></div></div>
+    ${S.tech?`<div class="grid" style="margin-top:1rem">${f.ev.map(([l,v])=>`<div class="kpi"><div class="eyebrow">${l}</div><div style="margin-top:.2rem">${esc(v)}</div></div>`).join('')}</div>`:''}</section>`).join(''):`<section class="card" style="border-color:var(--ok)"><h3 class="ok">✓ Todo coincide</h3><p style="margin-top:.4rem">La hora, las unidades, los datos y los totales de esta etapa están bien. La podés usar.</p></section>`}
+  <div class="row" style="align-items:stretch">
+  <section class="card" style="flex:1 1 34rem"><h3>Cómo se bombeó la etapa</h3><p class="mut" style="font-size:.92rem;margin:.3rem 0 .6rem">Línea verde: presión. Línea ámbar punteada: caudal. Lo marcado en naranja es el problema.</p><div class="fig" id="fig"></div>
+  ${S.tech?`<div class="row" style="margin-top:.6rem"><button class="btn sm" data-act="exp-stage">Descargar la etapa normalizada</button></div>`:''}</section>
+  <section style="flex:1 1 19rem;display:flex;flex-direction:column;gap:1rem">
+    ${canFix?`<div class="card"><h3>¿Se arregla fácil?</h3><p style="color:var(--soft);margin:.4rem 0 .8rem">${S.fixOn?`Con la corrección, la etapa queda como: <b class="${cur.kind}">${SW[cur.kind].toLowerCase()}</b>${base.pa?.vol?` (volumen ${nf(cur.vol,0)} m³, el parte dice ${nf(base.pa.vol,0)} m³)`:''}. El archivo original no se toca.`:'Si el problema es el que creemos, podemos mostrarte cómo quedaría corregido. Igual hay que pedirle el archivo bueno a la empresa.'}</p><button class="btn" data-act="fix">${S.fixOn?'Ver el original':'Probar la corrección'}</button></div>`:''}
+    ${base.F.length?`<div class="card"><h3>Mensaje para ${esc(base.provider)}</h3><textarea id="claim" aria-label="Mensaje" style="margin:.7rem 0">${esc(base.F.map(f=>f.claim).join('\n\n'))}</textarea><div class="row"><button class="btn pri" data-act="copy" data-src="claim">Copiar</button><button class="btn" data-act="go" data-to="recl">Todos los mensajes</button></div></div>`:''}
+    ${S.tech?`<div class="card"><div class="eyebrow" style="margin-bottom:.6rem">Indicadores</div><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem">${[['Bombeo',k.dur!=null?nf(k.dur,0)+' min':'—'],['Volumen',nf(base.vol,0)+' m³'],['Arena',nf(base.sand,1)+' t'],['Caudal prom.',nf(k.qAvg,1)+' bbl/min'],['Presión prom.',nf(k.pAvg,0)+' psi'],['Presión máx.',nf(k.pMax,0)+' psi'],['Conc. máx.',nf(k.cMax,2)+' lb/gal'],['Índice',base.score+' / 100']].map(([l,v])=>`<div class="kpi"><span class="mut" style="font-size:.82rem">${l}</span><b>${v}</b></div>`).join('')}</div></div>`:''}
+  </section></div>
+  ${techNote()}`;
+}
+function vConc(){
+  const R=concRows(),obs=R.filter(r=>r.obs),tot=obs.reduce((a,r)=>a+r.d,0),notes=R.filter(r=>r.note),okN=R.filter(r=>r.k==='ok').length;
+  return`<div class="eyebrow">Arena cobrada</div>
+  <h1 style="max-width:58rem">${obs.length?`Se certificaron <span class="hl">${nf(tot,0)} t de arena</span> que el registro no respalda`:'La arena certificada coincide con lo que se bombeó'}</h1>
+  <p class="lead">Para cada etapa comparamos tres números: lo que muestra el registro de bombeo, lo que dice el parte y lo que figura en el certificado.</p>
+  ${obs.map(r=>`<section class="card" style="border-color:var(--accent)"><div class="row" style="justify-content:space-between"><h2>${esc(label(r.s))} · ${esc(r.s.provider)}</h2><span class="pill bad">✕ Se cobró de más</span></div>
+    <div class="trio" style="margin:1rem 0"><div><span class="mut">Registro de bombeo</span><b>${nf(r.s.sand,0)} t</b></div><div><span class="mut">Parte de la etapa</span><b>${nf(r.p?.sand,0)} t</b></div><div style="background:var(--accent-soft)"><span class="mut">Certificado</span><b class="hl">${nf(r.c.sand,0)} t</b></div></div>
+    <p>Son <b>${nf(r.d,1)} t de más</b> (${nf(r.pct,0)}%). El margen aceptado es ${nf(S.T.tol,1)}%.</p>
+    <div class="row" style="margin-top:.9rem"><button class="btn ${S.observed[r.s.key]?'':'pri'}" data-act="obs" data-key="${esc(r.s.key)}">${S.observed[r.s.key]?'✓ Agregado a los mensajes':'Agregar a los mensajes'}</button>${S.observed[r.s.key]?'<button class="btn" data-act="go" data-to="recl">Ver mensajes</button>':''}</div></section>`).join('')}
+  ${notes.length?`<div class="card"><h3>${notes.length>1?(wells().length>1?listWords(notes.map(r=>label(r.s))):'Las etapas '+listWords(notes.map(r=>String(r.s.n)))):label(notes[0].s)}: todavía no se ${notes.length>1?'pueden':'puede'} comparar</h3><p style="color:var(--soft);margin-top:.3rem">El registro de bombeo tiene un error grave, así que su arena no es confiable. Primero hay que pedir el archivo corregido.</p></div>`:''}
+  <p style="color:var(--soft)">${okN?`${okN} etapa${okN>1?'s':''} coincide${okN>1?'n':''} dentro del margen aceptado.`:''}</p>
+  <label class="row" style="color:var(--soft)">Margen aceptado <input type="number" min="0" max="20" step="0.5" data-t="tol" value="${S.T.tol}" style="width:6rem" aria-label="Margen aceptado en porcentaje">%</label>
+  ${S.tech?`<section class="card scroll"><div class="eyebrow" style="margin-bottom:.4rem">Modo técnico · todas las etapas</div><table style="min-width:44rem"><thead><tr><th>Etapa</th><th>Empresa</th><th class="n">Registro (t)</th><th class="n">Parte (t)</th><th class="n">Certificado (t)</th><th class="n">Diferencia (t)</th><th>Resultado</th></tr></thead><tbody>
+  ${R.map(r=>`<tr><td>${esc(label(r.s))}</td><td>${esc(r.s.provider)}</td><td class="n">${r.s.kind==='bad'?'—':nf(r.s.sand,1)}</td><td class="n">${nf(r.p?.sand,1)}</td><td class="n">${nf(r.c?.sand,1)}</td><td class="n">${r.d==null?'—':(r.d>0?'+':'')+nf(r.d,1)}</td><td class="${r.k}" style="font-weight:600">${r.res}</td></tr>`).join('')}</tbody></table>
+  <p class="mut" style="font-size:.88rem;margin-top:.6rem">La arena del registro se calcula integrando caudal por concentración. Es una aproximación: validala contra el método de certificación de cada contrato.</p></section>`:techNote()}`;
+}
 function vRecl(){
-  const items=claimItems(),provs=[...new Set(items.map(i=>i.prov))],st=i=>S.status[i.id]||'pendiente',cnt=k=>items.filter(i=>st(i)===k).length;
-  return`<h1>Reclamos por empresa</h1>
-  <p class="mut" style="margin:0">Un mensaje por empresa con todo lo pendiente. Marcá cada punto como enviado o resuelto para hacer el seguimiento; queda guardado en este navegador.</p>
-  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">${[['pendiente','Pendientes','bad'],['enviado','Enviados','warn'],['resuelto','Resueltos','ok']].map(([k,l,c])=>`<div class="kpi"><span class="mut small">${l}</span><b class="${c}">${cnt(k)}</b></div>`).join('')}</div>
-  ${provs.length?provs.map((p,pi)=>{const its=items.filter(i=>i.prov===p),pend=its.filter(i=>st(i)==='pendiente');
+  const items=claimItems(),provs=[...new Set(items.map(i=>i.prov))],cnt=k=>items.filter(i=>stOf(i)===k).length,pendProv=provs.filter(p=>items.some(i=>i.prov===p&&stOf(i)==='pendiente')).length;
+  return`<div class="eyebrow">Mensajes a las empresas</div>
+  <h1>${pendProv?`Tenés mensajes listos para <span class="hl">${pendProv} empresa${pendProv>1?'s':''}</span>`:items.length?'No queda nada pendiente':'No hay nada para reclamar'}</h1>
+  <p class="lead">Un mensaje por empresa con todo lo que hay que corregir. Copialo, mandalo y marcá cada punto cuando lo envíes y cuando lo resuelvan.</p>
+  <div class="trio"><div><span class="mut">Para enviar</span><b class="hl">${cnt('pendiente')}</b></div><div><span class="mut">Enviados</span><b class="warn">${cnt('enviado')}</b></div><div><span class="mut">Resueltos</span><b class="ok">${cnt('resuelto')}</b></div></div>
+  ${provs.map((p,pi)=>{const its=items.filter(i=>i.prov===p),pend=its.filter(i=>stOf(i)==='pendiente');
     const msg=pend.length?`Hola, equipo de ${p}:\n\nRevisando los datos del pad encontramos lo siguiente:\n\n${pend.map((i,n)=>`${n+1}. ${i.text}`).join('\n\n')}\n\nQuedamos atentos a los archivos corregidos o a la aclaración.\n\nSaludos.`:'';
-    return`<section class="card"><div class="row" style="justify-content:space-between"><h2>${esc(p)}</h2><span class="chip ${pend.length?'bad':'ok'}">${pend.length?`${pend.length} pendientes`:'✓ Sin pendientes'}</span></div>
-    <div class="scroll"><table style="margin-top:10px;min-width:560px"><thead><tr><th>Etapa</th><th>Punto</th><th>Estado</th></tr></thead><tbody>
-    ${its.map(i=>`<tr><td style="white-space:nowrap">${esc(i.lab)}</td><td class="small" style="color:var(--soft)"><span class="${i.level}">${MARK[i.level]}</span> ${esc(i.text)}</td><td><select data-st="${esc(i.id)}" aria-label="Estado">${['pendiente','enviado','resuelto'].map(k=>`<option value="${k}" ${st(i)===k?'selected':''}>${k[0].toUpperCase()+k.slice(1)}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>
-    ${pend.length?`<div style="font-weight:600;margin:14px 0 8px">Mensaje listo para enviar</div><textarea id="msg${pi}" aria-label="Mensaje para ${esc(p)}">${esc(msg)}</textarea><button class="btn pri" style="margin-top:10px" data-act="copy" data-src="msg${pi}">Copiar mensaje</button>`:''}</section>`}).join(''):'<div class="card ok">✓ No hay nada para reclamar.</div>'}`;
+    return`<section class="card"><div class="row" style="justify-content:space-between"><h2>${esc(p)}</h2><span class="pill ${pend.length?'bad':'ok'}">${pend.length?`${pend.length} para enviar`:'✓ Al día'}</span></div>
+    <div style="margin-top:.8rem">${its.map(i=>{const s=stOf(i);return`<div class="row" style="justify-content:space-between;align-items:flex-start;padding:.85rem 0;border-top:1px solid var(--line)"><div style="flex:1 1 26rem"><div class="row" style="gap:.5rem"><b>${esc(i.lab)}</b><span class="pill ${s==='pendiente'?'bad':s==='enviado'?'warn':'ok'}">${s==='pendiente'?'Para enviar':s==='enviado'?'Enviado':'✓ Resuelto'}</span></div><p style="color:var(--soft);font-size:.95rem;margin-top:.3rem">${esc(i.text)}</p></div>
+      <div class="row" style="gap:.5rem">${s!=='enviado'?`<button class="btn sm" data-act="st" data-id="${esc(i.id)}" data-v="enviado">Marcar enviado</button>`:''}${s!=='resuelto'?`<button class="btn sm" data-act="st" data-id="${esc(i.id)}" data-v="resuelto">Marcar resuelto</button>`:''}${s!=='pendiente'?`<button class="btn sm" data-act="st" data-id="${esc(i.id)}" data-v="pendiente">Volver a enviar</button>`:''}</div></div>`}).join('')}</div>
+    ${pend.length?`<div style="margin-top:.6rem"><div class="eyebrow" style="margin-bottom:.5rem">Mensaje listo</div><textarea id="msg${pi}" aria-label="Mensaje para ${esc(p)}">${esc(msg)}</textarea><div class="row" style="margin-top:.7rem"><button class="btn pri" data-act="copy" data-src="msg${pi}">Copiar el mensaje</button><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="mailto:?subject=${encodeURIComponent('Datos de fractura para revisar')}&body=${encodeURIComponent(msg.slice(0,1800))}">Abrir en el mail</a></div></div>`:''}</section>`}).join('')}`;
 }
 function render(){
-  const can={carga:1,mapeo:S.files.length,radio:S.res,inv:S.res&&S.sel&&S.res[S.sel],conc:S.res,recl:S.res};
+  const can={carga:1,dudas:S.files.length,radio:S.res,inv:S.res&&S.sel&&S.res[S.sel],conc:S.res,recl:S.res};
   if(!can[S.screen])S.screen='carga';
-  nav.innerHTML=TABS.map(([id,l])=>`<button data-act="go" data-to="${id}" ${S.screen===id?'aria-current="page"':''} ${can[id]?'':'disabled'}>${l}</button>`).join('');
-  app.innerHTML=({carga:vCarga,mapeo:vMapeo,radio:vRadio,inv:vInv,conc:vConc,recl:vRecl})[S.screen]()+`<p class="mut small" style="border-top:1px solid var(--line);padding-top:12px">Prototipo para Vaca Muerta Build. Los umbrales y el índice son propuestas a validar con ingenieros de completación.</p>`;
+  nav.innerHTML=TABS.map(([id,l],i)=>`<button data-act="go" data-to="${id}" ${S.screen===id?'aria-current="page"':''} ${can[id]?'':'disabled'}><i>0${i+1}</i>${l}</button>`).join('');
+  tools.innerHTML=`<button data-act="gloss" aria-pressed="${S.gloss}">¿Qué significa?</button><button data-act="big" aria-pressed="${S.big}" aria-label="Letra más grande">Aa+</button><button data-act="tech" aria-pressed="${S.tech}">Modo técnico</button>`;
+  app.innerHTML=vGloss()+({carga:vCarga,dudas:vDudas,radio:vRadio,inv:vInv,conc:vConc,recl:vRecl})[S.screen]()+`<footer><span>EtapaCierta · un prototipo de Se7en Studio para Vaca Muerta Build</span><span>Tus archivos no salen de este navegador. Los criterios son propuestas a validar con ingenieros de completación.</span></footer>`;
   if(S.screen==='inv')drawChart();
   const d=document.getElementById('drop');
   if(d){d.ondragover=e=>{e.preventDefault();d.classList.add('on')};d.ondragleave=()=>d.classList.remove('on');d.ondrop=e=>{e.preventDefault();d.classList.remove('on');readFiles([...e.dataTransfer.files])}}
@@ -419,16 +521,16 @@ function drawChart(){
   const st=S.stages[S.sel],base=S.res[S.sel],fix=Object.assign({},...base.F.filter(f=>f.fix).map(f=>f.fix)),a=S.fixOn&&Object.keys(fix).length?analyze(st,fix):base;
   const draw=()=>{const W=box.clientWidth,H=box.clientHeight;if(!W||!a.rows.length)return;
     const R=a.rows,step=Math.max(1,Math.floor(R.length/500)),t0=Math.min(R[0].t,base.pa?.start??Infinity)-60000,t1=Math.max(R.at(-1).t,base.pa?.end??0)+60000;
-    const pm=Math.max(10000,a.k.pMax),qm=Math.max(100,...R.map(r=>r.q??0)),L=44,Rt=44,Tp=14,B=26;
+    const pm=Math.max(10000,a.k.pMax),qm=Math.max(100,...R.map(r=>r.q??0)),L=46,Rt=46,Tp=30,B=26;
     const x=t=>L+(t-t0)/(t1-t0)*(W-L-Rt),yp=v=>H-B-(v/pm)*(H-Tp-B),yq=v=>H-B-(v/qm)*(H-Tp-B);
     const path=(k,y)=>{let s='',pen=false;for(let i=0;i<R.length;i+=step){const v=R[i][k];if(v==null){pen=false;continue}s+=(pen?'L':'M')+x(R[i].t).toFixed(1)+' '+y(v).toFixed(1);pen=true}return s};
-    const spans=a.F.flatMap(f=>f.spans).filter(([s,e])=>s!=null&&e!=null).map(([s,e])=>`<rect x="${x(s)}" y="${Tp}" width="${Math.max(4,x(e)-x(s))}" height="${H-Tp-B}" fill="#ffc857" opacity=".22"/>`).join('');
-    const pl=base.pa?[base.pa.start,base.pa.end].filter(Boolean).map(t=>`<line x1="${x(t)}" x2="${x(t)}" y1="${Tp}" y2="${H-B}" stroke="#c6f45d" stroke-dasharray="4 4"/>`).join(''):'';
+    const marks=a.F.filter(f=>f.spans.length).map(f=>{const[s,e]=f.spans[0];const xa=x(s),wd=Math.max(5,x(e)-xa),lx=Math.min(Math.max(xa,L),W-Rt-140);return`<rect x="${xa}" y="${Tp}" width="${wd}" height="${H-Tp-B}" fill="#ff4d2e" opacity="${wd>(W-L-Rt)*.5?.08:.2}"/><rect x="${xa}" y="${Tp}" width="${wd}" height="3" fill="#ff4d2e"/><text x="${lx}" y="${Tp-10}" font-family="Archivo, system-ui, sans-serif" font-size="13" font-weight="600" fill="#ff4d2e">↓ ${esc(f.mark)}</text>`}).join('');
+    const pl=base.pa?[base.pa.start,base.pa.end].filter(Boolean).map(t=>`<line x1="${x(t)}" x2="${x(t)}" y1="${Tp}" y2="${H-B}" stroke="rgba(245,245,244,.35)" stroke-dasharray="3 5"/>`).join(''):'';
     const small=W<520;
-    box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Presión y caudal de ${esc(label(a))}">${spans}${pl}<line x1="${L}" x2="${W-Rt}" y1="${H-B}" y2="${H-B}" stroke="#56787a"/>
-    <path d="${path('p',yp)}" stroke="#5fd4c4" stroke-width="2" fill="none"/><path d="${path('q',yq)}" stroke="#ffc857" stroke-width="2" stroke-dasharray="7 4" fill="none"/>
-    <text x="4" y="${Tp+10}" fill="#9db4ae" font-size="12">${small?'':nf(pm,0)+' '}psi</text><text x="${W-4}" y="${Tp+10}" fill="#9db4ae" font-size="12" text-anchor="end">${small?'':nf(qm,0)+' '}bbl/min</text>
-    <text x="${L}" y="${H-6}" fill="#9db4ae" font-size="12">${hms(t0)}</text><text x="${W-Rt}" y="${H-6}" fill="#9db4ae" font-size="12" text-anchor="end">${hms(t1)}</text></svg>`};
+    box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Presión y caudal de ${esc(label(a))}">${pl}<line x1="${L}" x2="${W-Rt}" y1="${H-B}" y2="${H-B}" stroke="rgba(245,245,244,.25)"/>${marks}
+    <path d="${path('p',yp)}" stroke="#4cc38a" stroke-width="2" fill="none"/><path d="${path('q',yq)}" stroke="#f5b544" stroke-width="2" stroke-dasharray="7 4" fill="none"/>
+    <text x="4" y="${Tp+12}" fill="#8a8a8e" font-family="Chivo Mono, ui-monospace, monospace" font-size="11">${small?'':nf(pm,0)+' '}psi</text><text x="${W-4}" y="${Tp+12}" fill="#8a8a8e" font-family="Chivo Mono, ui-monospace, monospace" font-size="11" text-anchor="end">${small?'':nf(qm,0)+' '}bbl/min</text>
+    <text x="${L}" y="${H-6}" fill="#8a8a8e" font-family="Chivo Mono, ui-monospace, monospace" font-size="11">${hm(t0)}</text><text x="${W-Rt}" y="${H-6}" fill="#8a8a8e" font-family="Chivo Mono, ui-monospace, monospace" font-size="11" text-anchor="end">${hm(t1)}</text></svg>`};
   chartRO?.disconnect();chartRO=new ResizeObserver(draw);chartRO.observe(box);
 }
 
@@ -442,24 +544,31 @@ document.addEventListener('click',async e=>{
   else if(a==='resume'){resetPad();for(const r of S.saved.raw)ingest(r.name,r.text,{well:r.well,stage:r.stage,provider:r.provider});S.observed=S.saved.observed||{};render()}
   else if(a==='dl'){for(const[n,t]of sampleFiles())await saveFile(n,t)}
   else if(a==='clear'){resetPad();idbSet('pad',null);S.saved=null;render()}
-  else if(a==='confirm'){const f=S.files[+b.dataset.i];f.confirmed=true;const m=lsGet('ec-formatos',{});m[f.headers.join('|')]=f.map;lsSet('ec-formatos',m);render()}
+  else if(a==='next')next();
+  else if(a==='ans'){const f=S.files[+b.dataset.i],m=f.map[+b.dataset.k];m.unit=b.dataset.u;m.conf='alta';m.why='Confirmado por vos.';m.ai=false;S.res=null;confirmIfClear(f);render()}
+  else if(a==='ans-skip'){const f=S.files[+b.dataset.i],m=f.map[+b.dataset.k];Object.assign(m,{field:'skip',unit:'—',conf:'alta',why:'Indicaste que no es un dato que usemos.',ai:false});S.res=null;confirmIfClear(f);render()}
   else if(a==='ai')aiReview(+b.dataset.i);
   else if(a==='validate')validate();
   else if(a==='open'){S.sel=b.dataset.key;S.fixOn=false;go('inv')}
   else if(a==='fix'){S.fixOn=!S.fixOn;render()}
   else if(a==='obs'){const k=b.dataset.key;S.observed[k]=!S.observed[k];saveSession();render()}
+  else if(a==='st'){S.status[b.dataset.id]=b.dataset.v;lsSet('ec-estado',S.status);render()}
+  else if(a==='tech'){S.tech=!S.tech;lsSet('ec-tecnico',S.tech);render()}
+  else if(a==='big'){S.big=!S.big;lsSet('ec-letra',S.big);document.documentElement.classList.toggle('big',S.big);render()}
+  else if(a==='gloss'){S.gloss=!S.gloss;render();if(S.gloss)window.scrollTo(0,0)}
   else if(a==='t-reset'){S.T={...DEF_T};lsSet('ec-umbrales',{});if(S.res)runAll();render()}
-  else if(a==='exp-sum')saveFile('resumen_pad.csv',exportSummary());
-  else if(a==='exp-stage'){const s=S.res[S.sel];saveFile(`${s.well}_etapa_${s.n}_normalizada.csv`.replace(/[^\w.\-]/g,'_'),exportStage(s))}
+  else if(a==='exp-sum')saveFile('resumen_del_pad.csv',exportSummary());
+  else if(a==='exp-stage'){const s=S.res[S.sel];saveFile(`${s.well}_etapa_${s.n}.csv`.replace(/[^\w.\-]/g,'_'),exportStage(s))}
   else if(a==='copy'){const t=document.getElementById(b.dataset.src);try{await navigator.clipboard.writeText(t.value);b.textContent='✓ Copiado'}catch{t.select();b.textContent='Seleccionado: copialo con Ctrl+C'}}
 });
+document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t.getAttribute&&t.getAttribute('role')==='button'&&t.dataset?.act){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 document.addEventListener('change',e=>{const s=e.target;
   if(s.dataset.t){const v=num(s.value);if(v!=null&&v>=0){S.T[s.dataset.t]=v;lsSet('ec-umbrales',S.T);if(S.res){const sel=S.sel;runAll();S.sel=S.res[sel]?sel:stagesSorted()[0]?.key}}render();return}
-  if(s.dataset.st){S.status[s.dataset.st]=s.value;lsSet('ec-estado',S.status);render();return}
-  if(s.dataset.meta){const f=S.files[+s.dataset.f],k=s.dataset.meta;f[k]=k==='stage'?(parseInt(s.value)||null):(s.value.trim()||(k==='well'?'Pozo 1':f.provider));f.raw[k]=f[k];S.res=null;saveSession();render();return}
+  if(s.dataset.need){const f=S.files[+s.dataset.i],k=parseInt(s.value);if(k>=0){f.map[k]={field:s.dataset.need,unit:UNITS[s.dataset.need][0],conf:'alta',why:'Elegido por vos.'};S.res=null;confirmIfClear(f)}render();return}
+  if(s.dataset.meta){const f=S.files[+s.dataset.f],k=s.dataset.meta;f[k]=k==='stage'?(parseInt(s.value)||null):(s.value.trim()||(k==='well'?'Pozo 1':f.provider));f.raw[k]=f[k];S.res=null;confirmIfClear(f);saveSession();render();return}
   if(!s.dataset?.f)return;const f=S.files[+s.dataset.f],m=f.map[+s.dataset.k];
   if(s.dataset.w==='field'){m.field=s.value;m.unit=UNITS[s.value][0]}else m.unit=s.value;
-  m.conf='alta';m.why='Elegido por vos.';m.ai=false;f.confirmed=false;S.res=null;render()});
+  m.conf='alta';m.why='Elegido por vos.';m.ai=false;S.res=null;confirmIfClear(f);render()});
 fileIn.onchange=()=>{readFiles([...fileIn.files]);fileIn.value=''};
 render();
 idbGet('pad').then(v=>{if(v?.raw?.length){S.saved=v;if(S.screen==='carga'&&!S.files.length)render()}});
