@@ -853,7 +853,7 @@ function vNew(){
   return`<div class="crumb"><button data-act="go" data-to="pads">Pads</button><span>/</span><span>Nuevo pad</span></div>
   <div class="eyebrow">Paso 1 de 3 · Subí los archivos</div><h1>Nuevo pad</h1>
   <label class="row" style="font-weight:600">Nombre del pad <input data-padname value="${esc(p.name)}" style="width:min(22rem,100%)" placeholder="Ej.: Pad Norte 12"></label>
-  <div class="slots">${slot(nb,'Registro de bombeo','Lo que grabó el equipo de fractura, segundo a segundo: presión, caudal y arena.',`${nb} archivo${nb>1?'s':''}`)}${slot(np,'Parte de la etapa','Lo que informó la empresa: hora de inicio y fin, volumen y arena.',`${np} etapa${np>1?'s':''}`)}${slot(nc,'Certificado','Lo que la empresa cobra por cada etapa.',`${nc} etapa${nc>1?'s':''}`)}</div>
+  <div class="slots">${slot(nb,'Registro de bombeo','Lo que grabó el equipo de fractura, segundo a segundo: presión, caudal y arena.',`${nb} archivo${nb>1?'s':''}`)}${slot(np,'Parte de la etapa','Lo que informó la empresa: hora de inicio y fin, volumen y arena.',`${np} etapa${np>1?'s':''}`)}${slot(nc,'Certificado','Lo que la empresa cobra por cada etapa.',`${nc} etapa${nc>1?'s':''}`)}${slot(Object.keys(p.design||{}).length,'Programa de fractura','Lo diseñado por etapa: arena, fluido, caudal y presión máxima. Opcional, pero activa el programa contra real.',`${Object.keys(p.design||{}).length} etapas`)}${slot(p.offset?.pts?.length,'Pozo vecino','Presión del pozo vecino para detectar frac hits. Opcional.',`${p.offset?.name||''}`)}</div>
   <div class="drop" id="drop"><h3>Arrastrá los archivos acá</h3><p class="mut">CSV o Excel, de cualquier empresa. Pueden ir todos juntos: nos damos cuenta de qué es cada uno.</p>
   <div class="row" style="justify-content:center"><button class="btn" data-act="pick">Elegir archivos</button>${downloads?'<button class="btn" data-act="dl">Descargar archivos de ejemplo</button>':''}</div></div>
   ${msgBox()}
@@ -1327,7 +1327,7 @@ document.addEventListener('change',e=>{const s=e.target,p=cur();
   if(s.dataset.w==='field'){m.field=s.value;m.unit=UNITS[s.value][0]}else m.unit=s.value;
   m.conf='alta';m.why='Elegido por vos.';m.ai=false;p.res=null;confirmIfClear(f);render()});
 fileIn.onchange=()=>{const p=cur();if(p)readFiles(p,[...fileIn.files]);fileIn.value=''};
-setInterval(()=>{const el=document.getElementById('swclock');if(!el)return;const m=(Date.now()+0-+el.dataset.t)/60000;el.textContent=durm(m);
+setInterval(()=>{const el=document.getElementById('swclock');if(!el?.dataset?.t)return;const m=(Date.now()+0-+el.dataset.t)/60000;el.textContent=durm(m);
   if(m>=S.T.nptMin&&!S.swWarned){S.swWarned=true;try{navigator.vibrate?.([300,150,300])}catch{}try{if(Notification?.permission==='granted')new Notification('EtapaCierta: demora larga',{body:`El set lleva ${Math.round(m)} min parado.`})}catch{}render()}},15000);
 render();
 loadPads();
