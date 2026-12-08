@@ -27,9 +27,19 @@ Abrí http://localhost:3000 y tocá "Cargar pad de ejemplo".
 
 O desde la terminal: `npx vercel` y después `npx vercel env add ANTHROPIC_API_KEY`.
 
+## Qué resuelve
+
+- **Archivos de cada empresa en su formato:** lee CSV y Excel, con separador coma, punto y coma o tabulación, decimales con coma, filas de título y fila de unidades. Acepta un archivo por etapa (toma la etapa y el pozo del nombre) o todo el pad junto. El mapeo de columnas confirmado se recuerda.
+- **Saber si una etapa se puede usar:** reglas de reloj (incluido huso horario), unidades, huecos y cortes de registro, presión en cero o congelada, horas repetidas, rangos físicos y totales contra el parte. Los umbrales se editan.
+- **Varios pozos por pad:** radiografía por pozo.
+- **Conciliar antes de certificar:** arena del registro contra parte y certificado, con tolerancia ajustable.
+- **Reclamos:** un mensaje por empresa con la evidencia, y seguimiento pendiente / enviado / resuelto.
+- **Salidas:** resumen del pad y etapa normalizada en CSV, listos para Excel u otros sistemas.
+- **Sin perder el trabajo:** el último pad, los umbrales y los estados quedan guardados en el navegador.
+
 ## Datos de ejemplo
 
 El pad de ejemplo es simulado (12 etapas, dos empresas de servicio) y trae errores a propósito:
-reloj corrido (E4), unidad de caudal (E7), hueco de presión (E9), presión en cero (E11) y arena certificada de más (E8).
+reloj corrido (E4), unidad de caudal (E7), hueco de presión (E9), presión en cero (E11), registro cortado al final (E12) y arena certificada de más (E8).
 
 Los umbrales de las reglas y el índice de confianza son propuestas a validar con ingenieros de completación.
