@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function orgDoc(org) { return get(/databases/$(db)/documents/orgs/$(org)).data; }
+    function isMember(org) { return signedIn() && request.auth.uid in orgDoc(org).members; }
+    function invited(data) { return signedIn() && request.auth.token.email in data.invites; }
+    match /users/{uid} { allow read, write: if signedIn() && request.auth.uid == uid; }
+    match /orgs/{org} {
+      allow create: if signedIn() && request.resource.data.members[request.auth.uid] == 'admin';
+      allow read: if isMember(org) || invited(resource.data);
+      allow update: if isMember(org) || (invited(resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members']) && request.resource.data.members[request.auth.uid] != 'admin');
+      match /pads/{pad} { allow read, write: if isMember(org); }
+      match /audit/{a} { allow read, create: if isMember(org); }
+    }
+  }
+}

@@ -637,8 +637,8 @@ function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('etapac
 async function idbSet(k,v){try{const db=await idb();await new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}catch{}}
 async function idbGet(k){try{const db=await idb();return await new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}catch{return null}}
 function savePads(){for(const p of S.pads)for(const f of p.files)Object.assign(f.raw,{well:f.well,stage:f.stage,provider:f.provider});
-  idbSet('pads',S.pads.map(p=>({id:p.id,name:p.name,demo:!!p.demo,createdAt:p.createdAt,updatedAt:p.updatedAt,raw:p.raw,observed:p.observed})));lsSet('ec-cur',S.cur)}
-async function loadPads(){const v=await idbGet('pads');if(Array.isArray(v)&&v.length){S.pads=v.map(o=>{const p=newPad(o.name,o.id);p.demo=o.demo;for(const r of o.raw)ingest(p,r.name,r.text,{well:r.well,stage:r.stage,provider:r.provider});Object.assign(p,{createdAt:o.createdAt,updatedAt:o.updatedAt,observed:o.observed||{}});return p});S.cur=lsGet('ec-cur',null)}
+  idbSet('pads',S.pads.map(p=>({id:p.id,name:p.name,demo:!!p.demo,createdAt:p.createdAt,updatedAt:p.updatedAt,raw:p.raw,observed:p.observed,events:p.events||[],running:p.running||null})));lsSet('ec-cur',S.cur);cloudPush()}
+async function loadPads(){const v=await idbGet('pads');if(Array.isArray(v)&&v.length){S.pads=v.map(o=>{const p=newPad(o.name,o.id);p.demo=o.demo;for(const r of o.raw)ingest(p,r.name,r.text,{well:r.well,stage:r.stage,provider:r.provider});Object.assign(p,{createdAt:o.createdAt,updatedAt:o.updatedAt,observed:o.observed||{},events:o.events||[]});if(o.running)p.running=o.running;return p});S.cur=lsGet('ec-cur',null)}
   S.loaded=true;render()}
 
 /* ---------- Descargas ---------- */
@@ -1206,6 +1206,43 @@ function iaSection(){const n=iaCount(),w=S.warm;
   return`<section class="card"><h2>IA para la demo</h2><p style="color:var(--soft);margin:.5rem 0 .9rem">${aiLive?'La IA está conectada.':sampleFn?'La IA no está conectada: se usan las respuestas guardadas.':'La IA no está activada en esta instalación.'} Hay ${n} respuesta${n===1?'':'s'} real${n===1?'':'es'} guardada${n===1?'':'s'}. Si la IA falla, tarda más de 12 segundos o no hay red, la app usa la respuesta guardada y lo indica con el rótulo “Respuesta guardada”.</p>
   ${w&&w.done<w.total?`<p role="status" class="mut">Preparando la demo: ${w.done} de ${w.total} respuestas…</p>`:w?.note?`<p role="status" style="color:var(--ok-ink,#15803d)">${esc(w.note)}</p>`:''}
   <div class="row">${aiLive?`<button class="btn sm pri" data-act="warm" ${w&&w.done<w.total?'disabled':''}>Preparar la demo</button>`:''}${n&&downloads?'<button class="btn sm" data-act="ia-export">Descargar respaldo (demo-ia.json)</button>':''}${Object.keys(iaSaved).length?'<button class="btn sm" data-act="ia-clear">Borrar respuestas guardadas</button>':''}</div></section>`}
+/* ---------- Equipo en la nube (Firebase): bitácora, reclamos y resumen compartidos por operadora ---------- */
+const FB_CFG={apiKey:'AIzaSyCilgU6d8J8AT4HMtaILtPebRj8UHWIv7E',authDomain:'etapacierta.firebaseapp.com',projectId:'etapacierta',storageBucket:'etapacierta.firebasestorage.app',messagingSenderId:'410182542286',appId:'1:410182542286:web:02650c14292cb519f6c19f'};
+const C={ok:/(^|\.)vercel\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname),fb:null,user:null,org:null,orgId:null,invites:[],remote:{},unsub:null,busy:false,err:''};
+const FBV='10.12.2',fbScript=u=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>rej(new Error('red'));document.head.appendChild(s)});
+async function cloudInit(){if(!C.ok||C.fb)return;try{for(const m of['app','auth','firestore'])await fbScript(`https://cdn.jsdelivr.net/npm/firebase@${FBV}/firebase-${m}-compat.js`);
+  firebase.initializeApp(FB_CFG);C.fb=firebase;try{await firebase.firestore().enablePersistence({synchronizeTabs:true})}catch{}
+  firebase.auth().onAuthStateChanged(async u=>{C.user=u;C.org=C.orgId=null;C.unsub?.();C.unsub=null;if(u)await cloudLoadOrg();render()})}catch(e){C.err='No se pudo conectar con la nube.';render()}}
+const db=()=>C.fb.firestore();
+async function cloudLoadOrg(){const u=C.user;try{const me=await db().collection('users').doc(u.uid).get();let id=me.exists?me.data().org:null;
+    if(!id){const inv=await db().collection('orgs').where('invites','array-contains',u.email).limit(1).get();C.invites=inv.docs.map(d=>({id:d.id,...d.data()}))}
+    if(id){const o=await db().collection('orgs').doc(id).get();if(o.exists&&o.data().members?.[u.uid]){C.orgId=id;C.org=o.data();cloudListen()}}}catch(e){C.err='No se pudo leer tu operadora: '+(e.code||e.message)}}
+async function cloudCreateOrg(name){const u=C.user;const ref=db().collection('orgs').doc();await ref.set({name,members:{[u.uid]:'admin'},names:{[u.uid]:u.displayName||u.email},invites:[],createdAt:Date.now()});await db().collection('users').doc(u.uid).set({org:ref.id,email:u.email});await cloudLoadOrg();cloudPush(true)}
+async function cloudJoin(id,role){const u=C.user;await db().collection('orgs').doc(id).update({[`members.${u.uid}`]:role});await db().collection('users').doc(u.uid).set({org:id,email:u.email});await db().collection('orgs').doc(id).collection('audit').add({at:Date.now(),by:u.email,what:`se sumó como ${role}`});C.invites=[];await cloudLoadOrg()}
+async function cloudInvite(email,role){if(!C.orgId)return;const r=db().collection('orgs').doc(C.orgId);await r.update({invites:firebase.firestore.FieldValue.arrayUnion(email.toLowerCase())});await r.collection('audit').add({at:Date.now(),by:C.user.email,what:`invitó a ${email} como ${role}`});const o=await r.get();C.org=o.data()}
+function padCloud(p){const d=dayOf(p),st={};for(const[k,v]of Object.entries(S.status))if(k.startsWith(p.id+'|'))st[k]=v;
+  return{name:p.name,updatedAt:p.updatedAt||Date.now(),by:C.user.email,events:p.events||[],running:p.running||null,status:st,summary:d?{n:d.n,wells:d.wells,pumpH:+d.pumpH.toFixed(2),spanH:+d.spanH.toFixed(2),eff:Math.round(d.eff),deadMin:Math.round(d.deadMin),so:d.so,sandPct:d.sandDes?Math.round(d.sandAct/d.sandDes*100):null,t0:d.t0,t1:d.t1,prov:[...new Set(d.st.map(x=>x.s.provider))]}:null}}
+let pushT=null;function cloudPush(now){if(!C.orgId)return;clearTimeout(pushT);pushT=setTimeout(async()=>{try{const col=db().collection('orgs').doc(C.orgId).collection('pads');for(const p of S.pads.filter(p=>!p.demo||p.shared))await col.doc(p.id).set(padCloud(p),{merge:true})}catch(e){C.err='No se pudo sincronizar: '+(e.code||e.message);render()}},now?0:1500)}
+function cloudListen(){C.unsub=db().collection('orgs').doc(C.orgId).collection('pads').onSnapshot(q=>{let ch=false;
+  q.forEach(doc=>{const r=doc.data();C.remote[doc.id]=r;const p=S.pads.find(x=>x.id===doc.id);if(!p)return;
+    const ids=new Set((p.events||[]).map(e=>e.id)),add=(r.events||[]).filter(e=>!ids.has(e.id));if(add.length){p.events=[...(p.events||[]),...add].sort((a,b)=>a.t-b.t);ch=true}
+    if(r.running&&(!p.running||r.running.t!==p.running.t)){p.running=r.running;ch=true}else if(!r.running&&p.running&&r.updatedAt>(p.updatedAt||0)){delete p.running;ch=true}
+    for(const[k,v]of Object.entries(r.status||{}))if(S.status[k]!==v){S.status[k]=v;ch=true}});
+  if(ch){lsSet('ec-estado',S.status),cloudPush();idbSet('pads',S.pads.map(p=>({id:p.id,name:p.name,demo:!!p.demo,createdAt:p.createdAt,updatedAt:p.updatedAt,raw:p.raw,observed:p.observed,events:p.events||[],running:p.running||null})))}render()},e=>{C.err='Se cortó la sincronización: '+(e.code||e.message);render()})}
+function cloudCard(){const ROLES=[['ingeniero','Ingeniero de completación'],['companyman','Company man'],['costos','Control de costos'],['gerencia','Gerencia']];
+  if(!C.ok)return`<section class="card"><h2>Equipo en la nube</h2><p style="color:var(--soft);margin-top:.5rem">Para compartir la bitácora, los reclamos y el parte con tu equipo, abrí la app en <b>etapacierta.vercel.app</b> e ingresá con Google. Acá todo queda guardado en este navegador.</p></section>`;
+  if(!C.fb)return`<section class="card"><h2>Equipo en la nube</h2><p class="mut" style="margin-top:.5rem">${C.err||'Conectando…'}</p></section>`;
+  if(!C.user)return`<section class="card"><h2>Equipo en la nube</h2><p style="color:var(--soft);margin:.5rem 0 .9rem">Ingresá con Google para compartir la bitácora de campo, el estado de los reclamos y el resumen de cada pad con tu operadora, en tiempo real y aunque no haya señal (se sube al volver). Los archivos del data van no salen de este equipo.</p><button class="btn pri" data-act="fb-in">Ingresar con Google</button></section>`;
+  const who=`<p class="mut" style="font-size:.9rem">Conectado como ${esc(C.user.email)} · <button class="link" data-act="fb-out">salir</button></p>`;
+  if(!C.orgId)return`<section class="card"><h2>Equipo en la nube</h2>${who}${C.err?`<p class="hl">${esc(C.err)}</p>`:''}
+    ${C.invites.map(o=>`<div style="margin-top:.8rem"><p>Te invitaron a <b>${esc(o.name)}</b>. ¿Con qué rol entrás?</p><div class="row" style="gap:.4rem;margin-top:.4rem">${ROLES.map(([r,l])=>`<button class="btn sm" data-act="fb-join" data-id="${esc(o.id)}" data-v="${r}">${l}</button>`).join('')}</div></div>`).join('')}
+    <div class="row" style="margin-top:1rem;gap:.5rem"><input id="fb-org" placeholder="Nombre de tu operadora o equipo" style="flex:1;min-width:12rem"><button class="btn pri" data-act="fb-create">Crear equipo</button></div></section>`;
+  const m=C.org.members||{},names=C.org.names||{};
+  return`<section class="card"><div class="row between"><h2>Equipo: ${esc(C.org.name)}</h2><span class="pill ok">● Sincronizado</span></div>${who}${C.err?`<p class="hl">${esc(C.err)}</p>`:''}
+  <div style="margin-top:.8rem">${Object.entries(m).map(([uid,r])=>`<div class="row between" style="padding:.45rem 0;border-top:1px solid var(--line)"><span>${esc(names[uid]||(uid===C.user.uid?C.user.email:'Miembro'))}</span><span class="pill">${esc((ROLES.find(x=>x[0]===r)||[0,r==='admin'?'Administrador':r])[1])}</span></div>`).join('')}
+  ${(C.org.invites||[]).map(e=>`<div class="row between" style="padding:.45rem 0;border-top:1px solid var(--line)"><span>${esc(e)}</span><span class="pill warn">Invitado</span></div>`).join('')}</div>
+  <div class="row" style="margin-top:.9rem;gap:.5rem"><input id="fb-mail" type="email" placeholder="mail@operadora.com" style="flex:1;min-width:12rem"><select id="fb-role">${ROLES.map(([r,l])=>`<option value="${r}">${l}</option>`).join('')}</select><button class="btn pri" data-act="fb-invite">Invitar</button></div>
+  <p class="mut" style="font-size:.88rem;margin-top:.6rem">Se comparten la bitácora, el cronómetro de demoras, el estado de los reclamos y el resumen de cada pad. Los pads de ejemplo no se suben.</p></section>`}
 function vAjustes(){
   const nf2=Object.keys(lsGet('ec-formatos',{})).length;
   return`<div class="eyebrow">Ajustes</div><h1>Ajustes</h1>
@@ -1214,6 +1251,7 @@ function vAjustes(){
   <section class="card"><h2>Criterios de revisión</h2><p style="color:var(--soft);margin:.5rem 0 1rem">Cada etapa arranca en 100. Cada advertencia resta ${PEN.warn} y cada falla grave resta ${PEN.bad}. Advertencias: hora corrida u otro huso horario, falta de presión, presión fija, registro cortado al final, horas repetidas, falta de parte. Fallas graves: volumen fuera del margen, unidad de caudal equivocada, presión en cero con bombeo, valores imposibles.</p>
   <div class="grid">${T_LABELS.map(([k,l,u])=>`<label style="display:flex;flex-direction:column;gap:.35rem;font-size:.92rem">${l} (${u})<input type="number" min="0" step="any" data-t="${k}" value="${S.T[k]}"></label>`).join('')}</div>
   <div class="row" style="margin-top:.9rem"><button class="btn sm" data-act="t-reset">Volver a los valores sugeridos</button></div></section>
+  ${cloudCard()}
   ${iaSection()}
   <section class="card"><h2>Datos guardados</h2><p style="color:var(--soft);margin:.5rem 0 .9rem">${S.pads.length} pads y ${nf2} formatos de archivo recordados, guardados solo en este navegador.</p>
   <div class="row">${downloads?'<button class="btn sm" data-act="dl">Descargar archivos de ejemplo</button>':''}<button class="btn sm" data-act="forget">Olvidar formatos recordados</button>${S.confirmDel==='all'?'<button class="btn sm pri" data-act="wipe">Sí, borrar todo</button><button class="btn sm" data-act="nodel">Cancelar</button>':'<button class="btn sm" data-act="askdel" data-id="all">Borrar todos los datos</button>'}</div></section>`;
@@ -1275,7 +1313,7 @@ document.addEventListener('click',async e=>{
   else if(a==='hideguide'){lsSet('ec-guia-oculta',true);render()}
   else if(a==='askdel'){S.confirmDel=b.dataset.id;render()}
   else if(a==='nodel'){S.confirmDel=null;render()}
-  else if(a==='delpad'){S.pads=S.pads.filter(x=>x.id!==b.dataset.id);for(const k of Object.keys(S.status))if(k.startsWith(b.dataset.id+'|'))delete S.status[k];lsSet('ec-estado',S.status);if(S.cur===b.dataset.id)S.cur=null;S.confirmDel=null;savePads();render()}
+  else if(a==='delpad'){S.pads=S.pads.filter(x=>x.id!==b.dataset.id);for(const k of Object.keys(S.status))if(k.startsWith(b.dataset.id+'|'))delete S.status[k];lsSet('ec-estado',S.status),cloudPush();if(S.cur===b.dataset.id)S.cur=null;S.confirmDel=null;savePads();render()}
   else if(a==='wipe'){S.pads=[];S.cur=null;S.status={};lsSet('ec-estado',{});lsSet('ec-formatos',{});S.confirmDel=null;savePads();go('panel')}
   else if(a==='forget'){lsSet('ec-formatos',{});S.msg='';render()}
   else if(a==='pick')fileIn.click();
@@ -1289,6 +1327,11 @@ document.addEventListener('click',async e=>{
   else if(a==='ai-ops'){aiOps()}
   else if(a==='ai-day'){const q=cur();if(q&&ensure(q))aiDay(q)}
   else if(a==='bt-add'){const q=cur();if(!q)return;const v=id=>document.getElementById(id)?.value?.trim()||'';const e={id:'e'+Date.now().toString(36),t:Date.now()-new Date().getTimezoneOffset()*6e4,pozo:v('bt-pozo'),etapa:v('bt-etapa'),causa:v('bt-causa'),min:v('bt-min'),nota:v('bt-nota').slice(0,200)};q.events=[...(q.events||[]),e];q.updatedAt=Date.now();savePads();render()}
+  else if(a==='fb-in'){try{await C.fb.auth().signInWithPopup(new C.fb.auth.GoogleAuthProvider())}catch(e){C.err='No se pudo ingresar: '+(e.code||e.message);render()}}
+  else if(a==='fb-out'){await C.fb.auth().signOut()}
+  else if(a==='fb-create'){const n=document.getElementById('fb-org')?.value.trim();if(!n){C.err='Poné un nombre para el equipo.';render();return}try{await cloudCreateOrg(n.slice(0,80))}catch(e){C.err='No se pudo crear: '+(e.code||e.message)}render()}
+  else if(a==='fb-join'){try{await cloudJoin(b.dataset.id,b.dataset.v)}catch(e){C.err='No se pudo entrar: '+(e.code||e.message)}render()}
+  else if(a==='fb-invite'){const m=document.getElementById('fb-mail')?.value.trim(),r=document.getElementById('fb-role')?.value;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m||'')){C.err='Escribí un mail válido.';render();return}try{await cloudInvite(m,r);C.err=''}catch(e){C.err='No se pudo invitar: '+(e.code||e.message)}render()}
   else if(a==='sw-start'){const q=cur();if(!q)return;q.running={t:Date.now(),causa:'',pozo:document.getElementById('bt-pozo')?.value||''};S.swWarned=false;try{Notification?.permission==='default'&&Notification.requestPermission()}catch{}savePads();render()}
   else if(a==='sw-cause'){const q=cur();if(q?.running){q.running.causa=b.dataset.v;savePads();render()}}
   else if(a==='sw-cancel'){const q=cur();if(q){delete q.running;savePads();render()}}
@@ -1304,8 +1347,8 @@ document.addEventListener('click',async e=>{
   else if(a==='open'){if(!p)return;S.hl=null;S.sel=b.dataset.key;S.fixOn=false;go('etapa')}
   else if(a==='fix'){S.fixOn=!S.fixOn;render()}
   else if(a==='obs'){const k=b.dataset.key;p.observed[k]=!p.observed[k];savePads();render()}
-  else if(a==='st'){S.status[b.dataset.id]=b.dataset.v;lsSet('ec-estado',S.status);render()}
-  else if(a==='sendall'){for(const i of allItems())if(i.prov===b.dataset.v&&stOf(i)==='pendiente'&&(!S.fPad||i.pad.id===S.fPad))S.status[i.id]='enviado';lsSet('ec-estado',S.status);render()}
+  else if(a==='st'){S.status[b.dataset.id]=b.dataset.v;lsSet('ec-estado',S.status),cloudPush();render()}
+  else if(a==='sendall'){for(const i of allItems())if(i.prov===b.dataset.v&&stOf(i)==='pendiente'&&(!S.fPad||i.pad.id===S.fPad))S.status[i.id]='enviado';lsSet('ec-estado',S.status),cloudPush();render()}
   else if(a==='filter-emp'){S.fEmp=b.dataset.v;S.fPad='';go('recl')}
   else if(a==='clear-filter'){S.fEmp='';S.fPad='';render()}
   else if(a==='tech'){S.tech=!S.tech;lsSet('ec-tecnico',S.tech);render()}
@@ -1331,6 +1374,7 @@ setInterval(()=>{const el=document.getElementById('swclock');if(!el?.dataset?.t)
   if(m>=S.T.nptMin&&!S.swWarned){S.swWarned=true;try{navigator.vibrate?.([300,150,300])}catch{}try{if(Notification?.permission==='granted')new Notification('EtapaCierta: demora larga',{body:`El set lleva ${Math.round(m)} min parado.`})}catch{}render()}},15000);
 render();
 loadPads();
+cloudInit();
 (async()=>{
   await loadIaFile();
   try{if(window.claude?.use){const[sm,dl]=await Promise.all([window.claude.use('sample'),window.claude.use('downloads')]);if(sm){sampleFn=wrapAI(sm);aiLive=true}else if(iaCount())sampleFn=wrapAI(null);downloads=dl;render();return}}catch{}
