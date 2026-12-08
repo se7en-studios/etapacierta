@@ -11,7 +11,7 @@ const ctx={console,setTimeout,clearTimeout,setInterval,clearInterval,Date,Math,J
   indexedDB:{open(){throw new Error('sin idb')}},ResizeObserver:class{observe(){}disconnect(){}},matchMedia:()=>({matches:false,addEventListener(){}}),fetch:async()=>({ok:false,json:async()=>({})}),
   addEventListener(){},removeEventListener(){},history:{replaceState(){}},scrollTo(){},requestAnimationFrame:f=>setTimeout(f,0)};
 ctx.window=ctx;ctx.globalThis=ctx;ctx.self=ctx;
-const expose='\n;globalThis.__T={S,loadSamples,ensure,stagesSorted,offRows,offQ,offPlan,durm,classify,claimItems,allItems,numbersOut,mgmtRows,companies,dayOf,lostTime,acceptDoubts,norm};';
+const expose='\n;globalThis.__T={S,loadSamples,ensure,stagesSorted,offRows,offQ,offPlan,durm,classify,claimItems,allItems,numbersOut,mgmtRows,companies,dayOf,lostTime,acceptDoubts,norm,PERM,ACT_PERM};';
 vm.createContext(ctx);const end=body.lastIndexOf('}');vm.runInContext(body.slice(0,end)+expose+body.slice(end),ctx,{filename:'index.html'});
 const T=ctx.__T;let ok=0,fail=0;const t=(name,fn)=>{try{fn();ok++;console.log('  ✓',name)}catch(e){fail++;console.log('  ✗',name,'\n    ',e.message)}};
 T.loadSamples();const pad=id=>T.S.pads.find(p=>p.id===id);for(const p of T.S.pads){T.acceptDoubts(p);T.ensure(p)}
@@ -35,6 +35,10 @@ const npt=T.allItems().filter(i=>i.min);
 t('cada reclamo de tiempo perdido trae respaldo',()=>{assert.ok(npt.length>0);for(const i of npt){assert.match(i.text,/Respaldo:/);assert.ok(i.ev.includes('registro de bombeo'))}});
 t('gerencia: montos y horas no negativos',()=>{for(const r of T.mgmtRows(T.companies())){assert.ok(r.usd>=0);assert.ok(r.nptMin>=0)}});
 t('wireline aparece en gerencia aunque no mande bombeo',()=>assert.ok(T.mgmtRows(T.companies()).some(r=>r.c.name==='Wireline')));
+console.log('Permisos');
+t('company man carga bitácora pero no cambia reclamos',()=>{assert.ok(T.PERM.companyman.includes('bitacora'));assert.ok(!T.PERM.companyman.includes('reclamo'))});
+t('gerencia solo mira',()=>assert.equal(T.PERM.gerencia.length,0));
+t('cambiar un reclamo exige permiso',()=>assert.equal(T.ACT_PERM.st,'reclamo'));
 console.log('IA');
 t('detecta un número que la IA inventó',()=>{const x=T.numbersOut('Subió 1.613 psi y se perdieron 999 min','subió 1.613 psi');assert.ok(x.includes('999'))});
 t('no marca números que están en los datos',()=>assert.equal(T.numbersOut('Subió 1.613 psi','subió 1.613 psi').length,0));
