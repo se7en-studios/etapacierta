@@ -249,14 +249,15 @@ async function readFiles(p,list){
 /* ---------- Pads, clasificación, partes y certificados ---------- */
 function newPad(name,id){return{id:id||'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,createdAt:Date.now(),updatedAt:Date.now(),raw:[],files:[],partes:{},certs:{},design:{},events:[],stages:null,res:null,observed:{}}}
 const findCol=(H,...w)=>H.findIndex(h=>w.some(x=>h.includes(x)));
-function classify(name,H){if(H.some(h=>/program|diseno|design|admisible/.test(h))||/program|disen|design/.test(norm(name)))return'diseno';
+function classify(name,H){if(H.some(h=>/vecino|offset|monitor/.test(h))||/vecino|offset|monitor/.test(norm(name)))return'vecino';
+  if(H.some(h=>/program|diseno|design|admisible/.test(h))||/program|disen|design/.test(norm(name)))return'diseno';
   const e=findCol(H,'etapa','stage','stg')>=0,ini=findCol(H,'inicio','start','comienzo')>=0,ar=findCol(H,'arena','sand','propante','proppant')>=0,time=findCol(H,'fecha','hora','time','stamp','date')>=0;
   if(e&&ini)return'parte';if(/certif/i.test(name)||(e&&ar&&!ini&&!time&&H.length<=8))return'cert';return'bombeo'}
 function sandUnit(h){h=norm(h);return h.includes('kg')?1/1000:/\blb/.test(h)?LB/1000:1}
 function volUnit(h){return norm(h).includes('bbl')?BBL:1}
 /* ---------- IA: qué es cada archivo ---------- */
 const KINDS={registro:'bombeo',parte:'parte',certificado:'cert',programa:'diseno'},KIND_W={bombeo:'Registro de bombeo',parte:'Parte de etapa',cert:'Certificado',diseno:'Programa de fractura'};
-function rebuild(p){const old=Object.fromEntries(p.files.map(f=>[f.name+'§'+f.headers.join('|'),f.map]));p.files=[];p.partes={};p.certs={};p.design={};
+function rebuild(p){const old=Object.fromEntries(p.files.map(f=>[f.name+'§'+f.headers.join('|'),f.map]));p.files=[];p.partes={};p.certs={};p.design={};p.offset=null;
   for(const raw of p.raw)addFile(p,raw);for(const f of p.files){const m=old[f.name+'§'+f.headers.join('|')];if(m)f.map=m}p.stages=p.res=null}
 async function aiClassify(p,raw){
   const head=raw.text.split(/\r?\n/).slice(0,15).map(l=>l.slice(0,220)).join('\n');
@@ -297,7 +298,10 @@ function addFile(p,raw){
   const tb=tableFrom(parseText(raw.text)),headers=tb.headers,rows=normNums(tb.rows);
   if(headers.length<2){S.msg=`${raw.name}: no encontramos una fila con los nombres de las columnas.`;return}
   const H=headers.map(norm),kind=raw.kind||classify(raw.name,H);
-  if(kind==='diseno'){p.design??={};
+  if(kind==='vecino'){const it=findCol(H,'fecha','hora','time'),ip=findCol(H,'presion','pressure','psi'),iw=findCol(H,'pozo','well');
+    const pts=rows.map(r=>({t:parseT(r[it]),p:num(r[ip])})).filter(x=>x.t!=null&&x.p!=null).sort((a,b)=>a.t-b.t);
+    p.offset={name:iw>=0?String(rows[0]?.[iw]??'').trim():(raw.name.match(/([A-Z]{1,5}-\d{1,3})/)?.[1]||'vecino'),pts};
+  }else if(kind==='diseno'){p.design??={};
     const ie=findCol(H,'etapa','stage','stg'),iw=findCol(H,'pozo','well'),ia=findCol(H,'arena','sand','propante','proppant'),iv=findCol(H,'fluido','volumen','agua','fluid'),iq=findCol(H,'caudal','rate','bpm'),ip=findCol(H,'presion','pressure','psi');
     const fs=ia>=0?sandUnit(headers[ia]):1,fv=iv>=0?volUnit(headers[iv]):1;
     for(const r of rows){const n=parseInt(num(r[ie]));if(!n)continue;const k=(iw>=0?String(r[iw]).trim():'')+'|'+n;
@@ -406,8 +410,13 @@ function padNorte(){return genPad({seed:42,B0:Date.UTC(2026,11,7,6,5,0),wells:['
     'N-3|27':{cut:6}}})}
 function sampleNorte(){const st=padNorte(),A=['DT_STAMP,WELL,STG,TR_PRESS,SLR_RT,PROP_CON'];
   for(const s of st)for(const x of s.R)A.push([fdm(x.t),s.w,s.n,x.p==null?'':x.p.toFixed(0),x.q.toFixed(1),x.c.toFixed(2)].join(','));
-  const P=partsCsv(st);
-  return[['ServiciosBeta_FracVan_PadNorte14_07-12.csv',A.join('\n')],['Programa_fractura_PadNorte14.csv',P.prog],['Parte_diario_PadNorte14_07-12.csv',P.parte],['Certificado_ServiciosBeta_PadNorte14.csv',P.cert]]}
+  const P=partsCsv(st),r=rng(3),V=['Fecha y hora,Pozo vecino,Presion (psi)'],t0=st[0].start-30*60000,t1=st.at(-1).last;
+  const hit=st.find(x=>x.key==='N-3|25'),soft=st.find(x=>x.key==='N-1|22');
+  for(let t=t0;t<=t1;t+=30000){let v=3200+(r()-.5)*40;
+    if(t>hit.start+38*60000){const m=(t-hit.start-38*60000)/60000;v+=m<3?1650*m/3:1650*Math.exp(-(m-3)/90)}
+    if(t>soft.start+30*60000){const m=(t-soft.start-30*60000)/60000;v+=m<40?280*m/40:280*Math.exp(-(m-40)/120)}
+    V.push([fdm(t),'N-0',v.toFixed(0)].join(','))}
+  return[['Monitoreo_pozo_vecino_N-0.csv',V.join('\n')],['ServiciosBeta_FracVan_PadNorte14_07-12.csv',A.join('\n')],['Programa_fractura_PadNorte14.csv',P.prog],['Parte_diario_PadNorte14_07-12.csv',P.parte],['Certificado_ServiciosBeta_PadNorte14.csv',P.cert]]}
 function sampleSur(){const st=genPad({seed:7,B0:Date.UTC(2026,11,3,7,10,0),wells:['S-1','S-2'],first:{'S-1':33,'S-2':31},per:4,sand:{'S-1':220,'S-2':220},vol:1250,rate:95,pmax:10800,pb:9400,bd:1100,isip:6400,
     ev:{'S-1|35':{obs:'Se cambió el densímetro antes de la etapa.'},'S-2|34':{cert:0},'S-1|34':{gap:75,obs:'Espera por arena: demora del camión de 100 mesh.'}}});
   st.forEach(s=>{if(s.key==='S-2|34')s.cert=Math.round(s.sand*1.09*10)/10});
@@ -452,7 +461,10 @@ function execOf(p,st,rows,a){const D=designOf(p,st),T=S.T;if(a.start==null)retur
   const pumpMin=(a.end-a.start)/60000-pauseMin,it=[];
   const ex={D:D||null,qMed,pumpMin,pauses,pauseMin,isip,pMax:a.pMax,items:it,status:null};
   if(pauses.length)it.push({lvl:'warn',t:'pausa de bombeo',d:`El bombeo se detuvo ${nf(pauseMin,0)} min (desde las ${hm(pauses[0][0])}) y después se retomó.`,span:pauses[0]});
-  if(!D){ex.status=pauses.length?'warn':null;return ex}
+  const O=p.offset?.pts;if(O?.length){const pre=O.filter(x=>x.t>=a.start-15*60000&&x.t<a.start).map(x=>x.p),base=med(pre);
+    if(base!=null){const dur=O.filter(x=>x.t>=a.start&&x.t<=a.end+10*60000);let pk=null;for(const x of dur)if(!pk||x.p>pk.p)pk=x;const rise=pk?pk.p-base:0;ex.offRise=rise;
+      if(rise>500){const t0=dur.find(x=>x.p-base>250)?.t??pk.t;it.push({lvl:rise>1500?'bad':'warn',t:'frac hit en el pozo vecino',d:`La presión del pozo vecino ${p.offset.name} subió ${nf(rise,0)} psi (de ${nf(base,0)} a ${nf(pk.p,0)} psi) a las ${hm(pk.t)}. ${rise>1500?'Pasó el umbral de acción de 1.500 psi: bajar caudal o acortar la etapa.':'Pasó el umbral de aviso de 500 psi: vigilar y avisar a producción.'}`,span:[t0,pk.t]})}}}
+  if(!D){ex.status=it.some(x=>x.lvl==='bad')?'bad':it.length?'warn':null;return ex}
   const plim=D.pmax||null,sandPct=D.sand?a.sand/D.sand*100:null,volPct=D.vol?a.vol/D.vol*100:null;Object.assign(ex,{plim,sandPct,volPct});
   const tail=rows.filter(r=>r.t>=a.end-8*60000&&r.t<=a.end&&r.p!=null),pTail=Math.max(0,...tail.map(r=>r.p));
   ex.so=!!(plim&&pTail>=plim*.96&&sandPct!=null&&sandPct<90);
@@ -1092,7 +1104,7 @@ function vEtapa(p){
     <div class="three"><div><div class="eyebrow">Qué pasó</div><p style="margin-top:.3rem">${esc(f.plain.what)}</p></div><div><div class="eyebrow">Por qué importa</div><p style="margin-top:.3rem">${esc(f.plain.why)}</p></div><div><div class="eyebrow">Qué hacer</div><p style="margin-top:.3rem">${esc(f.plain.todo)}</p></div></div>
     ${S.tech?`<div class="grid" style="margin-top:1rem">${f.ev.map(([l,v])=>`<div class="mini"><div class="eyebrow">${l}</div><div style="margin-top:.2rem">${esc(v)}</div></div>`).join('')}</div>`:''}</section>`).join(''):`<section class="card" style="border-color:var(--ok)"><h3 class="ok">✓ Todo coincide</h3><p style="margin-top:.4rem">La hora, las unidades, los datos y los totales de esta etapa están bien. La podés usar.</p></section>`}
   <div class="row" style="align-items:stretch">
-  <section class="card" style="flex:1 1 34rem"><div class="row between"><h3>Cómo se bombeó la etapa</h3>${S.hl?.key===S.sel&&S.hl.zoom?`<button class="btn sm" data-act="unzoom">Ver toda la etapa</button>`:''}</div><p class="mut" style="font-size:.92rem;margin:.3rem 0 .6rem">Línea verde: presión. Línea ámbar punteada: caudal. Lo marcado en naranja es el problema.</p><div class="fig" id="fig"></div>
+  <section class="card" style="flex:1 1 34rem"><div class="row between"><h3>Cómo se bombeó la etapa</h3>${S.hl?.key===S.sel&&S.hl.zoom?`<button class="btn sm" data-act="unzoom">Ver toda la etapa</button>`:''}</div><p class="mut" style="font-size:.92rem;margin:.3rem 0 .6rem">Línea verde: presión. Línea ámbar punteada: caudal. Línea azul punteada: presión del pozo vecino, si la cargaste. Lo marcado en naranja es el problema.</p><div class="fig" id="fig"></div>
   ${S.tech?`<div class="row" style="margin-top:.6rem"><button class="btn sm" data-act="exp-stage">Descargar la etapa normalizada</button></div>`:''}</section>
   <section style="flex:1 1 19rem;display:flex;flex-direction:column;gap:1rem">
     ${canFix?`<div class="card"><h3>¿Se arregla fácil?</h3><p style="color:var(--soft);margin:.4rem 0 .8rem">${S.fixOn?`Con la corrección, la etapa queda como: <b class="${cur.kind}">${SW[cur.kind].toLowerCase()}</b>${base.pa?.vol?` (volumen ${nf(cur.vol,0)} m³, el parte dice ${nf(base.pa.vol,0)} m³)`:''}. El archivo original no se toca.`:'Si el problema es el que creemos, podemos mostrarte cómo quedaría corregido. Igual hay que pedirle el archivo bueno a la empresa.'}</p><button class="btn" data-act="fix">${S.fixOn?'Ver el original':'Probar la corrección'}</button></div>`:''}
@@ -1233,7 +1245,7 @@ function drawChart(){
     const pl=base.pa?[base.pa.start,base.pa.end].filter(Boolean).map(t=>`<line x1="${x(t)}" x2="${x(t)}" y1="${Tp}" y2="${H-B}" stroke="rgba(10,10,11,.35)" stroke-dasharray="3 5"/>`).join(''):'';
     const small=W<520;
     box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Presión y caudal de ${esc(label(p,a))}">${pl}<line x1="${L}" x2="${W-Rt}" y1="${H-B}" y2="${H-B}" stroke="rgba(10,10,11,.3)"/>${marks}
-    <path d="${path('p',yp)}" stroke="#15803d" stroke-width="2" fill="none"/><path d="${path('q',yq)}" stroke="#c98a12" stroke-width="2.5" stroke-dasharray="7 4" fill="none"/>
+    <path d="${path('p',yp)}" stroke="#15803d" stroke-width="2" fill="none"/><path d="${path('q',yq)}" stroke="#c98a12" stroke-width="2.5" stroke-dasharray="7 4" fill="none"/>${(()=>{const O=(p.offset?.pts||[]).filter(v=>v.t>=t0&&v.t<=t1);return O.length>1?`<path d="${O.map((v,i)=>(i?'L':'M')+x(v.t).toFixed(1)+' '+yp(v.p).toFixed(1)).join('')}" stroke="#3b82f6" stroke-width="2" stroke-dasharray="3 3" fill="none"/>`:''})()}
     <text x="4" y="${Tp+12}" fill="#5f5f65" font-family="${MF}" font-size="11">${small?'':nf(pm,0)+' '}psi</text><text x="${W-4}" y="${Tp+12}" fill="#5f5f65" font-family="${MF}" font-size="11" text-anchor="end">${small?'':nf(qm,0)+' '}bbl/min</text>
     <text x="${L}" y="${H-6}" fill="#5f5f65" font-family="${MF}" font-size="11">${hm(t0)}</text><text x="${W-Rt}" y="${H-6}" fill="#5f5f65" font-family="${MF}" font-size="11" text-anchor="end">${hm(t1)}</text></svg>`};
   chartRO?.disconnect();chartRO=new ResizeObserver(draw);chartRO.observe(box);
