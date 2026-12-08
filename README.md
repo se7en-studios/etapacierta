@@ -33,6 +33,7 @@ Demo: https://etapacierta.vercel.app · Hecho por Se7en Studio para Vaca Muerta 
 - Escribe el parte del día (listo para WhatsApp o mail), explica cada etapa, responde preguntas, redacta reclamos y el informe para gerencia.
 - Evidencia citada: cada respuesta lleva chips que abren el hallazgo en la curva.
 - Las preguntas al pad y el resumen reciben también la operación del período (tiempos, programa contra real, demoras y wireline), igual que el parte del día.
+- Audio del parte: una voz de ElevenLabs lee el parte "Listo para mandar", para escucharlo o compartirlo como audio (por ejemplo, por WhatsApp).
 - Respaldo sin red: guarda cada respuesta real y la reusa si falla la conexión ("Preparar la demo" en Ajustes, con el Modo técnico activado).
 
 **Equipo en la nube (Firebase)**: ingreso con Google, equipos por operadora con roles, invitaciones por mail, bitácora, cronómetro, reclamos y resumen sincronizados en tiempo real y sin señal. Los archivos del data van no salen del equipo.
@@ -45,6 +46,9 @@ Demo: https://etapacierta.vercel.app · Hecho por Se7en Studio para Vaca Muerta 
 
 - `public/index.html`: la app completa (HTML + JS sin framework). Funciona también como artefacto de Claude.
 - `app/api/ia/route.js`: proxy a la API de Anthropic (`ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`). `GET` informa si está activa. Solo acepta pedidos de páginas del mismo sitio y tiene un tope de 150 pedidos por IP cada 10 minutos; el límite de gasto real se pone en la consola de Anthropic.
+- `app/api/voz/route.js`: audio del parte del día con ElevenLabs (`ELEVENLABS_API_KEY`; opcionales `ELEVENLABS_VOICE_ID` y `ELEVENLABS_MODEL`). Mismo freno, con tope de 30 audios por IP cada 10 minutos. Sin la clave, el botón "Audio del parte" no aparece.
+- `app/api/_lib/`: código compartido por las dos rutas (el freno y el texto para voz, que expande unidades y abreviaturas sin IA).
+- `public/demo-audio/`: audios guardados del parte de los pads de ejemplo, para cuando no hay red (`index.json` lista las claves).
 - `firestore.rules`: reglas de seguridad de Firestore (cada operadora ve solo lo suyo).
 - Firebase: proyecto `etapacierta`, Firestore en `southamerica-east1`, Auth con Google, dominio `etapacierta.vercel.app` autorizado.
 - Datos locales en IndexedDB; ejemplos generados a escala real (≈250 t y ≈1.400 m³ por etapa, 95–100 bpm, 9.000–10.500 psi).

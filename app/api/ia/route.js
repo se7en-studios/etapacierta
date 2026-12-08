@@ -3,6 +3,8 @@
 // 2. Explicar en lenguaje simple por qué una etapa está bien o mal.
 // Las reglas de la app hacen todas las cuentas; la IA solo lee esos resultados y los explica.
 // Requiere la variable de entorno ANTHROPIC_API_KEY. Sin ella, la app funciona igual y oculta los botones de IA.
+import { sameSite, overLimit } from '../_lib/freno.js';
+
 export const runtime = 'nodejs';
 export const maxDuration = 60;
 
@@ -12,40 +14,14 @@ export async function GET() {
   return Response.json({ enabled: Boolean(process.env.ANTHROPIC_API_KEY) });
 }
 
-// Freno básico para que no usen la ruta desde afuera de la app:
-// 1. Solo se aceptan pedidos que vienen de una página de este mismo sitio (Origin o Referer).
-// 2. Tope de pedidos por IP. Vive en la memoria de cada instancia, así que es aproximado.
-// No reemplaza el límite de gasto de la consola de Anthropic: un script puede falsear el Origin.
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_IP = 150; // "Preparar la demo" hace unos 60 pedidos seguidos
-const hits = new Map();
-
-function sameSite(req) {
-  const host = req.headers.get('x-forwarded-host') || req.headers.get('host');
-  const from = req.headers.get('origin') || req.headers.get('referer');
-  if (!host || !from) return false;
-  try {
-    return new URL(from).host === host;
-  } catch {
-    return false;
-  }
-}
-
-function overLimit(req) {
-  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'sin-ip';
-  const now = Date.now();
-  const recent = (hits.get(ip) || []).filter((t) => now - t < WINDOW_MS);
-  recent.push(now);
-  if (hits.size > 5000) hits.clear();
-  hits.set(ip, recent);
-  return recent.length > MAX_PER_IP;
-}
+// Tope de pedidos por IP cada 10 minutos ("Preparar la demo" hace unos 60 seguidos). Ver ../_lib/freno.js.
+const MAX_PER_IP = 150;
 
 export async function POST(req) {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return Response.json({ error: 'IA no configurada' }, { status: 501 });
   if (!sameSite(req)) return Response.json({ error: 'Pedido no permitido' }, { status: 403 });
-  if (overLimit(req)) return Response.json({ error: 'Demasiados pedidos. Probá de nuevo en unos minutos.' }, { status: 429 });
+  if (overLimit(req, 'ia', MAX_PER_IP)) return Response.json({ error: 'Demasiados pedidos. Probá de nuevo en unos minutos.' }, { status: 429 });
 
   let prompt;
   try {
