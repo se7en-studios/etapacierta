@@ -68,7 +68,7 @@ details>summary{cursor:pointer;font-weight:600;min-height:2rem}
 .roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
 .role{border-top:2px solid var(--ink);padding-top:1rem;display:flex;flex-direction:column;gap:.5rem}
 .checks{columns:2 20rem;column-gap:2.5rem}.checks div{break-inside:avoid;display:flex;gap:.7rem;padding:.65rem 0;border-top:1px solid var(--line)}.checks b{font-family:'Chivo Mono',monospace;color:var(--accent-ink);font-weight:400;font-size:.85rem;min-width:1.8rem}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}@media(max-width:1280px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .stat{background:var(--ink);color:#f5f5f4;border-radius:1.25rem;padding:1.5rem;display:flex;flex-direction:column;gap:.5rem}
 .stat b{font-size:clamp(2.2rem,4vw,3rem);font-weight:600;letter-spacing:-.04em;line-height:1}.stat b em{font-style:normal;color:var(--accent)}.stat p{color:#c9c9cc}.stat a{color:#c9c9cc;font-size:.85rem}
 .road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}.road>div{background:var(--s1);border:1px solid var(--line);border-radius:1.25rem;padding:1.3rem;display:flex;flex-direction:column;gap:.5rem;box-shadow:var(--shadow)}.road>div.now{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
@@ -740,6 +740,7 @@ function vHome(){
   </section>
   <section class="band"><div class="stats">
     <div class="stat"><b>26.771</b><p>etapas de fractura en Vaca Muerta entre enero y noviembre de 2026. Cada una genera archivos que alguien tiene que revisar.</p><a href="https://www.mejorenergia.com.ar/noticias/2026/12/03/7640-el-shale-neuquino-sube-el-ritmo-vaca-muerta-completo-casi-2750-etapas-de-fractura-en-un-mes" target="_blank" rel="noopener">Fuente: Mejor Energía, 3/12/2026</a></div>
+    <div class="stat"><b>1.029</b><p>etapas listas para fracturar no se bombearon en junio de 2026 por cuellos de botella de agua, arena y coordinación, no por falta de equipos.</p><a href="https://mase.lmneuquen.com/vaca-muerta/el-record-amargo-vaca-muerta-que-la-industria-perdio-mas-mil-etapas-fractura-un-mes-n1245189" target="_blank" rel="noopener">Fuente: +e (LM Neuquén), 2026</a></div>
     <div class="stat"><b>~<em>20</em>%</b><p>de más de 15.000 etapas analizadas en Texas, Sudamérica y Canadá tenían problemas de calidad de datos confirmados.</p><a href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12037899" target="_blank" rel="noopener">Fuente: patente US 12037899</a></div>
     <div class="stat"><b>21 h</b><p>de bombeo por día logran los sets más eficientes de la cuenca. Los minutos perdidos entre etapas restan dos o tres horas por jornada.</p><a href="https://mase.lmneuquen.com/vaca-muerta/vaca-muerta-apunta-las-24-horas-bombeo-continuo-n1251778" target="_blank" rel="noopener">Fuente: +e (LM Neuquén), 2026</a></div>
   </div></section>
@@ -1011,12 +1012,12 @@ function vDia(p){const d=dayOf(p);
   <h2 style="font-size:clamp(1.6rem,3vw,2.4rem);line-height:1.15;max-width:56rem">${d.n} etapas en ${nf(d.spanH,1)} h: <span class="hl">${nf(d.pumpH,1)} h de bombeo efectivo</span> (${nf(d.eff,0)}%).</h2>
   ${parts.length?`<p class="lead">${listWords(parts)}. Abajo está qué pasó y qué hacer.</p>`:'<p class="lead ok">Sin arenamientos ni demoras largas.</p>'}
   <div class="kpis k6">
-    ${kpi('Etapas',d.n,`en ${d.wells.length} pozo${d.wells.length>1?'s':''}`)}
-    ${kpi('Bombeo efectivo',`${nf(d.pumpH,1)} h`,`${nf(d.eff,0)}% del tiempo · los mejores sets: 21 h por día`,d.pumpH/d.spanH*24<18?'hl':'')}
+    ${kpi('Etapas',d.n,`${nf(d.n/d.spanH*24,1)} por día · ${d.wells.length} pozo${d.wells.length>1?'s':''}`)}
+    ${kpi('Bombeo efectivo',`${nf(d.pumpH,1)} h`,`fractura efectiva ${nf(d.eff,0)}% · los mejores sets: 21 h por día`,d.pumpH/d.spanH*24<18?'hl':'')}
     ${kpi('Tiempo muerto',durm(d.deadMin),`${d.dead.length} demora${d.dead.length===1?'':'s'} de más de ${S.T.nptMin} min${d.pauseMin?' y pausas':''}`,d.deadMin>60?'hl':'')}
     ${hasD?kpi('Arena colocada',`${nf(sp,0)}%`,`${nf(d.sandAct,0)} de ${nf(d.sandDes,0)} t programadas · meta ${S.T.sandMin}%`,sp<S.T.sandMin?'hl':''):kpi('Arena bombeada',`${nf(d.sandAct||stagesSorted(p).reduce((m,s)=>m+s.sand,0),0)} t`,'sin programa cargado')}
     ${hasD?kpi('Etapas a programa',`${d.toProg} de ${d.withD}`,d.so?`${d.so} con arenamiento`:'sin arenamientos',d.so?'hl':''):kpi('Etapas a programa','—','cargá el programa de fractura')}
-    ${kpi('Cambio entre etapas',durm(d.flatAvg),'promedio sin contar demoras')}
+    ${kpi('Cambio entre etapas',durm(d.flatAvg),'promedio sin demoras · referencia manual 12 a 17 min')}
   </div>
   <section class="card"><div class="row between"><h3>Línea de tiempo del bombeo</h3><div class="row" style="gap:.8rem;font-size:.85rem">${Object.entries(XW).map(([k,l])=>`<span><span style="display:inline-block;width:.8rem;height:.8rem;border-radius:3px;background:${XCOL[k]};vertical-align:-1px"></span> ${l}</span>`).join('')}<span><span style="display:inline-block;width:.8rem;height:.8rem;border-radius:3px;background:#0a0a0b;opacity:.55;vertical-align:-1px"></span> Pausa</span></div></div>
   <div class="scroll" style="margin-top:.6rem">${timelineSvg(p,d)}</div><p class="mut" style="font-size:.88rem;margin-top:.4rem">Cada barra es una etapa con su número. Lo rayado es tiempo sin bombear de más de ${S.T.nptMin} minutos.</p></section>
@@ -1050,7 +1051,7 @@ function bitacora(p,d){const ev=p.events||[];
   ${ev.length?`<div style="margin-top:.8rem">${ev.slice().reverse().map(e=>`<div class="row between" style="padding:.55rem 0;border-top:1px solid var(--line);gap:.5rem;flex-wrap:nowrap"><span><b>${esc(e.causa)}</b>${e.min?` · ${durm(+e.min)}`:''}<br><span class="mut" style="font-size:.88rem">${esc([e.pozo&&`Pozo ${e.pozo}`,e.etapa&&`etapa ${e.etapa}`,e.nota].filter(Boolean).join(' · '))}</span></span><button class="btn sm" data-act="bt-del" data-id="${esc(e.id)}" aria-label="Borrar">Borrar</button></div>`).join('')}</div>`:''}</section>`}
 function dayFacts(p,d){const L=[],E=dayEvents(p,d);
   L.push(`Pad: ${p.name}. Pozos: ${d.wells.join(', ')}. Período: ${dtl(d.t0)} a ${dtl(d.t1)} (${nf(d.spanH,1)} h).`);
-  L.push(`Etapas bombeadas: ${d.n}. Bombeo efectivo: ${nf(d.pumpH,1)} h (${nf(d.eff,0)}% del período; los sets más eficientes de la cuenca bombean 21 h por día). Tiempo muerto: ${durm(d.deadMin)} en ${d.dead.length} demora${d.dead.length===1?'':'s'} de más de ${S.T.nptMin} min${d.pauseMin?` y ${durm(d.pauseMin)} de pausas dentro de etapas`:''}. Cambio promedio entre etapas: ${durm(d.flatAvg)}.`);
+  L.push(`Etapas bombeadas: ${d.n} (${nf(d.n/d.spanH*24,1)} por día). Bombeo efectivo: ${nf(d.pumpH,1)} h (${nf(d.eff,0)}% del período; los sets más eficientes de la cuenca bombean 21 h por día). Tiempo muerto: ${durm(d.deadMin)} en ${d.dead.length} demora${d.dead.length===1?'':'s'} de más de ${S.T.nptMin} min${d.pauseMin?` y ${durm(d.pauseMin)} de pausas dentro de etapas`:''}. Cambio promedio entre etapas: ${durm(d.flatAvg)}.`);
   if(d.withD)L.push(`Arena colocada: ${nf(d.sandAct,0)} t de ${nf(d.sandDes,0)} t programadas (${nf(d.sandAct/d.sandDes*100,0)}%; meta ${S.T.sandMin}%). Fluido: ${nf(d.volAct,0)} m³ de ${nf(d.volDes,0)} m³. Etapas a programa: ${d.toProg} de ${d.withD}. Arenamientos: ${d.so}.`);
   L.push('Etapas, en orden:');
   for(const{s,a}of d.st){const e=s.ex||{};L.push(`- ${label(p,s)} [clave ${s.key}] ${hm(a)}: ${durm(e.pumpMin)} de bombeo, arena ${nf(s.sand,0)} t${e.D?.sand?` de ${nf(e.D.sand,0)} t (${nf(e.sandPct,0)}%)`:''}, caudal ${nf(e.qMed,0)} bpm${e.D?.rate?` de ${nf(e.D.rate,0)}`:''}, presión máxima ${nf(e.pMax,0)} psi${e.plim?` (máximo admisible ${nf(e.plim,0)})`:''}, ISIP ${nf(e.isip,0)} psi. Ejecución: ${e.status?XW[e.status]:'sin programa'}${e.items?.length?` (${e.items.map(x=>x.t).join('; ')})`:''}. Dato: ${SW[s.kind]}${s.F.length?` (${s.F.map(f=>f.title).join('; ')})`:''}.${s.pa?.obs?` Parte: «${s.pa.obs}».`:''}`)}
