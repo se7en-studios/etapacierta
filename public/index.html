@@ -89,6 +89,7 @@ table.nowrap td,table.nowrap th{white-space:nowrap}
 .sw{display:flex;flex-direction:column;gap:.7rem;padding:1rem;border-radius:1rem;background:var(--s2);border:1px solid var(--line)}.sw.over{background:#fff1ee;border-color:var(--accent)}.sw.over b{color:var(--accent-ink)}
 .repk{grid-template-columns:repeat(3,minmax(0,1fr))!important}.report{background:#fff;border:1px solid var(--line);border-radius:1rem;padding:2rem;display:flex;flex-direction:column;gap:.8rem}.report h2{font-size:1.2rem;margin-top:1rem}.report table{width:100%;font-size:.85rem}
 @media print{.side,.noprint,.presbar,footer.f,.gloss{display:none!important}.shell{display:block}.main{padding:0!important}.report{border:0;padding:0}body{background:#fff}.kpi{box-shadow:none}}
+.campo{max-width:34rem;margin:0 auto}.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.cgrid .btn{white-space:normal;min-height:3.2rem}.btn.big{width:100%;padding:1.1rem;font-size:1.15rem}
 .bt{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.bt label{display:flex;flex-direction:column;gap:.3rem;font-size:.9rem}.bt .wide{grid-column:1/-1}.bt input,.bt select{width:100%}
 button.link{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-weight:600}
 .cta{background:var(--ink);color:#f5f5f4;border-radius:1.5rem;padding:2.5rem;display:flex;flex-wrap:wrap;gap:1.5rem;align-items:center;justify-content:space-between}
@@ -155,7 +156,7 @@ button.link{background:none;border:0;padding:0;font:inherit;color:var(--ink);tex
 .empty{text-align:center;padding:3rem 1rem;display:flex;flex-direction:column;gap:1rem;align-items:center}
 footer.f{border-top:1px solid var(--line);margin-top:1rem;padding-top:1.1rem;color:var(--mut);font-size:.88rem;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;justify-content:space-between}
 @media(max-width:900px){.shell{grid-template-columns:1fr}.side{position:sticky;top:0;height:auto;z-index:30;flex-direction:row;align-items:center;justify-content:space-between;padding:.55rem .9rem;border-right:0;border-bottom:1px solid var(--line);background:#fff}
-.side nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 20px -12px rgba(10,10,11,.25);padding:.3rem .3rem calc(.3rem + env(safe-area-inset-bottom))}
+.side nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 20px -12px rgba(10,10,11,.25);padding:.3rem .3rem calc(.3rem + env(safe-area-inset-bottom))}
 .side nav button{flex-direction:column;justify-content:center;gap:.1rem;min-height:3.3rem;padding:0;border-radius:.7rem;font-size:.78rem;text-align:center;position:relative}.side nav button[aria-current=page]{background:var(--ink)}
 .side nav .ico{display:block}.side nav .badge{position:absolute;top:.2rem;right:calc(50% - 1.6rem);font-size:.62rem;padding:0 .35rem}
 .side .foot{display:none}.main{padding-bottom:6.5rem}
@@ -251,7 +252,8 @@ async function readFiles(p,list){
 /* ---------- Pads, clasificación, partes y certificados ---------- */
 function newPad(name,id){return{id:id||'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,createdAt:Date.now(),updatedAt:Date.now(),raw:[],files:[],partes:{},certs:{},design:{},events:[],stages:null,res:null,observed:{}}}
 const findCol=(H,...w)=>H.findIndex(h=>w.some(x=>h.includes(x)));
-function classify(name,H){if(H.some(h=>/vecino|offset|monitor/.test(h))||/vecino|offset|monitor/.test(norm(name)))return'vecino';
+function classify(name,H){if((H.some(h=>/evento/.test(h))&&!H.some(h=>/presion|pressure|caudal|rate/.test(h)))||/wireline|canoneo|perforacion/.test(norm(name)))return'wireline';
+  if(H.some(h=>/vecino|offset|monitor/.test(h))||/vecino|offset|monitor/.test(norm(name)))return'vecino';
   if(H.some(h=>/program|diseno|design|admisible/.test(h))||/program|disen|design/.test(norm(name)))return'diseno';
   const e=findCol(H,'etapa','stage','stg')>=0,ini=findCol(H,'inicio','start','comienzo')>=0,ar=findCol(H,'arena','sand','propante','proppant')>=0,time=findCol(H,'fecha','hora','time','stamp','date')>=0;
   if(e&&ini)return'parte';if(/certif/i.test(name)||(e&&ar&&!ini&&!time&&H.length<=8))return'cert';return'bombeo'}
@@ -259,7 +261,7 @@ function sandUnit(h){h=norm(h);return h.includes('kg')?1/1000:/\blb/.test(h)?LB/
 function volUnit(h){return norm(h).includes('bbl')?BBL:1}
 /* ---------- IA: qué es cada archivo ---------- */
 const KINDS={registro:'bombeo',parte:'parte',certificado:'cert',programa:'diseno'},KIND_W={bombeo:'Registro de bombeo',parte:'Parte de etapa',cert:'Certificado',diseno:'Programa de fractura'};
-function rebuild(p){const old=Object.fromEntries(p.files.map(f=>[f.name+'§'+f.headers.join('|'),f.map]));p.files=[];p.partes={};p.certs={};p.design={};p.offset=null;
+function rebuild(p){const old=Object.fromEntries(p.files.map(f=>[f.name+'§'+f.headers.join('|'),f.map]));p.files=[];p.partes={};p.certs={};p.design={};p.offset=null;p.wl=null;
   for(const raw of p.raw)addFile(p,raw);for(const f of p.files){const m=old[f.name+'§'+f.headers.join('|')];if(m)f.map=m}p.stages=p.res=null}
 async function aiClassify(p,raw){
   const head=raw.text.split(/\r?\n/).slice(0,15).map(l=>l.slice(0,220)).join('\n');
@@ -300,7 +302,9 @@ function addFile(p,raw){
   const tb=tableFrom(parseText(raw.text)),headers=tb.headers,rows=normNums(tb.rows);
   if(headers.length<2){S.msg=`${raw.name}: no encontramos una fila con los nombres de las columnas.`;return}
   const H=headers.map(norm),kind=raw.kind||classify(raw.name,H);
-  if(kind==='vecino'){const it=findCol(H,'fecha','hora','time'),ip=findCol(H,'presion','pressure','psi'),iw=findCol(H,'pozo','well');
+  if(kind==='wireline'){const it=findCol(H,'fecha','hora','time'),iw=findCol(H,'pozo','well'),ie=findCol(H,'etapa','stage'),iv=findCol(H,'evento','event','actividad');
+    p.wl=rows.map(r=>({t:parseT(r[it]),pozo:String(r[iw]??'').trim(),etapa:parseInt(num(r[ie])),ev:String(r[iv]??'').trim()})).filter(x=>x.t!=null&&x.etapa).sort((a,b)=>a.t-b.t);
+  }else if(kind==='vecino'){const it=findCol(H,'fecha','hora','time'),ip=findCol(H,'presion','pressure','psi'),iw=findCol(H,'pozo','well');
     const pts=rows.map(r=>({t:parseT(r[it]),p:num(r[ip])})).filter(x=>x.t!=null&&x.p!=null).sort((a,b)=>a.t-b.t);
     p.offset={name:iw>=0?String(rows[0]?.[iw]??'').trim():(raw.name.match(/([A-Z]{1,5}-\d{1,3})/)?.[1]||'vecino'),pts};
   }else if(kind==='diseno'){p.design??={};
@@ -418,7 +422,11 @@ function sampleNorte(){const st=padNorte(),A=['DT_STAMP,WELL,STG,TR_PRESS,SLR_RT
     if(t>hit.start+38*60000){const m=(t-hit.start-38*60000)/60000;v+=m<3?1650*m/3:1650*Math.exp(-(m-3)/90)}
     if(t>soft.start+30*60000){const m=(t-soft.start-30*60000)/60000;v+=m<40?280*m/40:280*Math.exp(-(m-40)/120)}
     V.push([fdm(t),'N-0',v.toFixed(0)].join(','))}
-  return[['Monitoreo_pozo_vecino_N-0.csv',V.join('\n')],['ServiciosBeta_FracVan_PadNorte14_07-12.csv',A.join('\n')],['Programa_fractura_PadNorte14.csv',P.prog],['Parte_diario_PadNorte14_07-12.csv',P.parte],['Certificado_ServiciosBeta_PadNorte14.csv',P.cert]]}
+  const WL=['Fecha y hora,Pozo,Etapa,Evento'],r2=rng(11);
+  for(const w of['N-1','N-2','N-3']){const ws=st.filter(x=>x.w===w);for(let i=1;i<ws.length;i++){const s0=ws[i-1],s1=ws[i];let t=s1.key==='N-1|23'?s1.start-142*60000:s0.last+(8+r2()*6)*60000;const ev=(m,e)=>{t+=m*60000;WL.push([fdm(t),w,s1.n,e].join(','))};
+    const tries=s1.key==='N-1|23'?2:1;for(let k=0;k<tries;k++){ev(0,'Inicio bajada');ev(38+r2()*8,'Bombeo de bajada (pump down) terminado');if(k<tries-1){ev(6,'Tapón no asentó: se saca la herramienta');ev(32+r2()*6,'Herramienta en superficie')}else{ev(5,'Tapón asentado');ev(4,'Disparos realizados');ev(30+r2()*6,'Fin sacada, cañones en superficie')}}
+    if(s1.key==='N-1|23'){const last=WL.pop().split(',');last[0]=fdm(s1.start-6*60000);WL.push(last.join(','))}}}
+  return[['Wireline_eventos_PadNorte14.csv',WL.join('\n')],['Monitoreo_pozo_vecino_N-0.csv',V.join('\n')],['ServiciosBeta_FracVan_PadNorte14_07-12.csv',A.join('\n')],['Programa_fractura_PadNorte14.csv',P.prog],['Parte_diario_PadNorte14_07-12.csv',P.parte],['Certificado_ServiciosBeta_PadNorte14.csv',P.cert]]}
 function sampleSur(){const st=genPad({seed:7,B0:Date.UTC(2026,11,3,7,10,0),wells:['S-1','S-2'],first:{'S-1':33,'S-2':31},per:4,sand:{'S-1':220,'S-2':220},vol:1250,rate:95,pmax:10800,pb:9400,bd:1100,isip:6400,
     ev:{'S-1|35':{obs:'Se cambió el densímetro antes de la etapa.'},'S-2|34':{cert:0},'S-1|34':{gap:75,obs:'Espera por arena: demora del camión de 100 mesh.'}}});
   st.forEach(s=>{if(s.key==='S-2|34')s.cert=Math.round(s.sand*1.09*10)/10});
@@ -761,8 +769,8 @@ function vHome(){
 }
 
 /* ---------- App ---------- */
-const NAV=[['panel','Panel'],['pads','Pads'],['recl','Reclamos'],['emp','Empresas'],['ajustes','Ajustes']];
-const ICO={panel:'<path d="M4 13h6V4H4zM14 20h6V11h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',pads:'<path d="M12 3v7m0 0c0 5 3 6 8 6M5 21h14"/><circle cx="12" cy="3" r="1.5"/>',recl:'<path d="M4 5h16v11H8l-4 4z"/>',emp:'<path d="M3 21h18M5 21V8l7-4 7 4v13M9 12h.01M15 12h.01M9 16h.01M15 16h.01"/>',ajustes:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M2 12h3m14 0h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'};
+const NAV=[['panel','Panel'],['campo','Campo'],['pads','Pads'],['recl','Reclamos'],['emp','Empresas'],['ajustes','Ajustes']];
+const ICO={campo:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',panel:'<path d="M4 13h6V4H4zM14 20h6V11h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',pads:'<path d="M12 3v7m0 0c0 5 3 6 8 6M5 21h14"/><circle cx="12" cy="3" r="1.5"/>',recl:'<path d="M4 5h16v11H8l-4 4z"/>',emp:'<path d="M3 21h18M5 21V8l7-4 7 4v13M9 12h.01M15 12h.01M9 16h.01M15 16h.01"/>',ajustes:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M2 12h3m14 0h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'};
 const PADSCR=['archivos','dia','informe','pad','etapa','arena'];
 function shell(inner){
   const open=allItems().filter(i=>stOf(i)==='pendiente').length,act=PADSCR.includes(S.screen)||S.screen==='new'?'pads':S.screen;
@@ -860,6 +868,27 @@ async function remoteDelay(id,stop){const ref=db().collection('orgs').doc(C.orgI
   const rn=r.running;if(!rn)return;const min=Math.max(1,Math.round((Date.now()-rn.t)/60000));
   await ref.update({running:null,updatedAt:Date.now(),by:C.user.email,events:firebase.firestore.FieldValue.arrayUnion({id:'e'+Date.now().toString(36),t:rn.t-new Date().getTimezoneOffset()*6e4,pozo:rn.pozo||'',etapa:'',causa:rn.causa||'Sin causa registrada',min:String(min),nota:`Registrado por ${C.user.email} con el cronómetro.`})});
   await db().collection('orgs').doc(C.orgId).collection('audit').add({at:Date.now(),by:C.user.email,what:`registró una demora de ${min} min en ${r.name}`})}
+function vCampo(){const loc=S.pads.filter(p=>!p.demo||p.id===S.cur),rem=C.orgId?Object.entries(C.remote).filter(([id])=>!S.pads.some(p=>p.id===id)):[];
+  const opts=[...S.pads.map(p=>[p.id,p.name]),...rem.map(([id,r])=>[id,r.name+' (equipo)'])];const id=S.campo&&opts.some(o=>o[0]===S.campo)?S.campo:(S.cur||opts[0]?.[0]);
+  if(!id)return`<div class="eyebrow">Campo</div><h1>Modo campo</h1><p class="lead">Cargá o abrí un pad para registrar demoras desde la locación.</p>`;
+  const p=S.pads.find(x=>x.id===id),r=C.remote[id],run=p?p.running:r?.running,evs=(p?p.events:r?.events)||[],d=p&&ensure(p)?dayOf(p):null;
+  const m=run?(Date.now()-run.t)/60000:0,over=m>=S.T.nptMin;
+  return`<div class="campo"><div class="eyebrow">Modo campo · para el company man</div>
+  <select data-campo style="font-size:1.1rem;padding:.7rem;margin:.6rem 0 1rem;width:100%">${opts.map(([v,l])=>`<option value="${esc(v)}" ${v===id?'selected':''}>${esc(l)}</option>`).join('')}</select>
+  ${run?`<section class="card ${over?'over':''}" style="text-align:center;${over?'border-color:var(--accent);background:#fff1ee':''}"><p class="eyebrow">Set parado</p><p style="font-size:3.2rem;font-weight:700;letter-spacing:-.03em;margin:.3rem 0" id="swclock" data-t="${run.t}">${durm(m)}</p>
+    ${over?`<p class="hl" style="font-weight:600">Pasó los ${S.T.nptMin} min: ya es tiempo muerto.</p>`:''}<p class="mut" style="margin:.6rem 0">¿Por qué se paró?</p>
+    <div class="cgrid">${CAUSAS.slice(0,10).map(c=>`<button class="btn ${run.causa===c?'pri':''}" data-act="cp-cause" data-id="${esc(id)}" data-v="${esc(c)}">${c}</button>`).join('')}</div>
+    <button class="btn pri big" data-act="cp-stop" data-id="${esc(id)}" style="margin-top:1rem">Se retomó el bombeo</button></section>`
+  :`<section class="card" style="text-align:center"><p class="eyebrow">Estado</p><p style="font-size:1.6rem;font-weight:600;margin:.4rem 0 1rem">${d?`${d.n} etapas · ${nf(d.pumpH,1)} h de bombeo`:'Bombeando'}</p><button class="btn pri big" data-act="cp-start" data-id="${esc(id)}">Se paró el set</button></section>`}
+  <section class="card"><h3>Últimas demoras</h3>${evs.length?evs.slice(-6).reverse().map(e=>`<p style="padding:.5rem 0;border-top:1px solid var(--line)"><b>${esc(e.causa)}</b>${e.min?` · ${durm(+e.min)}`:''}<br><span class="mut" style="font-size:.88rem">${esc([e.pozo,e.etapa&&'etapa '+e.etapa,e.nota].filter(Boolean).join(' · '))}</span></p>`).join(''):'<p class="mut">Todavía no hay demoras registradas.</p>'}</section>
+  <p class="mut" style="font-size:.88rem">${C.orgId?`Se comparte en vivo con ${esc(C.org.name)}.`:'Se guarda en este celular. Para compartirlo con el equipo, ingresá con Google en Ajustes.'}</p></div>`}
+async function campoAct(a,id,v){const p=S.pads.find(x=>x.id===id);
+  if(p){if(a==='cp-start'){p.running={t:Date.now(),causa:'',pozo:''};S.swWarned=false}
+    else if(a==='cp-cause'&&p.running)p.running.causa=v;
+    else if(a==='cp-stop'&&p.running){const r=p.running,min=Math.max(1,Math.round((Date.now()-r.t)/60000));p.events=[...(p.events||[]),{id:'e'+Date.now().toString(36),t:r.t-new Date().getTimezoneOffset()*6e4,pozo:'',etapa:'',causa:r.causa||'Sin causa registrada',min:String(min),nota:'Registrado en modo campo.'}];delete p.running}
+    p.updatedAt=Date.now();savePads();render();return}
+  if(!C.orgId)return;const ref=db().collection('orgs').doc(C.orgId).collection('pads').doc(id);
+  if(a==='cp-start')await remoteDelay(id,false);else if(a==='cp-stop')await remoteDelay(id,true);else if(a==='cp-cause')await ref.update({'running.causa':v})}
 function vPads(){return`<div class="row between" style="align-items:flex-end"><div><div class="eyebrow">Pads</div><h1 style="margin-top:.4rem">Tus pads</h1></div><button class="btn pri only-d" data-act="new">+ Nuevo pad</button></div>
   <p class="lead">Cada pad agrupa los archivos de bombeo, los partes y los certificados de una locación.</p>${S.pads.length?padsTable(S.pads):emptyState()}${teamPads()}`}
 function vNew(){
@@ -922,6 +951,15 @@ function lostTime(p,d){const ev=p.events||[],L=[];
   for(const{s}of d.st)if(s.ex?.pauseMin){const e=fromLog(s);L.push({min:s.ex.pauseMin,cause:e?.causa||causeFrom(s.pa?.obs)||'Sin causa registrada',src:e?'bitácora':s.pa?.obs?'parte':null,where:`durante ${label(p,s)}`,key:s.key})}
   const by={};for(const x of L){(by[x.cause]??={cause:x.cause,min:0,n:0}).min+=x.min;by[x.cause].n++}
   return{items:L,by:Object.values(by).sort((a,b)=>b.min-a.min),total:L.reduce((m,x)=>m+x.min,0)}}
+function wlOf(p,d){if(!p.wl?.length)return null;const out=[];
+  d.st.forEach(({s,a},i)=>{const E=p.wl.filter(x=>x.pozo===s.well&&x.etapa===s.n);if(!E.length)return;const t0=E[0].t,t1=E.at(-1).t,runs=E.filter(x=>/^inicio (de )?bajad/i.test(x.ev)).length,fail=E.filter(x=>/no asent|falla|reintent/i.test(x.ev));
+    const prev=d.st[i-1],wait=prev?Math.max(0,(Math.min(t1,a)-prev.b)/60000):0,gap=prev?(a-prev.b)/60000:null;
+    out.push({s,t0,t1,min:(t1-t0)/60000,runs,fail,wait,gap,ev:E})});return out}
+function wlCard(p,d){const W=wlOf(p,d);if(!W)return'';const crit=W.filter(x=>x.gap!=null&&x.wait>S.T.nptMin*.5),med0=med(W.map(x=>x.min));
+  return`<section class="card"><div class="row between"><h3>Wireline y plug and perf</h3><span class="mono" style="font-size:.85rem">mediana ${durm(med0)}</span></div>
+  <p class="mut" style="font-size:.9rem;margin:.3rem 0 .8rem">Desde la bajada del tapón hasta la sacada de los cañones, para cada etapa. Si el wireline termina después de que paró el set, el set esperó al wireline.</p>
+  ${W.map(x=>`<div style="display:grid;grid-template-columns:5.5rem 1fr auto;gap:.6rem;align-items:center;padding:.35rem 0;border-top:1px solid var(--line);font-size:.9rem"><span class="mono">${esc(x.s.well)}·${x.s.n}</span><span>${durm(x.min)}${x.runs>1?` · <b class="hl">${x.runs} bajadas</b>`:''}${x.fail.length?` · ${esc(x.fail[0].ev)}`:''}</span><span class="${x.wait>S.T.nptMin*.5?'hl':'mut'}">${x.gap==null?'—':x.wait>1?`set esperó ${durm(x.wait)}`:'sin espera'}</span></div>`).join('')}
+  ${crit.length?`<p style="font-size:.92rem;margin-top:.6rem"><b>El wireline fue el camino crítico ${crit.length===1?'una vez':crit.length+' veces'}:</b> el set esperó ${durm(crit.reduce((m,x)=>m+x.wait,0))} en total.</p>`:'<p class="ok" style="font-size:.92rem;margin-top:.6rem">El wireline nunca frenó al set.</p>'}</section>`}
 function gapCard(p,d){if(d.gaps.length<3)return'';const base=med(d.gaps.map(g=>g.min)),mx=Math.max(...d.gaps.map(g=>g.min)),ex=d.gaps.reduce((m,g)=>m+Math.max(0,g.min-base),0);
   const cyc={};for(const w of d.wells){const ws=d.st.filter(x=>x.s.well===w);const c=[];for(let i=1;i<ws.length;i++)c.push((ws[i].a-ws[i-1].b)/60000);if(c.length)cyc[w]=med(c)}
   return`<section class="card"><div class="row between"><h3>Cambios entre etapas</h3><span class="mono" style="font-size:.85rem">exceso ${durm(ex)}</span></div>
@@ -991,6 +1029,7 @@ function vDia(p){const d=dayOf(p);
   ${dayAiCard(p,d)}
   ${lostCard(p,d)}
   ${gapCard(p,d)}
+  ${wlCard(p,d)}
   ${bitacora(p,d)}
   ${isipCard(p,d)}
   </div></div>`}
@@ -1012,6 +1051,7 @@ function dayFacts(p,d){const L=[],E=dayEvents(p,d);
   if(d.withD)L.push(`Arena colocada: ${nf(d.sandAct,0)} t de ${nf(d.sandDes,0)} t programadas (${nf(d.sandAct/d.sandDes*100,0)}%; meta ${S.T.sandMin}%). Fluido: ${nf(d.volAct,0)} m³ de ${nf(d.volDes,0)} m³. Etapas a programa: ${d.toProg} de ${d.withD}. Arenamientos: ${d.so}.`);
   L.push('Etapas, en orden:');
   for(const{s,a}of d.st){const e=s.ex||{};L.push(`- ${label(p,s)} [clave ${s.key}] ${hm(a)}: ${durm(e.pumpMin)} de bombeo, arena ${nf(s.sand,0)} t${e.D?.sand?` de ${nf(e.D.sand,0)} t (${nf(e.sandPct,0)}%)`:''}, caudal ${nf(e.qMed,0)} bpm${e.D?.rate?` de ${nf(e.D.rate,0)}`:''}, presión máxima ${nf(e.pMax,0)} psi${e.plim?` (máximo admisible ${nf(e.plim,0)})`:''}, ISIP ${nf(e.isip,0)} psi. Ejecución: ${e.status?XW[e.status]:'sin programa'}${e.items?.length?` (${e.items.map(x=>x.t).join('; ')})`:''}. Dato: ${SW[s.kind]}${s.F.length?` (${s.F.map(f=>f.title).join('; ')})`:''}.${s.pa?.obs?` Parte: «${s.pa.obs}».`:''}`)}
+  const W=wlOf(p,d);if(W)L.push('Wireline por etapa: '+W.map(x=>`${label(p,x.s)} ${durm(x.min)}${x.runs>1?` (${x.runs} bajadas)`:''}${x.wait>1?`, el set esperó ${durm(x.wait)}`:''}`).join('; ')+'.');
   const lt=lostTime(p,d);if(lt.items.length)L.push(`Tiempo perdido por causa: ${lt.by.map(x=>`${x.cause} ${durm(x.min)}`).join('; ')}.`);
   L.push('Novedades:');for(const e of E)L.push(`- ${hm(e.t)} ${e.title}. ${e.text}`);
   return L.join('\n')}
@@ -1294,7 +1334,7 @@ function render(){
   const p=cur();document.body?.classList?.toggle?.('pres',!!S.pres);
   if(PADSCR.includes(S.screen)||S.screen==='new'){if(!p)S.screen='panel';else if(S.screen!=='archivos'&&S.screen!=='new'&&!ensure(p))S.screen='archivos'}
   if(S.screen==='home'){app.innerHTML=vHome()+presBar();return}
-  const v={panel:vPanel,pads:vPads,new:vNew,recl:vRecl,emp:vEmp,ajustes:vAjustes,archivos:()=>vArchivos(cur()),dia:()=>vDia(cur()),informe:()=>vInforme(cur()),pad:()=>vResultado(cur()),etapa:()=>vEtapa(cur()),arena:()=>vArena(cur())}[S.screen]||vPanel;
+  const v={campo:vCampo,panel:vPanel,pads:vPads,new:vNew,recl:vRecl,emp:vEmp,ajustes:vAjustes,archivos:()=>vArchivos(cur()),dia:()=>vDia(cur()),informe:()=>vInforme(cur()),pad:()=>vResultado(cur()),etapa:()=>vEtapa(cur()),arena:()=>vArena(cur())}[S.screen]||vPanel;
   app.innerHTML=shell(v())+presBar();
   if(S.screen==='etapa'){drawChart();S.seen.add(S.cur+'|'+S.sel);if(S.hlScroll){S.hlScroll=false;document.getElementById('hl')?.scrollIntoView?.({block:'center',behavior:'smooth'})}}
   if(S.screen==='emp')S.seen.add('emp');if(S.screen==='dia')S.seen.add('dia|'+S.cur);
@@ -1361,6 +1401,7 @@ document.addEventListener('click',async e=>{
   else if(a==='ai-ops'){aiOps()}
   else if(a==='ai-day'){const q=cur();if(q&&ensure(q))aiDay(q)}
   else if(a==='bt-add'){const q=cur();if(!q)return;const v=id=>document.getElementById(id)?.value?.trim()||'';const e={id:'e'+Date.now().toString(36),t:Date.now()-new Date().getTimezoneOffset()*6e4,pozo:v('bt-pozo'),etapa:v('bt-etapa'),causa:v('bt-causa'),min:v('bt-min'),nota:v('bt-nota').slice(0,200)};q.events=[...(q.events||[]),e];q.updatedAt=Date.now();savePads();render()}
+  else if(a==='cp-start'||a==='cp-stop'||a==='cp-cause'){try{await campoAct(a,b.dataset.id,b.dataset.v)}catch(e){C.err='No se pudo guardar: '+(e.code||e.message);render()}}
   else if(a==='rep-well'){S.repWell=b.dataset.v;render()}
   else if(a==='print'){window.print()}
   else if(a==='rt-start'||a==='rt-stop'){try{await remoteDelay(b.dataset.id,a==='rt-stop')}catch(e){C.err='No se pudo guardar: '+(e.code||e.message);render()}}
@@ -1397,7 +1438,7 @@ document.addEventListener('click',async e=>{
   else if(a==='copy'){const t=document.getElementById(b.dataset.src);try{await navigator.clipboard.writeText(t.value);b.textContent='✓ Copiado'}catch{t.select();b.textContent='Seleccionado: copialo con Ctrl+C'}}
 });
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.id==='aiq'){e.preventDefault();const q=cur();if(q&&ensure(q))aiAsk(q,t.value);return}if((e.key==='Enter'||e.key===' ')&&t.getAttribute&&t.getAttribute('role')==='button'&&t.dataset?.act){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
-document.addEventListener('change',e=>{const s=e.target,p=cur();if(s.dataset?.resp){const m=lsGet('ec-resp',{});m[s.dataset.resp]=s.value;lsSet('ec-resp',m);render();return}
+document.addEventListener('change',e=>{const s=e.target,p=cur();if(s.dataset?.campo!==undefined&&s.hasAttribute('data-campo')){S.campo=s.value;render();return}if(s.dataset?.resp){const m=lsGet('ec-resp',{});m[s.dataset.resp]=s.value;lsSet('ec-resp',m);render();return}
   if(s.dataset.t){const v=num(s.value);if(v!=null&&v>=0){S.T[s.dataset.t]=v;lsSet('ec-umbrales',S.T);for(const q of S.pads)q.res=null}render();return}
   if(s.dataset.filter){if(s.dataset.filter==='emp')S.fEmp=s.value;else S.fPad=s.value;render();return}
   if(s.hasAttribute('data-padname')){p.name=s.value.trim()||p.name;p.updatedAt=Date.now();savePads();render();return}

@@ -23,6 +23,7 @@ Demo: https://etapacierta.vercel.app · Hecho por Se7en Studio para Vaca Muerta 
 - Tiempo perdido por causa (del parte o la bitácora) y exceso recuperable en los cambios entre etapas.
 - ISIP por etapa y pozo (sombra de esfuerzos o depleción).
 - Informe del pozo imprimible a PDF.
+- Wireline y plug and perf (ficha E11): duración de cada bajada, reintentos y cuánto esperó el set al wireline (camino crítico).
 - Responsables del tiempo perdido según contrato (empresa de fractura, wireline, logística, operadora): las horas imputables a una empresa se suman a Reclamos.
 
 **Calidad del dato**: 11 controles (reloj, huso horario, unidad del caudal, volumen contra parte, huecos, presión en cero, presión congelada, registro cortado, horas repetidas, valores imposibles, arena certificada contra bombeada).
@@ -34,6 +35,8 @@ Demo: https://etapacierta.vercel.app · Hecho por Se7en Studio para Vaca Muerta 
 - Respaldo sin red: guarda cada respuesta real y la reusa si falla la conexión ("Preparar la demo" en Ajustes).
 
 **Equipo en la nube (Firebase)**: ingreso con Google, equipos por operadora con roles, invitaciones por mail, bitácora, cronómetro, reclamos y resumen sincronizados en tiempo real y sin señal. Los archivos del data van no salen del equipo.
+
+**Modo campo**: pantalla para el celular del company man: "Se paró el set", causa en un toque, reloj grande y aviso al pasar el umbral. Funciona sin señal y se comparte con el equipo.
 
 **Modo presentación**: 6 pasos con un clic cada uno, para la demo de 2 minutos.
 
@@ -53,7 +56,7 @@ Demo: https://etapacierta.vercel.app · Hecho por Se7en Studio para Vaca Muerta 
 
 ## Archivos de ejemplo
 
-- **Pad Norte 14** (Servicios Beta, 3 pozos en zipper): arenamiento con certificado de lo programado, tapón que no asentó, falla de bomba, caudal limitado, frac hit en el pozo vecino N-0, pérdida de señal de presión y registro cortado.
+- **Pad Norte 14** (Servicios Beta, 3 pozos en zipper, con eventos de wireline): arenamiento con certificado de lo programado, tapón que no asentó, falla de bomba, caudal limitado, frac hit en el pozo vecino N-0, pérdida de señal de presión y registro cortado.
 - **Pad Sur 3** (Servicios Gamma): reloj del pozo S-2 en UTC, presión congelada, certificado con arena de más.
 - **Pad Oeste 2** (carpeta desordenada, Servicios Alfa): nombres genéricos que la IA clasifica.
 
