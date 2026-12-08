@@ -11,7 +11,7 @@ const ctx={console,setTimeout,clearTimeout,setInterval,clearInterval,Date,Math,J
   indexedDB:{open(){throw new Error('sin idb')}},ResizeObserver:class{observe(){}disconnect(){}},matchMedia:()=>({matches:false,addEventListener(){}}),fetch:async()=>({ok:false,json:async()=>({})}),
   addEventListener(){},removeEventListener(){},history:{replaceState(){}},scrollTo(){},requestAnimationFrame:f=>setTimeout(f,0)};
 ctx.window=ctx;ctx.globalThis=ctx;ctx.self=ctx;
-const expose='\n;globalThis.__T={S,loadSamples,ensure,stagesSorted,offRows,offQ,offPlan,durm,classify,claimItems,allItems,numbersOut,mgmtRows,companies,dayOf,lostTime,acceptDoubts,norm,PERM,ACT_PERM};';
+const expose='\n;globalThis.__T={S,loadSamples,ensure,stagesSorted,offRows,offQ,offPlan,durm,classify,claimItems,allItems,numbersOut,mgmtRows,companies,dayOf,lostTime,acceptDoubts,norm,PERM,ACT_PERM,dtFind,causeFrom,DT_TREE,RESP_DEF,CAUSAS,RAIZ,RAIZ_GESTION};';
 vm.createContext(ctx);const end=body.lastIndexOf('}');vm.runInContext(body.slice(0,end)+expose+body.slice(end),ctx,{filename:'index.html'});
 const T=ctx.__T;let ok=0,fail=0;const t=(name,fn)=>{try{fn();ok++;console.log('  ✓',name)}catch(e){fail++;console.log('  ✗',name,'\n    ',e.message)}};
 T.loadSamples();const pad=id=>T.S.pads.find(p=>p.id===id);for(const p of T.S.pads){T.acceptDoubts(p);T.ensure(p)}
@@ -39,6 +39,13 @@ console.log('Permisos');
 t('company man carga bitácora pero no cambia reclamos',()=>{assert.ok(T.PERM.companyman.includes('bitacora'));assert.ok(!T.PERM.companyman.includes('reclamo'))});
 t('gerencia solo mira',()=>assert.equal(T.PERM.gerencia.length,0));
 t('cambiar un reclamo exige permiso',()=>assert.equal(T.ACT_PERM.st,'reclamo'));
+console.log('Tiempos muertos');
+t('8 sistemas en el inventario',()=>assert.equal(T.DT_TREE.length,8));
+t('cada causa del catálogo tiene responsable',()=>{for(const c of T.CAUSAS)assert.ok(T.RESP_DEF[c],c)});
+t('reconoce la subcausa en el parte',()=>{assert.equal(T.dtFind('Cavitación del blender. Se paró el bombeo').sub,'Cavitación del blender');assert.equal(T.dtFind('Falla de bomba 7 (fluid end)').sys,'Bombas de fractura');assert.equal(T.dtFind('Cambio de empaquetaduras en bomba 3').sub,'Empaquetaduras')});
+t('las causas viejas siguen igual',()=>{assert.equal(T.causeFrom('El tapón no asentó'),'Tapón o bola que no asienta');assert.equal(T.causeFrom('Espera por arena: demora del camión'),'Falta de arena')});
+t('reconoce causas nuevas',()=>{assert.equal(T.causeFrom('Fuga en el manifold'),'Manifold, líneas o conexiones');assert.equal(T.causeFrom('Apelmazamiento en el DST'),'DST o dosificación de químicos')});
+t('separa lo que se baja con gestión',()=>{for(const r of ['Falta de comunicación','Falta de criterio o decisión','Operario sin capacitación'])assert.ok(T.RAIZ_GESTION.includes(r));assert.ok(!T.RAIZ_GESTION.includes('Falla del equipo'))});
 console.log('IA');
 t('detecta un número que la IA inventó',()=>{const x=T.numbersOut('Subió 1.613 psi y se perdieron 999 min','subió 1.613 psi');assert.ok(x.includes('999'))});
 t('no marca números que están en los datos',()=>assert.equal(T.numbersOut('Subió 1.613 psi','subió 1.613 psi').length,0));
