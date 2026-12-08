@@ -51,6 +51,8 @@ export async function POST(req) {
 
   // Hasta dos intentos. Si la API rechaza los ajustes (400, por ejemplo con otro modelo en ANTHROPIC_MODEL),
   // el segundo intento va con el pedido base. Si el JSON llega inválido, se vuelve a pedir una vez.
+  // Los pedidos que piden una lista dicen "SOLO un array JSON": ahí solo sirve un arreglo.
+  const wantArray = /SOLO un array JSON/i.test(prompt);
   let last = 'Respuesta de la IA sin formato válido';
   let plain = false;
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -76,7 +78,7 @@ export async function POST(req) {
     }
     // Se lee por tipo de bloque: la respuesta puede empezar con un bloque de "thinking" vacío.
     const text = (data.content || []).filter((b) => b.type === 'text').map((b) => b.text || '').join('');
-    const result = parseJson(text);
+    const result = parseJson(text, wantArray);
     if (result !== undefined) {
       console.log('IA: ok', { ms: Date.now() - t0, salida: data.usage?.output_tokens, stop: data.stop_reason, base: plain });
       return Response.json({ result });
@@ -87,12 +89,17 @@ export async function POST(req) {
   return Response.json({ error: last }, { status: 502 });
 }
 
-// Busca el primer objeto o arreglo JSON válido dentro del texto (tolera ```json y texto alrededor).
-function parseJson(text) {
+// Busca JSON válido dentro del texto (tolera ```json y texto alrededor).
+// - Pedido de un objeto: devuelve el primer objeto o arreglo válido.
+// - Pedido de una lista (wantArray): solo sirve un arreglo. Si la IA listó los objetos sueltos, sin los
+//   corchetes, se arma el arreglo con ellos; si mandó otra cosa, no sirve y se vuelve a pedir.
+function parseJson(text, wantArray = false) {
   const clean = text.replace(/```(?:json)?/gi, '').trim();
   try {
-    return JSON.parse(clean);
+    const whole = JSON.parse(clean);
+    if (!wantArray || Array.isArray(whole)) return whole;
   } catch {}
+  const found = [];
   for (let i = 0; i < clean.length; i++) {
     const ch = clean[i];
     if (ch !== '{' && ch !== '[') continue;
@@ -111,13 +118,18 @@ function parseJson(text) {
         depth--;
         if (depth === 0) {
           try {
-            return JSON.parse(clean.slice(i, j + 1));
-          } catch {
-            break;
-          }
+            found.push(JSON.parse(clean.slice(i, j + 1)));
+            i = j; // sigue buscando después de este valor
+          } catch {}
+          break;
         }
       }
     }
+    if (found.length && !wantArray) break;
   }
-  return undefined;
+  if (!wantArray) return found[0];
+  const list = found.find(Array.isArray);
+  if (list) return list;
+  const plain = (v) => v && typeof v === 'object' && !Array.isArray(v);
+  return found.length > 1 && found.every(plain) ? found : undefined;
 }

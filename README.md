@@ -11,7 +11,7 @@ Demo: https://etapacierta.vercel.app · Hecho por Se7en Studio para Vaca Muerta 
 | --- | --- |
 | Ingeniero de completación | Parte del día listo: horas de bombeo efectivo, tiempos muertos y su causa, programa contra real, arenamientos, frac hits, ISIP |
 | Company man / supervisor | Bitácora de campo con cronómetro de demoras y causa en un toque, sin señal, compartida con el equipo |
-| Control de costos | Certificado contra bombeo: detecta cuando se cobra la arena programada en una etapa que no la recibió |
+| Control de costos | Certificado contra bombeo: detecta cuando se cobra la arena programada en una etapa que no la recibió y lo pasa a dólares (toneladas de más por un precio de referencia de la arena puesta en pozo, editable en Ajustes) |
 | Gerencia | Tablero "Cómo vienen los sets" e informe de un párrafo escrito por la IA |
 
 ## Funciones
@@ -40,7 +40,9 @@ Demo: https://etapacierta.vercel.app · Hecho por Se7en Studio para Vaca Muerta 
 
 **Modo campo**: pantalla para el celular del company man: "Se paró el set", causa en un toque, reloj grande y aviso al pasar el umbral. Funciona sin señal y se comparte con el equipo.
 
-**Modo presentación**: 7 pasos con un clic cada uno, para la demo de 2 minutos.
+**Modo presentación**: 4 pasos con un clic cada uno, para la demo de 2 minutos: la carpeta desordenada, el parte del día, el arenamiento con la plata cobrada de más y el reclamo redactado. El guion está en [docs/guion-demo.md](docs/guion-demo.md). Wireline, modo campo e informe para gerencia siguen en la app, fuera de los pasos.
+
+**Precio de referencia de la arena**: USD 145 por tonelada puesta en pozo, una estimación publicada para Vaca Muerta ([+e, LM Neuquén](https://mase.lmneuquen.com/vaca-muerta/vaca-muerta-la-arena-pasa-22-cantera-145-dolares-el-pozo-n1256592/amp)). Se cambia en Ajustes; en 0, la app no muestra montos.
 
 ## Arquitectura
 
