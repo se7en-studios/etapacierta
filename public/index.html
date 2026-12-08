@@ -168,7 +168,7 @@ footer.f{border-top:1px solid var(--line);margin-top:1rem;padding-top:1.1rem;col
 @media(max-width:600px){.trio:not(.keep){grid-template-columns:1fr}.trio.keep b{font-size:1.25rem}.lead{font-size:1.06rem}}
 </style>
 <div id="app"><p style="padding:2rem">Cargando Shale.ai…</p></div>
-<input type="file" id="fileIn" multiple accept=".csv,.txt,.xlsx,.xls,text/csv" hidden>
+<input type="file" id="fileIn" multiple accept=".csv,.txt,.xlsx,.xls,.pdf,text/csv,application/pdf,image/*" hidden>
 
 <script>
 {
@@ -213,7 +213,7 @@ const iaCount=()=>Object.keys({...iaFile,...iaSaved}).length;
 function iaKeep(k,out){delete iaSaved[k];iaSaved[k]=out;const ks=Object.keys(iaSaved);for(const x of ks.slice(0,Math.max(0,ks.length-300)))delete iaSaved[x];try{localStorage.setItem('ec-ia-cache',JSON.stringify(iaSaved))}catch{}}
 function iaGet(k){const c=iaSaved[k]??iaFile[k];if(c==null)return null;const o=JSON.parse(JSON.stringify(c));if(o&&typeof o==='object')Object.defineProperty(o,'__saved',{value:true});return o}
 function wrapAI(base){return{json:async(prompt,opt)=>{const k=hashS(prompt);
-  if(base){try{const out=await Promise.race([base.json(prompt,opt),new Promise((_,rej)=>setTimeout(()=>rej({code:'timeout'}),S.warm&&S.warm.done<S.warm.total?60000:12000))]);if(out&&typeof out==='object')iaKeep(k,out);return out}
+  if(base){try{const out=await Promise.race([base.json(prompt,opt),new Promise((_,rej)=>setTimeout(()=>rej({code:'timeout'}),opt?.file||S.warm&&S.warm.done<S.warm.total?60000:12000))]);if(out&&typeof out==='object')iaKeep(k,out);return out}
     catch(e){const c=iaGet(k);if(c)return c;throw e}}
   const c=iaGet(k);if(c)return c;throw{code:'offline'}}}}
 async function loadIaFile(){if(location.protocol==='file:')return;try{const r=await fetch('demo-ia.json',{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&typeof j==='object')iaFile=j.respuestas||j}}catch{}}
@@ -265,13 +265,14 @@ async function xlsxSheets(file){const X=await loadXLSX(),wb=X.read(await file.ar
     return out.length>2?{sn,text:toCSV(out)}:null}).filter(Boolean)}
 async function readFiles(p,list){
   S.msg='';
-  const before=new Set(p.raw.map(r=>r.name));
+  const before=new Set(p.raw.map(r=>r.name)),docs=[...list].filter(isDoc);list=[...list].filter(f=>!isDoc(f));
   for(const f of list){try{
     if(/\.xlsx?$/i.test(f.name)){const sh=await xlsxSheets(f),base=f.name.replace(/\.xlsx?$/i,'');for(const s of sh)ingest(p,sh.length>1?`${base} - ${s.sn}.csv`:`${base}.csv`,s.text)}
     else ingest(p,f.name,await f.text());
   }catch(e){S.msg=e?.message==='xlsx'?'No pudimos abrir el Excel. Guardalo como CSV desde Excel (Archivo › Guardar como) y volvé a subirlo.':`No pudimos leer ${f.name}. Revisá que sea un CSV o un Excel.`}}
   savePads();render();
   if(sampleFn)classifyFiles(p,p.raw.filter(r=>!before.has(r.name)||list.some(f=>f.name===r.name)).map(r=>r.name));
+  if(docs.length)docReadAll(p,docs);
 }
 
 
@@ -744,8 +745,62 @@ async function idbSet(k,v){try{const db=await idb();await new Promise((res,rej)=
 async function idbGet(k){try{const db=await idb();return await new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}catch{return null}}
 function savePads(){for(const p of S.pads)for(const f of p.files)Object.assign(f.raw,{well:f.well,stage:f.stage,provider:f.provider});
   idbSet('pads',S.pads.map(p=>({id:p.id,name:p.name,demo:!!p.demo,createdAt:p.createdAt,updatedAt:p.updatedAt,raw:p.raw,observed:p.observed,events:p.events||[],running:p.running||null})));lsSet('ec-cur',S.cur);cloudPush()}
-async function loadPads(){const v=await idbGet('pads');if(Array.isArray(v)&&v.length){S.pads=v.map(o=>{const p=newPad(o.name,o.id);p.demo=o.demo;for(const r of o.raw)ingest(p,r.name,r.text,{well:r.well,stage:r.stage,provider:r.provider});Object.assign(p,{createdAt:o.createdAt,updatedAt:o.updatedAt,observed:o.observed||{},events:o.events||[]});if(o.running)p.running=o.running;return p});S.cur=lsGet('ec-cur',null)}
+async function loadPads(){const v=await idbGet('pads');if(Array.isArray(v)&&v.length){S.pads=v.map(o=>{const p=newPad(o.name,o.id);p.demo=o.demo;for(const r of o.raw)ingest(p,r.name,r.text,{well:r.well,stage:r.stage,provider:r.provider,...(r.doc?{kind:r.kind,doc:r.doc}:{})});Object.assign(p,{createdAt:o.createdAt,updatedAt:o.updatedAt,observed:o.observed||{},events:o.events||[]});if(o.running)p.running=o.running;return p});S.cur=lsGet('ec-cur',null)}
   S.loaded=true;render()}
+
+/* ---------- Toma de datos con IA: el certificado, el parte o el programa en PDF o en foto ----------
+   Muchos documentos de fractura llegan escaneados o como una foto del papel. La IA lee la tabla y la devuelve en el
+   formato que entienden las reglas. La app controla lo leído (total impreso en el documento, etapas del pad, etapas
+   repetidas), lo muestra al lado del original y nada entra al pad hasta que la persona lo confirma. */
+let docLive=false;
+const DOC_EJ='foto-certificado-pad-norte-14.jpg';
+const docMime=f=>f.type||({pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp'})[String(f.name||'').split('.').pop().toLowerCase()]||'';
+const isDoc=f=>{const m=docMime(f);return m==='application/pdf'||m.startsWith('image/')};
+const b64=async blob=>{const u=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+async function docFile(f){const m=docMime(f);
+  if(m==='application/pdf'){if(f.size>3e6)throw{code:'big'};return{media_type:m,data:await b64(f)}}
+  if(/^image\/(png|jpeg|webp)$/.test(m)&&f.size<=1.5e6)return{media_type:m,data:await b64(f)};
+  let bm;try{bm=await createImageBitmap(f)}catch{throw{code:'img'}}
+  const k=Math.min(1,2000/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+  return{media_type:'image/jpeg',data:await b64(await new Promise(r=>c.toBlob(r,'image/jpeg',.9)))}}
+const docPrompt=(name,size)=>`Sos un ingeniero de completación de una operadora en Vaca Muerta. Te paso un documento de una operación de fractura hidráulica, en PDF o en foto. Puede ser un certificado de servicios, un parte de fractura o un programa de fractura. Leé su tabla y devolvela ordenada.\nReglas estrictas:\n- Copiá los valores tal como figuran en el documento. No inventes filas, pozos ni números, y no hagas cuentas. Si un valor no se lee bien, dejá la celda vacía y avisalo en "dudas".\n- No incluyas filas de totales ni subtotales en la tabla.\n- "tipo" es "certificado" (lo que la empresa de servicio certifica o cobra por etapa: arena y volumen), "parte" (lo que pasó en cada etapa: inicio, fin, volumen, arena y observaciones), "programa" (lo que se planificó bombear en cada etapa) u "otro" si no es ninguno de esos.\n- "csv" es la tabla como texto CSV separado por comas, con una fila por etapa. Los números van con punto decimal y sin separador de miles. Si un texto tiene comas, va entre comillas dobles. La primera línea son estos encabezados, según el tipo:\n  certificado: Pozo,Etapa,Arena (t),Volumen (m3)\n  parte: Pozo,Etapa,Inicio,Fin,Volumen (m3),Arena (t),Observaciones\n  programa: Pozo,Etapa,Arena programada (t),Fluido programado (m3),Caudal programado (bpm),Presion maxima admisible (psi)\n  En el parte, Inicio y Fin van como DD/MM/AAAA HH:MM.\n- Si el documento usa otra unidad (libras, kilos o barriles), no conviertas: copiá los valores y cambiá solo la unidad entre paréntesis del encabezado, por ejemplo Arena (lb) o Volumen (bbl).\n- "total_arena" es el total de arena que figura impreso en el documento (la fila de total), como número con punto decimal y sin separador de miles. No lo calcules: copialo. Si el documento no trae ese total, va null.\n- "empresa" es la empresa de servicio que figura en el documento, o "".\n- "dudas" es una lista de textos cortos con lo que no se lee bien. Si todo se lee, va vacía.\n- "notas" es una frase corta con el número del documento y su fecha o período, o "". No opines sobre los valores: de eso se ocupan las reglas de la app.\nRespondé SOLO un objeto JSON con las claves "tipo", "empresa", "csv", "total_arena", "dudas" y "notas".\n\nArchivo: ${name} (${size} bytes)`;
+const docDrop=id=>{const it=(S.docs||[]).find(x=>x.id===id);if(it?.url)try{URL.revokeObjectURL(it.url)}catch{}S.docs=(S.docs||[]).filter(x=>x.id!==id)};
+async function docRead(p,f){const it={id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),pad:p.id,name:f.name,busy:true,img:docMime(f).startsWith('image/'),url:URL.createObjectURL(f)};
+  S.docs=[...(S.docs||[]),it];render();
+  try{const file=await docFile(f),out=await sampleFn.json(docPrompt(f.name,f.size),{modelTier:'default',file});if(!out||typeof out!=='object'||typeof out.csv!=='string')throw new Error('formato');
+    const tb=tableFrom(parseText(out.csv)),rows=normNums(tb.rows),H=tb.headers.map(norm);if(tb.headers.length<2||!rows.length)throw new Error('vacio');
+    const iw=findCol(H,'pozo','well'),ie=findCol(H,'etapa','stage'),ia=findCol(H,'arena','sand'),str=(x,n)=>String(x??'').trim().slice(0,n),lab=k=>k.replace('|',' etapa ').trim();
+    const keys=ie>=0?rows.map(r=>(iw>=0?String(r[iw]??'').trim():'')+'|'+parseInt(num(r[ie]))):[],tipo=['certificado','parte','programa'].includes(out.tipo)?out.tipo:'otro';ensure(p);
+    Object.assign(it,{busy:false,tipo,empresa:str(out.empresa,60),csv:out.csv,headers:tb.headers,rows:tb.rows.slice(0,300),n:rows.length,
+      dudas:(Array.isArray(out.dudas)?out.dudas:[]).slice(0,6).map(x=>str(x,160)).filter(Boolean),notas:str(out.notas,240),saved:!!out.__saved,
+      sum:ia>=0?rows.reduce((a,r)=>a+(num(r[ia])||0),0):null,tot:['number','string'].includes(typeof out.total_arena)?num(out.total_arena):null,unit:ia>=0?(tb.headers[ia].match(/\(([^)]+)\)/)||[])[1]||'':'',
+      rep:[...new Set(keys.filter((k,i)=>keys.indexOf(k)!==i))].map(lab),fuera:tipo!=='programa'&&p.stages&&ie>=0?[...new Set(keys.filter(k=>!p.stages[k]))].map(lab):null})
+  }catch(e){Object.assign(it,{busy:false,csv:null,err:e?.code==='big'?'El PDF pesa más de 3 MB. Probá con una foto de la página o con un PDF más liviano.':e?.code==='img'?'No pudimos abrir la imagen. Probá con una foto en JPG o PNG.':e?.code==='rate_limited'?'La IA está ocupada. Probá de nuevo en un minuto.':e?.code==='offline'?'La IA no está disponible ahora y no hay una lectura guardada de este documento.':e?.message==='vacio'?'La IA no encontró una tabla en el documento.':e?.message==='formato'?'La IA no pudo leer el documento. Probá con una foto más nítida o subilo en CSV o Excel.':'La IA no respondió. Probá de nuevo en un momento o subí el archivo en CSV o Excel.'})}
+  render()}
+async function docReadAll(p,fs){if(!sampleFn||(aiLive&&!docLive)){S.msg='Para leer un PDF o una foto hace falta la IA de la app. Subí ese archivo en CSV o Excel.';render();return}
+  if(fs.length>4){S.msg='Leemos hasta 4 documentos por vez: subí el resto cuando terminen estos.';render()}
+  for(const f of fs.slice(0,4))await docRead(p,f)}
+async function docEjemplo(p){if((S.docs||[]).some(x=>x.pad===p.id&&x.name===DOC_EJ))return;
+  try{const r=await fetch('demo-docs/'+DOC_EJ);if(!r.ok)throw 0;await docRead(p,new File([await r.blob()],DOC_EJ,{type:'image/jpeg'}))}catch{S.msg='No pudimos abrir la foto de ejemplo.';render()}}
+function docAdd(p,id){const it=(S.docs||[]).find(x=>x.id===id&&x.pad===p.id),kind=KINDS[it?.tipo];if(!it?.csv||!kind)return;
+  ingest(p,`${it.name.replace(/\.\w+$/,'')} (leído por la IA).csv`,it.csv,{kind,doc:it.name});
+  S.msg=`Listo: ${it.n} fila${it.n===1?' de':'s de'} ${it.name} ${it.n===1?'entró':'entraron'} al pad como ${it.tipo}.`;docDrop(id);savePads();render()}
+const docCell=c=>{c=String(c??'').trim();const m=c.match(/^-?[0-9]+(?:[.]([0-9]+))?$/);return m?nf(+c,m[1]?m[1].length:0):esc(c)};
+function docChecks(it){const c=[],u=it.unit?' '+it.unit:'';
+  if(it.sum!=null){if(it.tot!=null){const g=Math.abs(it.sum-it.tot)<=Math.max(.15,it.n*.06);c.push([g,g?`La arena de las filas suma ${nf(it.sum)}${esc(u)}, igual que el total impreso en el documento.`:`La arena de las filas suma ${nf(it.sum)}${esc(u)} y el total impreso en el documento dice ${nf(it.tot)}${esc(u)}: puede faltar una fila o haber un número mal leído.`])}
+    else c.push([null,`La arena de las filas suma ${nf(it.sum)}${esc(u)}. El documento no trae un total para comparar.`])}
+  if(it.fuera)c.push(it.fuera.length?[false,`${it.fuera.length===1?'Una fila no coincide':it.fuera.length+' filas no coinciden'} con ninguna etapa de este pad: ${esc(it.fuera.slice(0,5).join(', '))}${it.fuera.length>5?' y otras':''}.`]:[true,`${it.n===1?'La fila coincide con una etapa':`Las ${it.n} filas coinciden con etapas`} de este pad.`]);
+  if(it.rep.length)c.push([false,`Hay etapas repetidas: ${esc(it.rep.slice(0,5).join(', '))}.`]);
+  if(it.dudas.length)c.push([false,`La IA avisa que no leyó bien: ${esc(it.dudas.join('; '))}`]);
+  return c.length?`<ul style="list-style:none;padding:0;margin:.7rem 0 0;display:flex;flex-direction:column;gap:.3rem;font-size:.92rem">${c.map(([g,t])=>`<li ${g===true?'class="ok"':g===false?'style="color:var(--accent-ink)"':'class="mut"'}>${g===true?'✓':g===false?'⚠':'·'} ${t}</li>`).join('')}</ul>`:''}
+function docCards(p){const L=(S.docs||[]).filter(x=>x.pad===p.id),TW={certificado:'un certificado',parte:'un parte de fractura',programa:'un programa de fractura',otro:'un documento que no es un certificado, un parte ni un programa'};if(!L.length)return'';
+  const orig=it=>it.img?`<a href="${it.url}" target="_blank" rel="noopener" title="Abrir el original" style="flex:0 1 15rem;min-width:9rem"><img src="${it.url}" alt="Documento original: ${esc(it.name)}" style="display:block;width:100%;max-height:24rem;object-fit:contain;border:1px solid var(--line);border-radius:.7rem;background:var(--s1)"></a>`:'';
+  return L.map(it=>`<section class="card" style="border-color:var(--accent)"><div class="eyebrow">IA · toma de datos · ${esc(it.name)}</div>${it.busy?`<div style="display:flex;gap:1.1rem;flex-wrap:wrap;align-items:flex-start;margin-top:.7rem">${orig(it)}<p role="status" style="flex:1 1 16rem">La IA está leyendo el documento…</p></div>`:it.err?`<p role="alert" style="color:var(--accent-ink);margin-top:.4rem">${esc(it.err)}</p><div class="row" style="margin-top:.6rem"><button class="btn sm" data-act="doc-no" data-id="${it.id}">Cerrar</button></div>`:
+    `<h3 style="margin:.3rem 0 .3rem">La IA leyó ${TW[it.tipo]}${it.empresa?` de ${esc(it.empresa)}`:''}: ${it.n} fila${it.n===1?'':'s'}</h3><p class="mut" style="font-size:.92rem">${it.notas?esc(it.notas)+' ':''}Compará la tabla con el original antes de sumarla al pad.</p>
+    <div style="display:flex;gap:1.1rem;flex-wrap:wrap;align-items:flex-start;margin-top:.8rem">${orig(it)}<div style="flex:1 1 22rem;min-width:0"><div class="scroll"><table><thead><tr>${it.headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${it.rows.slice(0,14).map(r=>`<tr>${it.headers.map((_,j)=>`<td>${docCell(r[j])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${it.n>14?`<p class="mut" style="font-size:.85rem;margin-top:.4rem">Se muestran 14 de ${it.n} filas.</p>`:''}<div class="eyebrow" style="margin-top:.9rem">Lo que controló la app</div>${docChecks(it)}</div></div>
+    <div class="row" style="margin-top:.9rem">${it.tipo==='otro'?'':`<button class="btn pri" data-act="doc-ok" data-id="${it.id}">Sumar al pad como ${it.tipo}</button>`}<button class="btn sm" data-act="doc-no" data-id="${it.id}">Descartar</button>${it.img?'':`<a class="btn sm" href="${it.url}" target="_blank" rel="noopener">Abrir el PDF original</a>`}${savedTag(it)}</div>`}</section>`).join('')}
+function docIntro(p){if(!sampleFn||(aiLive&&!docLive))return'';
+  return`<section class="card"><div class="eyebrow">IA · toma de datos</div><h3 style="margin:.3rem 0 .4rem">¿El certificado llegó en PDF o le sacaste una foto al parte?</h3><p class="mut">Subilo así como está. La IA lee la tabla, la app controla que las filas cierren con el total del documento y con las etapas del pad, y nada entra hasta que lo confirmes.</p><div class="row" style="margin-top:.7rem"><button class="btn sm" data-act="pick">Elegir un PDF o una foto</button>${p.id==='demo-norte'?'<button class="btn sm" data-act="doc-ej">Probar con una foto de ejemplo</button>':''}</div></section>`}
 
 /* ---------- Descargas ---------- */
 async function saveFile(name,text){if(!downloads){S.msg='Desde acá no se pueden descargar archivos.';render();return}
@@ -1101,11 +1156,11 @@ function vNew(){
   <div class="eyebrow">Paso 1 de 3 · Subí los archivos</div><h1>Nuevo pad</h1>
   <label class="row" style="font-weight:600">Nombre del pad <input data-padname value="${esc(p.name)}" style="width:min(22rem,100%)" placeholder="Ej.: Pad Norte 12"></label>
   <div class="slots">${slot(nb,'Registro de bombeo','Lo que grabó el equipo de fractura, segundo a segundo: presión, caudal y arena.',`${nb} archivo${nb>1?'s':''}`)}${slot(np,'Parte de la etapa','Lo que informó la empresa: hora de inicio y fin, volumen y arena.',`${np} etapa${np>1?'s':''}`)}${slot(nc,'Certificado','Lo que la empresa cobra por cada etapa.',`${nc} etapa${nc>1?'s':''}`)}${slot(Object.keys(p.design||{}).length,'Programa de fractura','Lo diseñado por etapa: arena, fluido, caudal y presión máxima. Opcional, pero activa el programa contra real.',`${Object.keys(p.design||{}).length} etapas`)}${slot(p.offset?.pts?.length,'Pozo vecino','Presión del pozo vecino para detectar frac hits. Opcional.',`${p.offset?.name||''}`)}</div>
-  <div class="drop" id="drop"><h3>Arrastrá los archivos acá</h3><p class="mut">CSV o Excel, de cualquier empresa. Pueden ir todos juntos: nos damos cuenta de qué es cada uno.</p>
+  <div class="drop" id="drop"><h3>Arrastrá los archivos acá</h3><p class="mut">CSV o Excel, de cualquier empresa. Pueden ir todos juntos: nos damos cuenta de qué es cada uno. Si el certificado o el parte llegó en PDF o en foto, subilo igual: lo lee la IA.</p>
   <div class="row" style="justify-content:center"><button class="btn" data-act="pick">Elegir archivos</button>${downloads?'<button class="btn" data-act="dl">Descargar archivos de ejemplo</button>':''}</div></div>
-  ${msgBox()}
+  ${msgBox()}${docCards(p)}
   <div class="row between"><button class="btn pri" data-act="openpad" data-id="${esc(p.id)}" ${nb?'':'disabled'}>${nb?'Revisar el pad →':'Falta el registro de bombeo'}</button>${has?'<button class="btn sm" data-act="clearpad">Vaciar archivos</button>':''}</div>
-  <details class="card"><summary>¿Qué archivos sirven?</summary><div style="color:var(--soft);display:flex;flex-direction:column;gap:.6rem;margin-top:.6rem"><p><b>Registro de bombeo:</b> una fila por momento, con fecha y hora, caudal y, si los tiene, presión, arena, etapa y pozo. Si es de una sola etapa, la tomamos del nombre del archivo (por ejemplo, "Etapa 7") o te la preguntamos.</p><p><b>Parte de etapa:</b> columnas de etapa, inicio, fin, volumen y arena. <b>Certificado:</b> etapa, arena y volumen. El pozo es opcional.</p><p>Aceptamos comas o punto y coma, decimales con coma, títulos arriba de la tabla y una fila de unidades.</p></div></details>`;
+  <details class="card"><summary>¿Qué archivos sirven?</summary><div style="color:var(--soft);display:flex;flex-direction:column;gap:.6rem;margin-top:.6rem"><p><b>Registro de bombeo:</b> una fila por momento, con fecha y hora, caudal y, si los tiene, presión, arena, etapa y pozo. Si es de una sola etapa, la tomamos del nombre del archivo (por ejemplo, "Etapa 7") o te la preguntamos.</p><p><b>Parte de etapa:</b> columnas de etapa, inicio, fin, volumen y arena. <b>Certificado:</b> etapa, arena y volumen. El pozo es opcional.</p><p><b>PDF o foto:</b> un certificado, un parte o un programa escaneado o fotografiado. La IA lee la tabla, la app controla que cierre con el total del documento y te la muestra para que la confirmes.</p><p>Aceptamos comas o punto y coma, decimales con coma, títulos arriba de la tabla y una fila de unidades.</p></div></details>`;
 }
 /* ---------- Parte del día: eficiencia, programa contra real y bitácora de campo ---------- */
 const CAUSAS=['Wireline o cañoneo','Tapón o bola que no asienta','Falla de bomba','Falta de arena','Falta de agua','Blender o químicos','Cambio de válvulas del zipper','Clima o viento','Espera de la operadora','Mantenimiento programado','Otro'];
@@ -1348,8 +1403,9 @@ function vArchivos(p){
     return`<div class="q">${who}<h3>¿A qué etapa corresponde este archivo?</h3><p style="color:var(--soft)">El archivo no trae una columna de etapa.</p><label class="row">Etapa <input type="number" min="1" data-meta="stage" data-f="${i}" style="width:7rem" placeholder="Ej.: 7"></label></div>`};
   return`${padHead(p,'archivos')}
   ${n?`<div class="eyebrow">Paso 2 de 3 · Confirmá las dudas</div><h2>Tenemos <span class="hl">${n} duda${n>1?'s':''}</span> sobre tus archivos</h2><p class="lead">Cada empresa arma sus archivos a su manera. Respondé y seguimos: lo que confirmes queda guardado para la próxima vez.</p>`:''}
-  ${msgBox()}${aiReadCard(p)}${D.map(card).join('')}
+  ${msgBox()}${docCards(p)}${aiReadCard(p)}${D.map(card).join('')}
   ${S.cls[p.id]?'':n?`<div class="row"><button class="btn pri" disabled>Ver el resultado →</button><span class="mut">Respondé las dudas para seguir.</span></div>`:`<div class="row"><button class="btn pri" data-act="openpad" data-id="${esc(p.id)}">Ver el resultado →</button><span class="ok">✓ No hay dudas.</span></div>`}
+  ${docIntro(p)}
   <section class="card"><div class="row between"><h2>Archivos del pad</h2><div class="row"><label class="row">Nombre <input data-padname value="${esc(p.name)}" style="width:14rem"></label><button class="btn sm" data-act="pick">Agregar archivos</button></div></div>
   <div style="margin-top:.6rem">${p.raw.map(r=>{const f=p.files.find(x=>x.name===r.name);return`<div class="row between" style="padding:.6rem 0;border-top:1px solid var(--line)"><span>${esc(r.name)} ${f?`<span class="mut">· ${esc(f.provider)} · ${f.rows.length.toLocaleString('es-AR')} filas</span>`:''}</span><span class="pill">${f?(f.known?'Formato conocido':'Formato nuevo'):({parte:'Parte',cert:'Certificado',diseno:'Programa',wireline:'Wireline',vecino:'Pozo vecino',vecman:'Maniobras del vecino'})[r.kind||classify(r.name,(tableFrom(parseText(r.text)).headers||[]).map(norm))]||'Archivo'}</span></div>`}).join('')}</div></section>
   ${p.files.map((f,i)=>`<details class="card"><summary>Ver todas las columnas de ${esc(f.provider)} <span class="mut">(${esc(f.name)})</span></summary>
@@ -1517,7 +1573,7 @@ async function warmDemo(){if(!sampleFn){S.msg='La IA no está activada en esta i
   const run=async fns=>{S.warm.total+=fns.length;render();for(const fn of fns){try{await fn()}catch{}S.warm.done++;render()}};
   await run(tasks);
   const ready=pads.filter(p=>{acceptDoubts(p);return ensure(p)}),later=[];
-  for(const p of ready){later.push(()=>aiDay(p));later.push(()=>aiPad(p));if(p.offset)later.push(()=>aiVecino(p));later.push(async()=>{await aiBitacora(p,btEjemplo(p));S.btIA=null});for(const st of stagesSorted(p))if(st.kind!=='ok')later.push(()=>aiExplain(p,p.res[st.key]));for(const q of ASKS)later.push(()=>aiAsk(p,q));if(p.offset)later.push(()=>aiVecino(p))}
+  for(const p of ready){later.push(()=>aiDay(p));later.push(()=>aiPad(p));if(p.offset)later.push(()=>aiVecino(p));later.push(async()=>{await aiBitacora(p,btEjemplo(p));S.btIA=null});if(docLive&&p.id==='demo-norte')later.push(async()=>{await docEjemplo(p);for(const x of(S.docs||[]).filter(x=>x.pad===p.id))docDrop(x.id)});for(const st of stagesSorted(p))if(st.kind!=='ok')later.push(()=>aiExplain(p,p.res[st.key]));for(const q of ASKS)later.push(()=>aiAsk(p,q));if(p.offset)later.push(()=>aiVecino(p))}
   if(ready.length){const pend=allItems().filter(i=>stOf(i)==='pendiente');for(const pr of [...new Set(pend.map(i=>i.prov))])later.push(()=>aiClaim(pr,pend.filter(i=>i.prov===pr)));later.push(()=>aiOps())}
   await run(later);
   const before=S.screen;presPrep();await run([async()=>{await loadMessy()},async()=>{const o=S.pads.find(p=>p.id==='demo-oeste');if(!o)return;acceptDoubts(o);if(!ensure(o))return;await aiDay(o);const st=soStage(o);if(st)await aiExplain(o,o.res[st.key]);const pr=presClaimProv(o);const its=allItems().filter(x=>x.prov===pr&&stOf(x)==='pendiente');if(its.length)await aiClaim(pr,its)}]);
@@ -1666,6 +1722,9 @@ document.addEventListener('click',async e=>{
   else if(a==='voz'){vozGen(cur())}
   else if(a==='voz-play'){vozToggle()}
   else if(a==='voz-share'){vozShare()}
+  else if(a==='doc-ok'){const q=cur();if(q)docAdd(q,b.dataset.id)}
+  else if(a==='doc-no'){docDrop(b.dataset.id);render()}
+  else if(a==='doc-ej'){const q=cur();if(q)docEjemplo(q)}
   else if(a==='bt-ia'){const q=cur();if(q)aiBitacora(q,document.getElementById('bt-libre')?.value)}
   else if(a==='bt-ej'){const q=cur(),t=document.getElementById('bt-libre');if(q&&t)t.value=btEjemplo(q)}
   else if(a==='bt-mic'){btDictar()}
@@ -1745,8 +1804,8 @@ cloudInit();
   try{if(window.claude?.use){const[sm,dl]=await Promise.all([window.claude.use('sample'),window.claude.use('downloads')]);if(sm){sampleFn=wrapAI(sm);aiLive=true}else if(iaCount())sampleFn=wrapAI(null);downloads=dl;render();return}}catch{}
   /* Fuera de Claude (por ejemplo, en Vercel): descargas del navegador e IA por la ruta /api/mapeo */
   downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}};
-  try{const r=await fetch('/api/ia');const j=await r.json();if(j.enabled)sampleFn={json:async prompt=>{const res=await fetch('/api/ia',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});const out=await res.json();if(!res.ok)throw{code:res.status===429?'rate_limited':'error',message:out.error};return out.result}}}catch{}
-  if(sampleFn){sampleFn=wrapAI(sampleFn);aiLive=true}else if(iaCount())sampleFn=wrapAI(null);
+  try{const r=await fetch('/api/ia');const j=await r.json();if(j.enabled)sampleFn={json:async(prompt,opt)=>{const res=await fetch('/api/ia',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(opt?.file?{prompt,file:opt.file}:{prompt})});const out=await res.json();if(!res.ok)throw{code:res.status===429?'rate_limited':'error',message:out.error};return out.result}}}catch{}
+  if(sampleFn){sampleFn=wrapAI(sampleFn);aiLive=docLive=true}else if(iaCount())sampleFn=wrapAI(null);
   render();
   /* Voz: ruta /api/voz (ElevenLabs) y audios guardados para cuando no hay red */
   try{const r=await fetch('/api/voz');const j=await r.json();vozLive=!!j.enabled}catch{}

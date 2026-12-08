@@ -40,6 +40,8 @@ Demo: https://shaleai.vercel.app · Hecho por Se7en Studio para Vaca Muerta Buil
 
 **Toma de datos con IA**: en la bitácora de campo, el company man escribe o dicta qué pasó, o pega los mensajes del grupo, y la IA lo deja como filas (pozo, etapa, hora, causa y minutos). La app marca la hora o los minutos que no figuran en el texto y nada se guarda sin confirmar.
 
+**Documentos en PDF o en foto**: si el certificado, el parte o el programa llegó escaneado o como una foto del papel, se sube igual (en el celular, directo desde la cámara). La IA lee la tabla y la devuelve en el formato que entienden las reglas. La app la muestra al lado del original y controla tres cosas por su cuenta: que la suma de arena de las filas coincida con el total impreso en el documento, que cada fila corresponda a una etapa del pad y que no haya etapas repetidas. Nada entra al pad hasta que la persona lo confirma. En el pad de ejemplo Norte 14, la pestaña Archivos trae una foto de prueba.
+
 **Exportar**: cada pad se baja ordenado desde el botón «Exportar»: Excel completo (una hoja por tema: resumen, etapas, tiempos, arena, calidad del dato, wireline, pozo vecino y reclamos), el parte del día en Word, el informe del pozo en PDF, todas las mediciones en un CSV, todo en JSON o un ZIP con todo. Las hojas siguen el orden de un informe posterior al trabajo.
 
 **Modo campo**: pantalla para el celular del company man: "Se paró el set", causa en un toque, reloj grande y aviso al pasar el umbral. Funciona sin señal y se comparte con el equipo.
@@ -55,6 +57,7 @@ Demo: https://shaleai.vercel.app · Hecho por Se7en Studio para Vaca Muerta Buil
 - `app/api/voz/route.js`: audio del parte del día con ElevenLabs (`ELEVENLABS_API_KEY`; opcionales `ELEVENLABS_VOICE_ID` y `ELEVENLABS_MODEL`). Mismo freno, con tope de 30 audios por IP cada 10 minutos. Sin la clave, el botón "Audio del parte" no aparece.
 - `app/api/_lib/`: código compartido por las dos rutas (el freno y el texto para voz, que expande unidades y abreviaturas sin IA).
 - `public/voces.html`: página interna para escuchar las voces de la cuenta de ElevenLabs con un texto del parte y elegir cuál usar (la elegida se carga en `ELEVENLABS_VOICE_ID`).
+- `public/demo-docs/`: la foto de un certificado de ejemplo, para probar la lectura de documentos con IA.
 - `public/demo-audio/`: audios guardados del parte de los pads de ejemplo, para cuando no hay red (`index.json` lista las claves).
 - `firestore.rules`: reglas de seguridad de Firestore (cada operadora ve solo lo suyo).
 - Firebase: proyecto `etapacierta`, Firestore en `southamerica-east1`, Auth con Google, dominio `shaleai.vercel.app` autorizado.
