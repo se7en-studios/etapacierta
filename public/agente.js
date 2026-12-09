@@ -167,7 +167,7 @@
   .ag.listen .ag-orb::after{opacity:calc(.25 + var(--lvl)*.9);transform:scale(calc(.95 + var(--lvl)*.25));transition:opacity .15s,transform .15s}
   .ag.speak .ag-orb i{animation-duration:3.4s,6s}
   .ag.speak .ag-orb::after{opacity:.55;border-color:#ffb347;animation:ag-ring 1.4s ease-out infinite}
-  .ag-cap{max-width:min(320px,calc(100vw - 40px));background:rgba(10,10,11,.92);color:#f5f5f4;border-radius:16px;padding:.7rem .9rem;font-size:.9rem;line-height:1.4;box-shadow:0 12px 32px -12px rgba(10,10,11,.5);animation:ag-in .35s var(--ease)}
+  .ag-cap{max-width:min(320px,calc(100vw - 40px));background:#17171a;border:1px solid rgba(255,255,255,.3);color:#f5f5f4;border-radius:16px;padding:.7rem .9rem;font-size:.9rem;line-height:1.4;box-shadow:0 14px 36px -10px rgba(0,0,0,.65);animation:ag-in .35s var(--ease)}
   .ag-cap small{display:block;color:#a1a1a6;margin-bottom:.15rem;font-size:.76rem}
   .ag-cap b{font-weight:600;color:#ffb347}
   .ag-x{width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:var(--s1);color:var(--ink);cursor:pointer;font-size:1rem;box-shadow:var(--shadow)}
