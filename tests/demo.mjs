@@ -18,9 +18,9 @@ T.loadSamples();const pad=id=>T.S.pads.find(p=>p.id===id);for(const p of T.S.pad
 const N=pad('demo-norte'),Sur=pad('demo-sur'),SIN='Sin causa registrada';
 
 console.log('Nombre del pozo en pantalla');
-t('N-1 se ve como «Pozo 1» y S-12 como «Pozo 12»',()=>{assert.equal(T.wn('N-1'),'Pozo 1');assert.equal(T.wn('S-12'),'Pozo 12')});
-t('un nombre sin número se conserva con «Pozo» adelante, sin repetirlo',()=>{assert.equal(T.wn('Alfa'),'Pozo Alfa');assert.equal(T.wn('Pozo 3'),'Pozo 3')});
-t('la etapa de un pad con varios pozos se nombra con el pozo en pantalla',()=>assert.match(T.label(N,N.res['N-2|20']),/^Pozo 2, etapa 20$/));
+t('N-1 se ve como «Pozo N°1» y S-12 como «Pozo N°12»',()=>{assert.equal(T.wn('N-1'),'Pozo N°1');assert.equal(T.wn('S-12'),'Pozo N°12')});
+t('un nombre sin número se conserva con «Pozo» adelante, sin repetirlo',()=>{assert.equal(T.wn('Alfa'),'Pozo Alfa');assert.equal(T.wn('Pozo N°3'),'Pozo N°3')});
+t('la etapa de un pad con varios pozos se nombra con el pozo en pantalla',()=>assert.match(T.label(N,N.res['N-2|20']),/^Pozo N°2, etapa 20$/));
 t('los archivos conservan el nombre original',()=>assert.equal(N.res['N-2|20'].well,'N-2'));
 
 console.log('Demoras sin causa simuladas');

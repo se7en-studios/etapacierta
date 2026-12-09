@@ -879,7 +879,7 @@ function analyze(p,st,fix){
 }
 const wells=p=>[...new Set(Object.values(p.stages||{}).map(s=>s.well))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
 /* Nombre del pozo en pantalla: N-1 → «Pozo 1». Los archivos y las exportaciones conservan el nombre original. */
-const wn=w=>{const t=String(w).trim(),m=/^[A-Za-z]+[-_ ]?(\d+)$/.exec(t);return m?`Pozo ${+m[1]}`:/^pozo\b/i.test(t)?t:`Pozo ${t}`};
+const wn=w=>{const t=String(w).trim(),m=/^[A-Za-z]+[-_ ]?(\d+)$/.exec(t);return m?`Pozo N°${+m[1]}`:/^pozo\b/i.test(t)?t:`Pozo ${t}`};
 const label=(p,s)=>wells(p).length>1?`${wn(s.well)}, etapa ${s.n}`:`Etapa ${s.n}`;
 const ready=p=>p.files.length>0&&!S.cls[p.id]&&!allDoubts(p).length;
 function runAll(p){p.stages=buildStages(p);p.res={};for(const st of Object.values(p.stages))p.res[st.key]=analyze(p,st)}
@@ -1354,7 +1354,7 @@ function vzDay(p,d){const W=300,H=22,segs=[];let a0=d.t0;for(const g of d.idle){
   const BR=8,act=segs.reduce((m,[a,b])=>m+(b-a),0)||1,pw=(W-BR*d.idle.length)/act;
   const x=t=>{let px=0;for(let k=0;k<segs.length;k++){const[a,b]=segs[k];if(t<=b||k===segs.length-1)return px+Math.max(0,Math.min(t,b)-a)*pw;px+=(b-a)*pw+BR}return px};
   return`<svg class="dayline" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" width="100%" height="${H}" role="img" aria-label="El día de ${esc(p.name)}: ${nf(d.pumpH,1)} h de bombeo y ${durm(d.deadMin)} parado"><rect x="0" y="${H/2-1}" width="${W}" height="2" fill="#e6e3db"/>
-  ${d.dead.map(g=>`<rect x="${x(g.a).toFixed(1)}" y="1" width="${Math.max(2,x(g.b)-x(g.a)).toFixed(1)}" height="${H-2}" fill="#ff4d2e"><title>${durm(g.min)} parado antes de ${esc(label(p,g.to))}</title></rect>`).join('')}
+  ${d.dead.map(g=>`<rect x="${x(g.a).toFixed(1)}" y="1" width="${Math.max(2,x(g.b)-x(g.a)).toFixed(1)}" height="${H-2}" fill="#ff4d2e"><title>${durm(g.min)} parado antes de ${esc(label(p,g.to))}${stopWhy(p,g)?': '+stopWhy(p,g):''}</title></rect>`).join('')}
   ${d.st.map(({s,a,b})=>`<rect x="${x(a).toFixed(1)}" y="4" width="${Math.max(1.5,x(b)-x(a)-1).toFixed(1)}" height="${H-8}" fill="#3b3b40"><title>${esc(label(p,s))} · ${hm(a)} a ${hm(b)}</title></rect>`).join('')}</svg>`}
 const vzStat=(ico,v,l,hl,cu)=>`<div class="vst"><span class="vi">${qsvg(ico)}</span><b class="${hl?'hl':''}"${cu?` data-cu="${cu[0]}" data-fmt="${cu[1]}"`:''}>${v}</b><small>${l}</small></div>`;
 /* Los números grandes cuentan desde cero al entrar a la vista (no al volver a dibujar la misma pantalla). */
@@ -1630,7 +1630,7 @@ function dayStages(p){return stagesSorted(p).filter(s=>s.start!=null&&s.end!=nul
 function dayList(p){if(!ensure(p))return[];const m=new Map();for(const x of dayStages(p)){const k=dayIso(x.a),o=m.get(k)||{k,n:0,t0:x.a,t1:x.b};o.n++;o.t0=Math.min(o.t0,x.a);o.t1=Math.max(o.t1,x.b);m.set(k,o)}return[...m.values()].sort((a,b)=>a.k<b.k?-1:1)}
 function padSpanH(p){const st=dayStages(p);if(!st.length)return 0;const IDLE=(S.T.idleH||12)*60;let h=(Math.max(...st.map(x=>x.b))-st[0].a)/36e5;for(let i=1;i<st.length;i++){const g=(st[i].a-st[i-1].b)/60000;if(g>IDLE)h-=g/60}return h}
 function dayChoice(p){const L=dayList(p),c=S.dsel?.[p.id];if(c==='all'||L.some(x=>x.k===c))return c;return L.length<2||padSpanH(p)<=(S.T.dayMaxH||30)?'all':L.at(-1).k}
-function daySel(p,d){const L=dayList(p);if(L.length<2)return'';const cur=dayChoice(p),span=padSpanH(p),long=span>(S.T.dayMaxH||30);
+function daySel(p,d){const L=dayList(p);if(L.length<2)return'';const cur=dayChoice(p),span=padSpanH(p),long=span>24;
   const chip=(k,t,sub)=>`<button class="btn sm ${cur===k?'pri':''}" data-act="day-sel" data-v="${k}" aria-pressed="${cur===k}">${t} <span style="font-size:.8rem;opacity:.7">${sub}</span></button>`;
   const msg=cur==='all'?(long?`<b>Este pad junta ${L.length} días de trabajo (${nf(span,0)} h).</b> Las decisiones se toman en 24 h: mirá un día a la vez.`:'Todo el pad como un solo parte.'):(long?`<b>Este pad junta ${L.length} días de trabajo (${nf(span,0)} h): lo organizamos por día.</b> Mostrando el del ${dayLbl(cur)}. Las decisiones se toman en 24 h.`:`Mostrando solo el día de trabajo del ${dayLbl(cur)}.`);
   return`<section class="card" style="border-color:${long&&cur==='all'?'var(--warn)':'var(--line)'};box-shadow:none;padding:.9rem 1.1rem"><div class="row" style="gap:.5rem;flex-wrap:wrap;align-items:center"><span class="eyebrow">Día de trabajo</span>${L.map(x=>chip(x.k,dayLbl(x.k),`${x.n} etapa${x.n>1?'s':''}`)).join('')}${chip('all','Todo el pad',nf(span,0)+' h')}</div><p class="mut" style="font-size:.9rem;margin-top:.5rem">${msg} <span class="mut">El día empieza a las ${S.T.dayStartH} h (se cambia en Ajustes).</span></p></section>`}
@@ -1668,8 +1668,8 @@ function timelineSvg(p,d){const W=1200,L=56,R=12,top=30,lh=46,H=top+d.wells.leng
   <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fff1ee"/><line x1="0" y1="0" x2="0" y2="8" stroke="#ff4d2e" stroke-width="2" opacity=".35"/></pattern></defs>
   ${(()=>{let last=-1e9;return ticks.map(t=>{const xx=x(t),show=xx-last>=(multi?96:64);if(show)last=xx;return`<line x1="${xx}" x2="${xx}" y1="${top-6}" y2="${H-20}" stroke="#e7e5df"/>${show?`<text x="${xx}" y="${top-12}" font-size="12" text-anchor="middle" fill="#6b6b70" font-family="Chivo Mono,monospace">${lab(t)}</text>`:''}`}).join('')})()}
   ${d.idle.map(g=>{const xa=x(g.a)+4,xb=xa+BR-8;return`<g><title>Sin operación: ${durm(g.min)}. No se cuenta como tiempo muerto.</title><rect x="${xa}" y="${top-4}" width="${BR-8}" height="${d.wells.length*lh}" fill="#f2f1ec"/><path d="M${xa+6} ${top-8}l8 8M${xb-14} ${top-8}l8 8" stroke="#9ca3af" stroke-width="2"/><text x="${xa+(BR-8)/2}" y="${H-6}" font-size="11" text-anchor="middle" fill="#6b6b70">sin op.</text></g>`}).join('')}
-  ${d.dead.map(g=>`<rect x="${x(g.a)}" y="${top-4}" width="${Math.max(2,x(g.b)-x(g.a))}" height="${d.wells.length*lh}" fill="url(#hatch)"><title>${durm(g.min)} parado</title></rect>`).join('')}
-  ${(()=>{let end=-1e9;return d.dead.map(g=>{const txt=`${durm(g.min)} parado`,w=txt.length*6.8,cx=Math.min(W-R-w/2,Math.max(L+w/2,(x(g.a)+x(g.b))/2));if(cx-w/2<end+10)return'';end=cx+w/2;return`<text x="${cx}" y="${H-6}" font-size="12" text-anchor="middle" fill="#cc3418" font-weight="600">${txt}</text>`}).join('')})()}
+  ${d.dead.map(g=>`<rect x="${x(g.a)}" y="${top-4}" width="${Math.max(2,x(g.b)-x(g.a))}" height="${d.wells.length*lh}" fill="url(#hatch)"><title>${durm(g.min)} parado${stopWhy(p,g)?': '+stopWhy(p,g):' (sin causa registrada)'}</title></rect>`).join('')}
+  ${(()=>{let end=-1e9;return d.dead.map(g=>{const why=stopWhy(p,g),txt=`${durm(g.min)} parado${why?': '+why:''}`,w=txt.length*6.8,cx=Math.min(W-R-w/2,Math.max(L+w/2,(x(g.a)+x(g.b))/2));if(cx-w/2<end+10)return'';end=cx+w/2;return`<text x="${cx}" y="${H-6}" font-size="12" text-anchor="middle" fill="#cc3418" font-weight="600">${txt}</text>`}).join('')})()}
   ${d.wells.map(w=>`<text x="0" y="${y(w)+lh/2+1}" font-size="14" font-weight="600" fill="#0a0a0b">${esc(wn(w))}</text><line x1="${L}" x2="${W-R}" y1="${y(w)+lh/2}" y2="${y(w)+lh/2}" stroke="#e7e5df"/>`).join('')}
   ${d.st.map(({s,a,b})=>{const c=XCOL[s.ex?.status]||'#9ca3af',bx=x(a),bw=Math.max(3,x(b)-bx),yy=y(s.well)+7,sh=shiftOf(s);
     return`<g><title>${esc(label(p,s))} · ${hm(a)} a ${hm(b)}${s.ex?.status?` · ${XW[s.ex.status]}`:''}</title><rect x="${bx}" y="${yy}" width="${bw}" height="${lh-14}" rx="6" fill="${c}" ${s.kind==='bad'?'stroke="#0a0a0b" stroke-dasharray="4 3" stroke-width="1.5"':''}/>
@@ -1680,6 +1680,7 @@ const RESP_DEF={'DST o dosificación de químicos':'fractura','Arena en locació
 const RESP_W={fractura:'Empresa de fractura',wireline:'Wireline',logistica:'Logística de arena',operadora:'Operadora',nadie:'Nadie (no imputable)',revisar:'A definir'};
 const respOf=c=>({...RESP_DEF,...lsGet('ec-resp',{})})[c]||'revisar';
 const causeFrom=t=>t?(CAUSE_RX.find(([rx])=>rx.test(t))?.[1]||dtFind(t)?.cause||'Otro'):null;
+function stopWhy(p,g){try{const r=lostTime(p,dayOf(p,'all')).items.find(x=>x.key===g.to?.key&&x.cause!=='Sin causa registrada');return r?esc(r.sub||r.cause).toLowerCase():''}catch{return''}}
 function lostTime(p,d){const sim=!!(p.demo&&p.simSin),ev=(p.events||[]).filter(e=>!(sim&&String(e.id).startsWith('ex-'))),L=[]; /* sim: el ejemplo oculta sus causas de muestra para mostrar cómo se cierran */
   const fromLog=s=>ev.find(e=>e.pozo===s.well&&+e.etapa===s.n);
   for(const g0 of d.dead){const g=sim?{...g0,obs:null}:g0,e=fromLog(g.to);L.push({min:g.min,cause:e?.causa||causeFrom(g.obs)||'Sin causa registrada',src:e?'bitácora':g.obs?'parte':null,log:e||null,obs:g.obs||null,sub:e?.sub||dtFind(g.obs)?.sub||null,raiz:e?.raiz||null,where:`antes de ${label(p,g.to)}`,key:g.to.key,pozo:g.to.well,etapa:g.to.n})}
