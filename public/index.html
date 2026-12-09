@@ -372,10 +372,12 @@ const UNITS={time:['auto'],stage:['—'],well:['—'],p:['psi','kPa','MPa'],q:['
 const UW={'bbl/min':'barriles por minuto','m³/min':'metros cúbicos por minuto',psi:'psi',kPa:'kilopascales',MPa:'megapascales','lb/gal':'libras por galón','kg/m³':'kilos por metro cúbico'};
 const FQ={p:'la presión del bombeo',q:'el caudal de bombeo',c:'la concentración de arena'};
 const CONV={psi:1,kPa:0.145038,MPa:145.038,'bbl/min':1,'m³/min':1/BBL,'lb/gal':1,'kg/m³':1/KGM3};
+/* Medidas estándar del producto y rangos que un equipo de fractura puede dar de verdad (en la unidad estándar). */
+const STD={p:'psi',q:'bbl/min',c:'lb/gal'}, RANGO={p:[0,20000],q:[0,160],c:[0,30]};
 const RULES=['Reloj','Unidades','Continuidad','Sensores y rangos','Total contra parte'];
 const PEN={warn:25,bad:60};
-const DEF_T={clockMin:2,gapS:60,zeroS:30,zeroPsi:50,frozenMin:3,cutS:120,volPct:5,tol:2,nptMin:40,sandMin:98,sandUsd:145};
-const T_LABELS=[['nptMin','Tiempo entre etapas que se considera tiempo muerto','min'],['sandMin','Arena colocada mínima respecto del programa','%'],['clockMin','Diferencia de hora aceptada con el parte','min'],['gapS','Falta de presión aceptada con bombeo','s'],['zeroPsi','Debajo de esta presión se considera "en cero"','psi'],['zeroS','Presión en cero aceptada con bombeo','s'],['frozenMin','Presión fija aceptada con bombeo','min'],['cutS','Registro faltante aceptado al final','s'],['volPct','Diferencia de volumen aceptada con el parte','%'],['tol','Margen aceptado para la arena','%'],['sandUsd','Precio de referencia de la arena puesta en pozo, para estimar lo cobrado de más (0 para no mostrarlo)','USD por tonelada']];
+const DEF_T={clockMin:2,gapS:60,zeroS:30,zeroPsi:50,frozenMin:3,cutS:120,volPct:5,tol:2,nptMin:40,sandMin:98,sandUsd:145,dayStartH:6,dayMaxH:30};
+const T_LABELS=[['dayStartH','Hora en que empieza el día de trabajo','h'],['dayMaxH','Horas desde las que un pad se organiza por día','h'],['nptMin','Tiempo entre etapas que se considera tiempo muerto','min'],['sandMin','Arena colocada mínima respecto del programa','%'],['clockMin','Diferencia de hora aceptada con el parte','min'],['gapS','Falta de presión aceptada con bombeo','s'],['zeroPsi','Debajo de esta presión se considera "en cero"','psi'],['zeroS','Presión en cero aceptada con bombeo','s'],['frozenMin','Presión fija aceptada con bombeo','min'],['cutS','Registro faltante aceptado al final','s'],['volPct','Diferencia de volumen aceptada con el parte','%'],['tol','Margen aceptado para la arena','%'],['sandUsd','Precio de referencia de la arena puesta en pozo, para estimar lo cobrado de más (0 para no mostrarlo)','USD por tonelada']];
 const ALFA_SIG='Fecha Hora|Etapa|Presion Tratamiento (psi)|Caudal (m3/min)|Conc Arena (kg/m3)';
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const GLOSS=[['Pad','La locación desde donde se perforan varios pozos. En la app, cada pad es una carpeta con sus archivos.'],['Etapa','Cada tramo del pozo que se fractura por separado. Un pozo tiene decenas.'],['Registro de bombeo','El archivo que graba el equipo de fractura segundo a segundo: presión, caudal y arena.'],['Parte de etapa','El informe de la empresa de servicio: a qué hora empezó y terminó la etapa, cuánta agua y cuánta arena usó.'],['Certificado','El documento con lo que la empresa cobra por cada etapa.'],['Caudal','Cuánto líquido se bombea por minuto. Se mide en barriles o en metros cúbicos.'],['Presión','La fuerza con la que se bombea. Se mide en psi.'],['Arena','El material que mantiene abiertas las fracturas para que salga el petróleo. Se paga por tonelada.'],['Punta y talón','La punta es el extremo del pozo, donde empieza la fractura (etapa 1). El talón es el tramo más cercano a la curva.'],['Huso horario','Si un equipo graba en hora internacional (UTC) y otro en hora argentina, quedan 3 horas de diferencia.']];
@@ -749,6 +751,24 @@ function buildStages(p){
   for(const o of Object.values(st))o.rows.sort((a,b)=>a.t-b.t);
   return st;
 }
+/* Una fila por columna de medida de cada archivo: unidad que declara, unidad estándar, factor, y cuántos valores caen fuera de rango. */
+function unitReport(p){const out=[];
+  for(const f of p.files){const rows=f.rows||[];
+    const ti=f.map.findIndex(m=>m.field==='time');
+    if(ti>=0){const raw=rows.find(r=>String(r[ti]??'').trim()!=='')?.[ti],t=raw==null?null:parseT(raw);
+      out.push({file:f.name,provider:f.provider,col:f.headers[ti],field:'time',raw:String(raw??''),to:t==null?null:fa(t),state:t==null?'bad':'ok',msg:t==null?'No pudimos leer la fecha. Usá fechas como 2026-12-09 08:00:00 o 09/12/2026 08:00:00.':'Hora leída como hora local del pozo, sin cambio de huso.'})}
+    f.map.forEach((m,k)=>{if(!STD[m.field])return;
+      const vals=rows.map(r=>num(r[k])).filter(x=>x!=null&&isFinite(x)),fac=CONV[m.unit]??1,[lo,hi]=RANGO[m.field];
+      const conv=vals.map(v=>v*fac),bad=conv.filter(v=>v<lo||v>hi).length,pct=conv.length?bad/conv.length*100:0,md=med(conv);
+      /* ¿Otra unidad de la misma medida explicaría mejor los valores? */
+      const alt=UNITS[m.field].filter(u=>u!==m.unit).find(u=>{const c2=vals.map(v=>v*(CONV[u]??1)),b2=c2.filter(v=>v<lo||v>hi).length;return pct>5&&b2<bad*.2});
+      let state='ok',msg=m.unit===STD[m.field]?'Ya está en la unidad estándar.':`Se convierte a ${STD[m.field]} (× ${nf(fac,fac<1?4:3)}).`;
+      if(!vals.length){state='warn';msg='La columna no trae valores numéricos.'}
+      else if(pct>5){state='bad';msg=`${nf(pct,0)}% de los valores quedan fuera de lo posible (${nf(lo,0)} a ${nf(hi,0)} ${STD[m.field]}).${alt?` ¿Será ${alt}? Cambiá la unidad en Archivos.`:' Revisá la unidad o el sensor.'}`}
+      else if(bad>0){state='warn';msg=`${bad} valor${bad>1?'es':''} fuera de rango (${nf(lo,0)} a ${nf(hi,0)} ${STD[m.field]}): se ignoran como error de sensor.`}
+      else if(m.conf==='media'||m.ai){state='warn';msg='Unidad inferida por la IA: confirmala en Archivos. '+msg}
+      out.push({file:f.name,provider:f.provider,col:f.headers[k],field:m.field,unit:m.unit,std:STD[m.field],fac,n:vals.length,med:md,max:conv.length?Math.max(...conv):null,bad,state,msg})})}
+  return out}
 const designOf=(p,s)=>p.design?.[s.key]??p.design?.['|'+s.n];
 const partOf=(p,s)=>p.partes[s.key]??p.partes['|'+s.n], certOf=(p,s)=>p.certs[s.key]??p.certs['|'+s.n];
 function runs(rows,pred){const o=[];let s=null,l=null;rows.forEach((r,i)=>{if(pred(r,i)){if(s==null)s=r.t;l=r.t}else if(s!=null){o.push([s,l]);s=null}});if(s!=null)o.push([s,l]);return o}
@@ -807,7 +827,9 @@ function analyze(p,st,fix){
   return{key:st.key,well:st.well,n,provider:P,rows,vol,sand,start,end,F,score,kind,pa,k,ex:execOf(p,st,rows,{start,end,vol,sand,pMax})};
 }
 const wells=p=>[...new Set(Object.values(p.stages||{}).map(s=>s.well))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
-const label=(p,s)=>wells(p).length>1?`${s.well}, etapa ${s.n}`:`Etapa ${s.n}`;
+/* Nombre del pozo en pantalla: N-1 → «Pozo 1». Los archivos y las exportaciones conservan el nombre original. */
+const wn=w=>{const t=String(w).trim(),m=/^[A-Za-z]+[-_ ]?(\d+)$/.exec(t);return m?`Pozo ${+m[1]}`:/^pozo\b/i.test(t)?t:`Pozo ${t}`};
+const label=(p,s)=>wells(p).length>1?`${wn(s.well)}, etapa ${s.n}`:`Etapa ${s.n}`;
 const ready=p=>p.files.length>0&&!S.cls[p.id]&&!allDoubts(p).length;
 function runAll(p){p.stages=buildStages(p);p.res={};for(const st of Object.values(p.stages))p.res[st.key]=analyze(p,st)}
 function ensure(p){if(!p.res&&ready(p))runAll(p);return p.res&&Object.keys(p.res).length?p.res:null}
@@ -1096,7 +1118,7 @@ function seriesCSV(p){return toCSV([['fecha_hora','pozo','etapa','empresa','pres
 /* El parte del día para Word: con el texto de la IA si ya se escribió, o con las novedades que calculan las reglas. */
 function parteBlocks(p){const d=dayOf(p),B=[],add=(t,x)=>{for(const l of String(x??'').split('\n'))if(l.trim())B.push([t,l.trim()])};if(!d)return[['h1',`Parte diario de fractura · ${p.name}`],['p','Todavía no hay etapas con horario para armar el parte.']];
   const r=S.ai[dayKey(p)],ai=r&&r.resumen?r:null;
-  add('h1',ai?.titulo||`Parte diario de fractura · ${p.name}`);add('small',`${p.name} · pozos ${d.wells.join(', ')} · ${dtl(d.t0)} a ${dtl(d.t1)}${p.demo?' · datos de ejemplo':''}`);
+  add('h1',ai?.titulo||`Parte diario de fractura · ${p.name}`);add('small',`${p.name} · pozos ${d.wells.map(wn).join(', ')} · ${dtl(d.t0)} a ${dtl(d.t1)}${p.demo?' · datos de ejemplo':''}`);
   add('h2','Resumen');add('p',ai?.resumen||`${d.n} etapas en ${nf(d.spanH,1)} h: ${nf(d.pumpH,1)} h de bombeo efectivo (${nf(d.eff,0)}%).`);
   add('h2','Indicadores');add('li',`Etapas bombeadas: ${d.n} (${nf(d.n/d.spanH*24,1)} por día)`);add('li',`Bombeo efectivo: ${nf(d.pumpH,1)} h (${nf(d.eff,0)}% del período)`);add('li',`Tiempo muerto: ${durm(d.deadMin)}`);
   if(d.withD){add('li',`Arena colocada: ${nf(d.sandAct,0)} t de ${nf(d.sandDes,0)} t programadas (${nf(d.sandAct/d.sandDes*100,0)}%)`);add('li',`Etapas a programa: ${d.toProg} de ${d.withD}`);add('li',`Arenamientos: ${d.so}`)}
@@ -1511,16 +1533,32 @@ const durm=m=>{if(m==null||!isFinite(m))return'—';m=Math.round(m);return m>=60
 const dtl=t=>{const s=iso(t);return`${s.slice(8,10)}/${s.slice(5,7)} ${s.slice(11,16)}`};
 const XCOL={ok:'#4cc38a',warn:'#f5b544',bad:'#ff4d2e'},XW={ok:'A programa',warn:'Con desvío',bad:'Problema grave'};
 const shiftOf=s=>s.F.find(f=>f.fix?.shift)?.fix.shift||0;
-function dayOf(p){if(!ensure(p))return null;
-  const st=stagesSorted(p).filter(s=>s.start!=null&&s.end!=null).map(s=>({s,a:s.start+shiftOf(s),b:s.end+shiftOf(s)})).sort((x,y)=>x.a-y.a);if(!st.length)return null;
-  const t0=st[0].a,t1=Math.max(...st.map(x=>x.b)),pauseMin=st.reduce((m,x)=>m+(x.s.ex?.pauseMin||0),0);
+/* ---------- Días de trabajo ---------- */
+/* Las decisiones se toman en 24 h: el pad se segmenta en días de trabajo que empiezan a la hora S.T.dayStartH.
+   Una etapa pertenece al día en que empieza. Un pad de más de S.T.dayMaxH horas se muestra por día (el último) y avisa. */
+const dayIso=t=>new Date(t-(S.T.dayStartH||0)*36e5).toISOString().slice(0,10);
+const dayLbl=k=>new Date(k+'T00:00:00Z').toLocaleDateString('es-AR',{day:'numeric',month:'short',timeZone:'UTC'});
+function dayStages(p){return stagesSorted(p).filter(s=>s.start!=null&&s.end!=null).map(s=>({s,a:s.start+shiftOf(s),b:s.end+shiftOf(s)})).sort((x,y)=>x.a-y.a)}
+function dayList(p){if(!ensure(p))return[];const m=new Map();for(const x of dayStages(p)){const k=dayIso(x.a),o=m.get(k)||{k,n:0,t0:x.a,t1:x.b};o.n++;o.t0=Math.min(o.t0,x.a);o.t1=Math.max(o.t1,x.b);m.set(k,o)}return[...m.values()].sort((a,b)=>a.k<b.k?-1:1)}
+function padSpanH(p){const st=dayStages(p);if(!st.length)return 0;const IDLE=(S.T.idleH||12)*60;let h=(Math.max(...st.map(x=>x.b))-st[0].a)/36e5;for(let i=1;i<st.length;i++){const g=(st[i].a-st[i-1].b)/60000;if(g>IDLE)h-=g/60}return h}
+function dayChoice(p){const L=dayList(p),c=S.dsel?.[p.id];if(c==='all'||L.some(x=>x.k===c))return c;return L.length<2||padSpanH(p)<=(S.T.dayMaxH||30)?'all':L.at(-1).k}
+function daySel(p,d){const L=dayList(p);if(L.length<2)return'';const cur=dayChoice(p),span=padSpanH(p),long=span>(S.T.dayMaxH||30);
+  const chip=(k,t,sub)=>`<button class="btn sm ${cur===k?'pri':''}" data-act="day-sel" data-v="${k}" aria-pressed="${cur===k}">${t} <span style="font-size:.8rem;opacity:.7">${sub}</span></button>`;
+  const msg=cur==='all'?(long?`<b>Este pad junta ${L.length} días de trabajo (${nf(span,0)} h).</b> Las decisiones se toman en 24 h: mirá un día a la vez.`:'Todo el pad como un solo parte.'):(long?`<b>Este pad junta ${L.length} días de trabajo (${nf(span,0)} h): lo organizamos por día.</b> Mostrando el del ${dayLbl(cur)}. Las decisiones se toman en 24 h.`:`Mostrando solo el día de trabajo del ${dayLbl(cur)}.`);
+  return`<section class="card" style="border-color:${long&&cur==='all'?'var(--warn)':'var(--line)'};box-shadow:none;padding:.9rem 1.1rem"><div class="row" style="gap:.5rem;flex-wrap:wrap;align-items:center"><span class="eyebrow">Día de trabajo</span>${L.map(x=>chip(x.k,dayLbl(x.k),`${x.n} etapa${x.n>1?'s':''}`)).join('')}${chip('all','Todo el pad',nf(span,0)+' h')}</div><p class="mut" style="font-size:.9rem;margin-top:.5rem">${msg} <span class="mut">El día empieza a las ${S.T.dayStartH} h (se cambia en Ajustes).</span></p></section>`}
+function dayOf(p,key){if(!ensure(p))return null;
+  const all=dayStages(p);if(!all.length)return null;
+  const k=key??dayChoice(p),st=k==='all'?all:all.filter(x=>dayIso(x.a)===k);if(!st.length)return null;
+  /* El hueco entre el último bombeo del día anterior y el primero de este día cuenta en este día (si no es un día sin operación). */
+  const prev=k==='all'?null:all[all.indexOf(st[0])-1],cross=prev&&st[0].a>prev.b&&(st[0].a-prev.b)/60000<=(S.T.idleH||12)*60?prev:null,seq=cross?[cross,...st]:st;
+  const t0=cross?cross.b:st[0].a,t1=Math.max(...st.map(x=>x.b)),pauseMin=st.reduce((m,x)=>m+(x.s.ex?.pauseMin||0),0);
   const pumpH=st.reduce((m,x)=>m+(x.b-x.a)/60000,0)/60-pauseMin/60;
-  const gaps=[];for(let i=1;i<st.length;i++){const g=(st[i].a-st[i-1].b)/60000;if(g>0)gaps.push({from:st[i-1].s,to:st[i].s,a:st[i-1].b,b:st[i].a,min:g,obs:st[i].s.pa?.obs||''})}
+  const gaps=[];for(let i=1;i<seq.length;i++){const g=(seq[i].a-seq[i-1].b)/60000;if(g>0)gaps.push({from:seq[i-1].s,to:seq[i].s,a:seq[i-1].b,b:seq[i].a,min:g,obs:seq[i].s.pa?.obs||''})}
   const IDLE=(S.T.idleH||12)*60,idle=gaps.filter(g=>g.min>IDLE),idleMin=idle.reduce((m,g)=>m+g.min,0),dead=gaps.filter(g=>g.min>S.T.nptMin&&g.min<=IDLE),deadMin=dead.reduce((m,g)=>m+g.min,0)+pauseMin,flat=gaps.filter(g=>g.min<=S.T.nptMin);
   const spanH=Math.max(.01,(t1-t0)/36e5-idleMin/60);const wd=st.filter(x=>x.s.ex?.D?.sand),sandAct=wd.reduce((m,x)=>m+x.s.sand,0),sandDes=wd.reduce((m,x)=>m+x.s.ex.D.sand,0);
   const vd=st.filter(x=>x.s.ex?.D?.vol),volAct=vd.reduce((m,x)=>m+x.s.vol,0),volDes=vd.reduce((m,x)=>m+x.s.ex.D.vol,0);
   const so=st.filter(x=>x.s.ex?.so).length,toProg=st.filter(x=>x.s.ex?.status==='ok').length,withD=st.filter(x=>x.s.ex?.D).length;
-  return{st,t0,t1,spanH,pumpH,eff:pumpH/spanH*100,gaps,idle,idleMin,dead,deadMin,pauseMin,flatAvg:flat.length?flat.reduce((m,g)=>m+g.min,0)/flat.length:null,sandAct,sandDes,volAct,volDes,so,toProg,withD,n:st.length,wells:[...new Set(st.map(x=>x.s.well))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}))}}
+  return{dayK:k,st,t0,t1,spanH,pumpH,eff:pumpH/spanH*100,gaps,idle,idleMin,dead,deadMin,pauseMin,flatAvg:flat.length?flat.reduce((m,g)=>m+g.min,0)/flat.length:null,sandAct,sandDes,volAct,volDes,so,toProg,withD,n:st.length,wells:[...new Set(st.map(x=>x.s.well))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}))}}
 function dayEvents(p,d){const E=[];
   for(const{s,a}of d.st){if(s.ex)for(const it of s.ex.items)E.push({t:it.span?.[0]??a,lvl:it.lvl,title:`${label(p,s)}: ${it.t}`,text:it.d+(s.pa?.obs?` Parte: «${s.pa.obs}»`:''),key:s.key,fi:'ex'});
     if(s.kind==='bad')E.push({t:a,lvl:'bad',title:`${label(p,s)}: dato no confiable`,text:`${s.F.filter(f=>f.level==='bad').map(f=>f.title).join('; ')}. No uses estos números para decidir hasta corregirlos.`,key:s.key,fi:s.F.findIndex(f=>f.level==='bad')})}
@@ -1544,7 +1582,7 @@ function timelineSvg(p,d){const W=1200,L=56,R=12,top=30,lh=46,H=top+d.wells.leng
   ${d.idle.map(g=>{const xa=x(g.a)+4,xb=xa+BR-8;return`<g><title>Sin operación: ${durm(g.min)}. No se cuenta como tiempo muerto.</title><rect x="${xa}" y="${top-4}" width="${BR-8}" height="${d.wells.length*lh}" fill="#f2f1ec"/><path d="M${xa+6} ${top-8}l8 8M${xb-14} ${top-8}l8 8" stroke="#9ca3af" stroke-width="2"/><text x="${xa+(BR-8)/2}" y="${H-6}" font-size="11" text-anchor="middle" fill="#6b6b70">sin op.</text></g>`}).join('')}
   ${d.dead.map(g=>`<rect x="${x(g.a)}" y="${top-4}" width="${Math.max(2,x(g.b)-x(g.a))}" height="${d.wells.length*lh}" fill="url(#hatch)"><title>${durm(g.min)} parado</title></rect>`).join('')}
   ${(()=>{let end=-1e9;return d.dead.map(g=>{const txt=`${durm(g.min)} parado`,w=txt.length*6.8,cx=Math.min(W-R-w/2,Math.max(L+w/2,(x(g.a)+x(g.b))/2));if(cx-w/2<end+10)return'';end=cx+w/2;return`<text x="${cx}" y="${H-6}" font-size="12" text-anchor="middle" fill="#cc3418" font-weight="600">${txt}</text>`}).join('')})()}
-  ${d.wells.map(w=>`<text x="0" y="${y(w)+lh/2+1}" font-size="14" font-weight="600" fill="#0a0a0b">${esc(w)}</text><line x1="${L}" x2="${W-R}" y1="${y(w)+lh/2}" y2="${y(w)+lh/2}" stroke="#e7e5df"/>`).join('')}
+  ${d.wells.map(w=>`<text x="0" y="${y(w)+lh/2+1}" font-size="14" font-weight="600" fill="#0a0a0b">${esc(wn(w))}</text><line x1="${L}" x2="${W-R}" y1="${y(w)+lh/2}" y2="${y(w)+lh/2}" stroke="#e7e5df"/>`).join('')}
   ${d.st.map(({s,a,b})=>{const c=XCOL[s.ex?.status]||'#9ca3af',bx=x(a),bw=Math.max(3,x(b)-bx),yy=y(s.well)+7,sh=shiftOf(s);
     return`<g><title>${esc(label(p,s))} · ${hm(a)} a ${hm(b)}${s.ex?.status?` · ${XW[s.ex.status]}`:''}</title><rect x="${bx}" y="${yy}" width="${bw}" height="${lh-14}" rx="6" fill="${c}" ${s.kind==='bad'?'stroke="#0a0a0b" stroke-dasharray="4 3" stroke-width="1.5"':''}/>
     ${(s.ex?.pauses||[]).map(([pa,pb])=>`<rect x="${x(pa+sh)}" y="${yy}" width="${Math.max(2,x(pb+sh)-x(pa+sh))}" height="${lh-14}" fill="#0a0a0b" opacity=".55"/>`).join('')}
@@ -1554,10 +1592,10 @@ const RESP_DEF={'DST o dosificación de químicos':'fractura','Arena en locació
 const RESP_W={fractura:'Empresa de fractura',wireline:'Wireline',logistica:'Logística de arena',operadora:'Operadora',nadie:'Nadie (no imputable)',revisar:'A definir'};
 const respOf=c=>({...RESP_DEF,...lsGet('ec-resp',{})})[c]||'revisar';
 const causeFrom=t=>t?(CAUSE_RX.find(([rx])=>rx.test(t))?.[1]||dtFind(t)?.cause||'Otro'):null;
-function lostTime(p,d){const ev=p.events||[],L=[];
+function lostTime(p,d){const sim=!!(p.demo&&p.simSin),ev=(p.events||[]).filter(e=>!(sim&&String(e.id).startsWith('ex-'))),L=[]; /* sim: el ejemplo oculta sus causas de muestra para mostrar cómo se cierran */
   const fromLog=s=>ev.find(e=>e.pozo===s.well&&+e.etapa===s.n);
-  for(const g of d.dead){const e=fromLog(g.to);L.push({min:g.min,cause:e?.causa||causeFrom(g.obs)||'Sin causa registrada',src:e?'bitácora':g.obs?'parte':null,log:e||null,obs:g.obs||null,sub:e?.sub||dtFind(g.obs)?.sub||null,raiz:e?.raiz||null,where:`antes de ${label(p,g.to)}`,key:g.to.key,pozo:g.to.well,etapa:g.to.n})}
-  for(const{s}of d.st)if(s.ex?.pauseMin){const e=fromLog(s);L.push({min:s.ex.pauseMin,cause:e?.causa||causeFrom(s.pa?.obs)||'Sin causa registrada',src:e?'bitácora':s.pa?.obs?'parte':null,log:e||null,obs:s.pa?.obs||null,sub:e?.sub||dtFind(s.pa?.obs)?.sub||null,raiz:e?.raiz||null,where:`durante ${label(p,s)}`,key:s.key,pozo:s.well,etapa:s.n})}
+  for(const g0 of d.dead){const g=sim?{...g0,obs:null}:g0,e=fromLog(g.to);L.push({min:g.min,cause:e?.causa||causeFrom(g.obs)||'Sin causa registrada',src:e?'bitácora':g.obs?'parte':null,log:e||null,obs:g.obs||null,sub:e?.sub||dtFind(g.obs)?.sub||null,raiz:e?.raiz||null,where:`antes de ${label(p,g.to)}`,key:g.to.key,pozo:g.to.well,etapa:g.to.n})}
+  for(const{s:s0}of d.st)if(s0.ex?.pauseMin){const s=sim&&s0.pa?{...s0,pa:{...s0.pa,obs:null}}:s0,e=fromLog(s);L.push({min:s.ex.pauseMin,cause:e?.causa||causeFrom(s.pa?.obs)||'Sin causa registrada',src:e?'bitácora':s.pa?.obs?'parte':null,log:e||null,obs:s.pa?.obs||null,sub:e?.sub||dtFind(s.pa?.obs)?.sub||null,raiz:e?.raiz||null,where:`durante ${label(p,s)}`,key:s.key,pozo:s.well,etapa:s.n})}
   const by={};for(const x of L){(by[x.cause]??={cause:x.cause,min:0,n:0}).min+=x.min;by[x.cause].n++}
   return{items:L,by:Object.values(by).sort((a,b)=>b.min-a.min),total:L.reduce((m,x)=>m+x.min,0)}}
 function wlOf(p,d){if(!p.wl?.length)return null;const out=[];
@@ -1567,19 +1605,19 @@ function wlOf(p,d){if(!p.wl?.length)return null;const out=[];
 function wlCard(p,d){const W=wlOf(p,d);if(!W)return'';const crit=W.filter(x=>x.gap!=null&&x.wait>S.T.nptMin*.5),med0=med(W.map(x=>x.min));
   return`<section class="card"><div class="row between"><h3>Wireline y plug and perf</h3><span class="mono" style="font-size:.85rem">mediana ${durm(med0)}</span></div>
   <p class="mut" style="font-size:.9rem;margin:.3rem 0 .8rem">Desde la bajada del tapón hasta la sacada de los cañones, para cada etapa. Si el wireline termina después de que paró el set, el set esperó al wireline.</p>
-  ${W.map(x=>`<div class="wlrow" style="display:grid;grid-template-columns:4.5rem 1fr auto;gap:.6rem;align-items:center;padding:.35rem 0;border-top:1px solid var(--line);font-size:.9rem"><span class="mono">${esc(x.s.well)}·${x.s.n}</span><span>${durm(x.min)}${x.runs>1?` · <b class="hl">${x.runs} bajadas</b>`:''}${x.fail.length?`<br><span class="mut" style="font-size:.82rem">${esc(x.fail[0].ev)}</span>`:''}</span><span class="${x.wait>S.T.nptMin*.5?'hl':'mut'}">${x.gap==null?'—':x.wait>1?`set esperó <span style="white-space:nowrap">${durm(x.wait)}</span>`:'sin espera'}</span></div>`).join('')}
+  ${W.map(x=>`<div class="wlrow" style="display:grid;grid-template-columns:4.5rem 1fr auto;gap:.6rem;align-items:center;padding:.35rem 0;border-top:1px solid var(--line);font-size:.9rem"><span class="mono">${esc(wn(x.s.well))}, etapa ${x.s.n}</span><span>${durm(x.min)}${x.runs>1?` · <b class="hl">${x.runs} bajadas</b>`:''}${x.fail.length?`<br><span class="mut" style="font-size:.82rem">${esc(x.fail[0].ev)}</span>`:''}</span><span class="${x.wait>S.T.nptMin*.5?'hl':'mut'}">${x.gap==null?'—':x.wait>1?`set esperó <span style="white-space:nowrap">${durm(x.wait)}</span>`:'sin espera'}</span></div>`).join('')}
   ${crit.length?`<p style="font-size:.92rem;margin-top:.6rem"><b>El wireline fue el camino crítico ${crit.length===1?'una vez':crit.length+' veces'}:</b> el set esperó ${durm(crit.reduce((m,x)=>m+x.wait,0))} en total.</p>`:'<p class="ok" style="font-size:.92rem;margin-top:.6rem">El wireline nunca frenó al set.</p>'}</section>`}
 function gapCard(p,d){if(d.gaps.length<3)return'';const base=med(d.gaps.map(g=>g.min)),mx=Math.max(...d.gaps.map(g=>g.min)),ex=d.gaps.reduce((m,g)=>m+Math.max(0,g.min-base),0);
   const cyc={};for(const w of d.wells){const ws=d.st.filter(x=>x.s.well===w);const c=[];for(let i=1;i<ws.length;i++)c.push((ws[i].a-ws[i-1].b)/60000);if(c.length)cyc[w]=med(c)}
   return`<section class="card"><div class="row between"><h3>Cambios entre etapas</h3><span class="mono" style="font-size:.85rem">exceso ${durm(ex)}</span></div>
   <p class="mut" style="font-size:.9rem;margin:.3rem 0 .8rem">En zipper, mientras un pozo se fractura el otro hace wireline, tapón y punzado. El cambio típico de este pad es de ${durm(base)}: lo que pasa de eso es tiempo recuperable.</p>
-  ${d.gaps.map(g=>{const e=Math.max(0,g.min-base);return`<div style="display:grid;grid-template-columns:8.5rem 1fr 4.5rem;gap:.6rem;align-items:center;margin:.35rem 0;font-size:.88rem"><span class="mono">${esc(g.from.well)}·${g.from.n} → ${esc(g.to.well)}·${g.to.n}</span><div style="display:flex;height:.7rem;border-radius:99px;overflow:hidden;background:var(--s2)"><span style="width:${Math.min(g.min,base)/mx*100}%;background:#9ca3af"></span><span style="width:${e/mx*100}%;background:var(--accent)"></span></div><b style="text-align:right">${durm(g.min)}</b></div>`}).join('')}
+  ${d.gaps.map(g=>{const e=Math.max(0,g.min-base);return`<div style="display:grid;grid-template-columns:8.5rem 1fr 4.5rem;gap:.6rem;align-items:center;margin:.35rem 0;font-size:.88rem"><span class="mono">${esc(wn(g.from.well))}, etapa ${g.from.n} → ${esc(wn(g.to.well))}, etapa ${g.to.n}</span><div style="display:flex;height:.7rem;border-radius:99px;overflow:hidden;background:var(--s2)"><span style="width:${Math.min(g.min,base)/mx*100}%;background:#9ca3af"></span><span style="width:${e/mx*100}%;background:var(--accent)"></span></div><b style="text-align:right">${durm(g.min)}</b></div>`}).join('')}
   <div class="row" style="gap:1rem;font-size:.85rem;margin-top:.5rem"><span><span style="display:inline-block;width:.8rem;height:.6rem;background:#9ca3af;border-radius:2px"></span> Cambio típico</span><span><span style="display:inline-block;width:.8rem;height:.6rem;background:var(--accent);border-radius:2px"></span> Exceso</span></div>
   ${Object.keys(cyc).length?`<p style="font-size:.9rem;margin-top:.6rem"><b>Ciclo de cada pozo</b> (de fin de etapa a la siguiente del mismo pozo): ${Object.entries(cyc).map(([w,m])=>`${esc(w)} ${durm(m)}`).join(' · ')}. Es la ventana que tiene wireline para cada pozo.</p>`:''}</section>`}
 function lostCard(p,d){const lt=lostTime(p,d);if(!lt.items.length)return'';const mx=Math.max(...lt.by.map(x=>x.min)),byR={};for(const x of lt.items){const r=respOf(x.cause);byR[r]=(byR[r]||0)+x.min}
   const sin=lt.items.filter(x=>x.cause==='Sin causa registrada'),sinMin=sin.reduce((m,x)=>m+x.min,0),nIt=lt.items.length,pAn=lt.total?(lt.total-sinMin)/lt.total*100:100;
   const SIN=`<div class="sinan${sinMin?' al':''}"><div class="sinan-n"><b>${sinMin?durm(sinMin):'0 min'}</b><span>sin anotar</span></div><div class="sinan-t"><div class="sinan-bar" role="img" aria-label="${nf(pAn,0)}% del tiempo perdido tiene causa anotada"><span style="width:${pAn}%"></span></div><p>${sinMin?`De ${durm(lt.total)} perdidas, <b>${durm(sinMin)}</b> (${nf(100-pAn,0)}%) no tienen causa en el parte ni en la bitácora. Salen de los horarios de bombeo: nadie anotó por qué se paró el set.`:`${nIt===1?'La demora tiene':`Las ${nIt} demoras tienen`} causa anotada, en el parte o en la bitácora. No queda tiempo perdido sin explicar.`}</p></div></div>${sin.length?`<div class="sinan-l">${sin.map(x=>`<div><span>${esc(x.where.charAt(0).toUpperCase()+x.where.slice(1))}: <b style="white-space:nowrap">${durm(x.min)}</b></span><button class="btn sm" data-act="bt-fill" data-pozo="${esc(x.pozo)}" data-etapa="${esc(x.etapa)}" data-min="${Math.round(x.min)}">Cargar la causa</button></div>`).join('')}</div>`:''}`;
-  return`<section class="card"><div class="row between"><h3>Tiempo perdido por causa</h3><span class="mono" style="font-size:.85rem">${durm(lt.total)}</span></div><p class="mut" style="font-size:.9rem;margin:.3rem 0 .8rem">Demoras de más de ${S.T.nptMin} min entre etapas y pausas dentro de una etapa. La causa sale del parte o de la bitácora.</p>${SIN}
+  return`<section class="card"><div class="row between"><h3>Tiempo perdido por causa</h3><span class="mono" style="font-size:.85rem">${durm(lt.total)}</span>${p.demo?`<button class="btn sm" data-act="sim-sin">${p.simSin?'Restaurar las causas':'Simular demoras sin causa'}</button>`:''}</div><p class="mut" style="font-size:.9rem;margin:.3rem 0 .8rem">Demoras de más de ${S.T.nptMin} min entre etapas y pausas dentro de una etapa. La causa sale del parte o de la bitácora.</p>${SIN}
   ${lt.by.map(x=>`<div style="margin:.55rem 0"><div class="row between" style="font-size:.95rem"><span>${esc(x.cause)}${x.n>1?` <span class="mut">· ${x.n} veces</span>`:''}</span><b>${durm(x.min)}</b></div><div class="bar" style="margin-top:.3rem"><span style="width:${x.min/mx*100}%;background:${x.cause==='Sin causa registrada'?'#9ca3af':'var(--accent)'}"></span></div></div>`).join('')}
   ${(()=>{const bs={};for(const x of lt.items){const k=dtSysOf(x)||'Sin clasificar';bs[k]=(bs[k]||0)+x.min}const L=Object.entries(bs).sort((a,b)=>b[1]-a[1]);return L.length>1||L[0]?.[0]!=='Sin clasificar'?`<div style="margin-top:.8rem"><div class="eyebrow" style="margin-bottom:.3rem">Por sistema del set</div>${L.map(([k,m])=>`<div class="row between" style="font-size:.9rem;padding:.15rem 0"><span>${esc(k)}</span><b>${durm(m)}</b></div>`).join('')}</div>`:''})()}
   ${(()=>{const it=lt.items.filter(x=>x.raiz);if(!it.length)return'';const br={};for(const x of it)br[x.raiz]=(br[x.raiz]||0)+x.min;const g=it.filter(x=>RAIZ_GESTION.includes(x.raiz)).reduce((a,x)=>a+x.min,0);
@@ -1601,8 +1639,8 @@ function isipCard(p,d){const W=520,H=200,L=48,R=12,T=16,B=30,pts=d.st.filter(x=>
   ${jumps.length?`<div style="margin-top:.6rem">${jumps.map(j=>`<p style="font-size:.92rem;margin-top:.3rem"><b>${esc(label(p,j.s))}:</b> el ISIP ${j.dv>0?'subió':'bajó'} ${nf(Math.abs(j.dv),0)} psi respecto de la etapa anterior del pozo${j.s.ex.so?', después de un arenamiento':''}.</p>`).join('')}</div>`:''}</section>`}
 function vInforme(p){const d=dayOf(p);if(!d)return padHead(p,'dia');const w=S.repWell&&d.wells.includes(S.repWell)?S.repWell:d.wells[0],st=d.st.filter(x=>x.s.well===w),E=dayEvents(p,d).filter(e=>!e.key||st.some(x=>x.s.key===e.key)),lt=lostTime(p,d);
   const sa=st.reduce((m,x)=>m+x.s.sand,0),sd=st.reduce((m,x)=>m+(x.s.ex?.D?.sand||0),0),va=st.reduce((m,x)=>m+x.s.vol,0),pm=st.reduce((m,x)=>m+(x.s.ex?.pumpMin||0),0),so=st.filter(x=>x.s.ex?.so).length;
-  return`<div class="noprint">${padHead(p,'dia')}<div class="row" style="gap:.5rem;margin-bottom:1rem"><span>Pozo:</span>${d.wells.map(x=>`<button class="btn sm ${x===w?'pri':''}" data-act="rep-well" data-v="${esc(x)}">${esc(x)}</button>`).join('')}<button class="btn pri" data-act="print">Guardar como PDF</button><button class="btn sm" data-act="go" data-to="dia">Volver</button></div></div>
-  <article class="report"><div class="rephead"><div><div class="eyebrow">Informe del pozo · Shale.ai</div><h1>Pozo ${esc(w)} · ${esc(p.name)}</h1><p class="mut">${dtl(st[0].a)} a ${dtl(Math.max(...st.map(x=>x.b)))} · ${esc([...new Set(st.map(x=>x.s.provider))].join(', '))}</p></div></div>
+  return`<div class="noprint">${padHead(p,'dia')}<div class="row" style="gap:.5rem;margin-bottom:1rem"><span>Pozo:</span>${d.wells.map(x=>`<button class="btn sm ${x===w?'pri':''}" data-act="rep-well" data-v="${esc(x)}">${esc(wn(x))}</button>`).join('')}<button class="btn pri" data-act="print">Guardar como PDF</button><button class="btn sm" data-act="go" data-to="dia">Volver</button></div></div>
+  <article class="report"><div class="rephead"><div><div class="eyebrow">Informe del pozo · Shale.ai</div><h1>${esc(wn(w))} · ${esc(p.name)}</h1><p class="mut">${dtl(st[0].a)} a ${dtl(Math.max(...st.map(x=>x.b)))} · ${esc([...new Set(st.map(x=>x.s.provider))].join(', '))}</p></div></div>
   <div class="kpis k6 repk">${[['Etapas',st.length],['Horas de bombeo',nf(pm/60,1)+' h'],['Arena colocada',sd?`${nf(sa,0)} de ${nf(sd,0)} t (${nf(sa/sd*100,0)}%)`:nf(sa,0)+' t'],['Fluido',nf(va,0)+' m³'],['Arenamientos',so],['Etapas a programa',`${st.filter(x=>x.s.ex?.status==='ok').length} de ${st.length}`]].map(([t,v])=>`<div class="kpi"><span class="eyebrow">${t}</span><b style="font-size:1.4rem">${v}</b></div>`).join('')}</div>
   <h2>Programa contra real</h2><table class="nowrap"><thead><tr><th>Etapa</th><th>Inicio</th><th>Bombeo</th><th>Arena (t)</th><th>Fluido (m³)</th><th>Caudal (bpm)</th><th>P. máx (psi)</th><th>ISIP (psi)</th><th>Ejecución</th><th>Dato</th></tr></thead><tbody>
   ${st.map(({s,a})=>{const e=s.ex||{},D=e.D;return`<tr><td>${s.n}</td><td>${hm(a)}</td><td>${durm(e.pumpMin)}</td><td>${nf(s.sand,0)}${D?.sand?` / ${nf(D.sand,0)} (${nf(e.sandPct,0)}%)`:''}</td><td>${nf(s.vol,0)}</td><td>${nf(e.qMed,0)}${D?.rate?` / ${nf(D.rate,0)}`:''}</td><td>${nf(e.pMax,0)}</td><td>${nf(e.isip,0)}</td><td>${e.status?XW[e.status]:'—'}</td><td>${SW[s.kind]}</td></tr>`}).join('')}</tbody></table>
@@ -1636,6 +1674,7 @@ function vDia(p){const d=dayOf(p);
   const PANE=tab==='dem'?two(lostCard(p,d)+charlaCard(p,d),bitacora(p,d)):tab==='eta'?PROG+two(gapCard(p,d),isipCard(p,d)):tab==='wv'?two(wl,vc):TL+two(dayAiCard(p,d),NOV);
   return`${padHead(p,'dia')}
   <div class="eyebrow">Parte del día · ${dtl(d.t0)} a ${dtl(d.t1)}</div>
+  ${daySel(p,d)}
   ${d.idle.length?`<section class="card" style="border-color:var(--warn);background:var(--warn-soft);box-shadow:none;padding:.9rem 1.1rem"><b>Este pad tiene archivos de días distintos.</b> <span style="color:var(--soft)">Hay ${d.idle.length===1?'un hueco':`${d.idle.length} huecos`} de ${durm(d.idleMin)} sin bombear en total. Lo tomamos como días sin operación: no cuenta como tiempo muerto ni baja la eficiencia. Si los archivos son de otro pad, conviene separarlos en un pad nuevo.</span></section>`:''}
   <h2 style="font-size:clamp(1.6rem,3vw,2.4rem);line-height:1.15;max-width:56rem">${d.n} etapas en ${nf(d.spanH,1)} h: <span class="hl">${nf(d.pumpH,1)} h de bombeo efectivo</span> (${nf(d.eff,0)}%).</h2>
   ${parts.length?`<p class="lead">${listWords(parts)}. Abajo está qué pasó y qué hacer.</p>`:'<p class="lead ok">Sin arenamientos ni demoras largas.</p>'}
@@ -1733,7 +1772,7 @@ function dayFacts(p,d){const L=[],E=dayEvents(p,d);
   const gz=dtGest(lt.items);if(gz.length)L.push(`Por qué duraron de más las demoras, según la bitácora: ${lt.items.filter(x=>x.raiz).map(x=>`${x.where} (${durm(x.min)}): ${x.raiz.toLowerCase()}`).join('; ')}. De ese tiempo, ${durm(gz.reduce((a,x)=>a+x.min,0))} dependen de comunicación, criterio o capacitación: se bajan con gestión, sin cambiar equipos.`);
   L.push('Novedades:');for(const e of E)L.push(`- ${hm(e.t)} ${e.title}. ${e.text}`);
   return L.join('\n')}
-const dayKey=p=>`dia|${padKey(p)}|${(p.events||[]).length}`;
+const dayKey=p=>`dia|${padKey(p)}|${(p.events||[]).length}${dayChoice(p)==='all'?'':'|'+dayChoice(p)}`;
 async function aiDay(p){const d=dayOf(p);if(!d)return;const key=dayKey(p),facts=dayFacts(p,d);vozClear();S.ai[key]={busy:true};render();
   const prompt=`Sos el ingeniero de completación de guardia en un pad de Vaca Muerta. Escribí el parte diario de fractura que se manda cada mañana al equipo y a la operadora.\nReglas estrictas:\n- Usá SOLO los datos de abajo. No inventes números, horarios, causas, nombres ni equipos. Si la causa de una demora no está en los datos, decí que falta registrarla.\n- Las cuentas ya están hechas: no recalcules nada.\n- Castellano rioplatense, claro y directo, como escribe un ingeniero de campo. Usá los términos del oficio (screenout, ISIP, NPT, zipper) solo si aparecen en los datos o son imprescindibles.\nRespondé SOLO un objeto JSON con las claves "titulo" (máximo 12 palabras), "resumen" (máximo 40 palabras), "novedades" (lista de hasta 5 frases de máximo 30 palabras, de lo más importante a lo menos), "pendientes" (lista de hasta 4 frases de máximo 25 palabras: qué hacer hoy y con quién), "whatsapp" (el parte listo para mandar por WhatsApp, máximo 110 palabras, sin emojis), "evidencia" (lista de objetos {"etapa": la clave entre corchetes, "control": el problema tal como figura en los datos}).\n\nDatos:\n${facts}`;
   try{const out=await sampleFn.json(prompt,{modelTier:'default'});if(!out||typeof out!=='object'||!out.resumen)throw new Error('formato');
@@ -1759,7 +1798,7 @@ function dayAiCard(p,d){if(!sampleFn)return aiOff();const r=S.ai[dayKey(p)];
    Antes de arrancar el turno, el supervisor le cuenta a la cuadrilla qué demoró al set y qué se hace distinto hoy.
    La IA arma el borrador con las demoras del parte y de la bitácora (qué falló y por qué duró de más), sin nombres
    ni culpables. La app controla cada número contra esos datos, y la charla se puede escuchar o mandar como audio. */
-const charlaKey=p=>`charla|${padKey(p)}|${(p.events||[]).length}`;
+const charlaKey=p=>`charla|${padKey(p)}|${(p.events||[]).length}${dayChoice(p)==='all'?'':'|'+dayChoice(p)}`;
 function charlaFacts(p,d){const lt=lostTime(p,d),it=lt.items.slice().sort((a,b)=>b.min-a.min),gz=dtGest(it),sin=it.filter(x=>!x.raiz),L=[];
   L.push(`Pad: ${p.name.replace(/\s*\(ejemplo\)\s*$/,'')}. Período: ${dtl(d.t0)} a ${dtl(d.t1)}. Etapas bombeadas: ${d.n}.`);
   L.push(`Tiempo perdido: ${durm(lt.total)} en ${it.length} demora${it.length===1?'':'s'} (paradas de más de ${S.T.nptMin} min entre etapas y pausas dentro de una etapa).`);
@@ -1788,6 +1827,25 @@ function charlaCard(p,d){if(!sampleFn)return'';const n=lostTime(p,d).items.lengt
   <div class="eyebrow" style="margin:.8rem 0 .3rem">Para leer en voz alta</div><textarea id="charlatxt" aria-label="Charla de 5 minutos, para leer en voz alta" style="min-height:9rem">${esc(r.texto)}</textarea>
   <div class="row" style="margin-top:.5rem"><button class="btn pri" data-act="copy" data-src="charlatxt">Copiar</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent(r.texto)}" target="_blank" rel="noopener">Abrir en WhatsApp</a><button class="btn" data-act="ai-charla">Volver a armar</button></div>${vozOn()?vozRow(p,'','charlatxt'):''}
   <p style="font-size:.85rem;margin-top:.7rem;color:${r.extra.length?'var(--accent-ink)':'var(--mut)'}">${savedTag(r)}${r.extra.length?`Atención: menciona ${esc(r.extra.join(', '))}, que no está en los datos. Revisalo antes de leerla.`:'✓ Verificado: todos los números salen de las demoras registradas. Tocá un número subrayado para ver de qué dato sale.'} Es un borrador: la charla la ajusta y la da el supervisor.</p>`)}
+/* ---------- Referencia de la empresa de servicio ---------- */
+/* Cada empresa va a subir su referencia ideal (S.refs[empresa]). Por ahora, en los pads de ejemplo se usa una de demostración:
+   la mediana de las etapas del ejemplo que salieron sin problemas, de la misma empresa. shortcut: todavía no hay subida de referencias. */
+const REF_K=[['dur','Bombeo efectivo','min',15],['q','Caudal','bpm',8],['pmax','Presión máxima','psi',10],['sand','Arena colocada','t',5],['vol','Fluido','m³',5]];
+const refVals=s=>({dur:s.ex?.pumpMin,q:s.ex?.qMed,pmax:s.ex?.pMax,sand:s.sand,vol:s.vol});
+function refOf(p,pv){
+  if(S.refs?.[pv])return S.refs[pv];
+  if(!p.demo)return null;
+  const L=[];for(const q of S.pads)if(q.demo&&ensure(q))for(const r of Object.values(q.res||{}))if(r.provider===pv&&r.ex?.status==='ok')L.push(refVals(r));
+  return L.length?{demo:true,name:'Referencia demo',v:Object.fromEntries(REF_K.map(([k])=>[k,med(L.map(x=>x[k]))]))}:null}
+function refCmp(p,s){const R=refOf(p,s.provider);if(!R)return null;const v=refVals(s),rows=REF_K.map(([k,l,u,tol])=>{const x=v[k],r=R.v[k];if(x==null||!r)return null;const pct=(x-r)/r*100;return{k,l,u,x,r,pct,ok:Math.abs(pct)<=tol,tol}}).filter(Boolean);return{R,rows,off:rows.filter(x=>!x.ok)}}
+function refCard(p,b){const c=refCmp(p,b);
+  if(!c)return`<section class="card"><div class="row between"><h3>Contra la referencia de ${esc(b.provider)}</h3><span class="pill">Sin referencia</span></div><p class="mut" style="font-size:.9rem;margin-top:.4rem">Cada empresa sube su referencia ideal para comparar sus etapas. Todavía no hay una de ${esc(b.provider)}.</p></section>`;
+  const ok=!c.off.length;
+  return`<section class="card" style="border-color:${ok?'var(--ok)':'var(--warn)'}"><div class="row between"><h3>Contra la referencia de ${esc(b.provider)}</h3><span class="pill ${ok?'ok':'warn'}">${ok?'✓ Dentro de la referencia':`! ${c.off.length} fuera de la referencia`}</span></div>
+  <p class="mut" style="font-size:.9rem;margin:.3rem 0 .8rem"><span class="pill ok">${esc(c.R.name)}</span>${c.R.demo?' Es de demostración: cada empresa va a subir la suya.':''}</p>
+  ${c.rows.map(x=>`<div class="row between" style="padding:.45rem 0;border-top:1px solid var(--line)"><span>${x.l}</span><span class="mono" style="font-size:.9rem">${nf(x.x,0)} ${x.u} <span class="mut">· ref. ${nf(x.r,0)}</span> <b style="color:${x.ok?'var(--ok-ink)':'var(--warn-ink)'}">${x.ok?'✓':'!'} ${x.pct>=0?'+':''}${nf(x.pct,0)}%</b></span></div>`).join('')}</section>`}
+function refFilesCard(p){const pv=[...new Set(p.files.map(f=>f.provider))].filter(Boolean);if(!pv.length)return'';
+  return`<section class="card"><h2>Referencia de cada empresa</h2><p class="mut" style="font-size:.9rem;margin:.3rem 0 .6rem">La referencia es cómo trabaja la empresa en su mejor versión. Cada empresa sube la suya y sus etapas se comparan contra ella.</p>${pv.map(x=>{const R=refOf(p,x);return`<div class="row between" style="padding:.5rem 0;border-top:1px solid var(--line)"><span>${esc(x)}</span>${R?`<span class="pill ok">✓ ${esc(R.name)}${R.demo?' · de demostración':''}</span>`:'<span class="pill">Sin referencia</span>'}</div>`}).join('')}</section>`}
 function execCard(p,b){const e=b.ex;if(!e)return'';const D=e.D;
   const bar=(t,v,goal,txt,lvl)=>`<div><div class="row between" style="font-size:.95rem"><span>${t}</span><span class="${lvl}">${txt}</span></div><div class="bar" style="margin-top:.3rem"><span style="width:${Math.min(100,Math.max(0,v??0))}%;background:${lvl==='bad'?'var(--accent)':lvl==='warn'?'var(--warn)':'var(--ok)'}"></span></div></div>`;
   const lv=(v,g1,g2)=>v==null?'':v>=g1?'ok':v>=g2?'warn':'bad',hl=S.hl?.key===S.sel&&S.hl.fi==='ex';
@@ -1826,6 +1884,7 @@ function vArchivos(p){
   ${msgBox()}${docCards(p)}${aiReadCard(p)}${D.map(card).join('')}
   ${S.cls[p.id]?'':n?`<div class="row"><button class="btn pri" disabled>Ver el resultado →</button><span class="mut">Respondé las dudas para seguir.</span></div>`:`<div class="row"><button class="btn pri" data-act="openpad" data-id="${esc(p.id)}">Ver el resultado →</button><span class="ok">✓ No hay dudas.</span></div>`}
   ${docIntro(p)}
+  ${refFilesCard(p)}
   <section class="card"><div class="row between"><h2>Archivos del pad</h2><div class="row"><label class="row">Nombre <input data-padname value="${esc(p.name)}" style="width:14rem"></label><button class="btn sm" data-act="pick">Agregar archivos</button></div></div>
   <div style="margin-top:.6rem">${p.raw.map(r=>{const f=p.files.find(x=>x.name===r.name);return`<div class="row between" style="padding:.6rem 0;border-top:1px solid var(--line)"><span>${esc(r.name)} ${f?`<span class="mut">· ${esc(f.provider)} · ${f.rows.length.toLocaleString('es-AR')} filas</span>`:''}</span><span class="pill">${f?(f.known?'Formato conocido':'Formato nuevo'):({parte:'Parte',cert:'Certificado',diseno:'Programa',wireline:'Wireline',vecino:'Pozo vecino',vecman:'Maniobras del vecino'})[r.kind||classify(r.name,(tableFrom(parseText(r.text)).headers||[]).map(norm))]||'Archivo'}</span></div>`}).join('')}</div></section>
   ${p.files.map((f,i)=>`<details class="card"><summary>Ver todas las columnas de ${esc(f.provider)} <span class="mut">(${esc(f.name)})</span></summary>
@@ -1852,13 +1911,20 @@ function actions(p){
   if(ok.length)A.push([`${ok.length} etapa${ok.length>1?'s tienen':' tiene'} datos confiables: ya ${ok.length>1?'las':'la'} podés usar para tus análisis.`,'exp-sum','','Descargar el resumen']);
   return A.slice(0,4);
 }
+function unitCard(p){const R=unitReport(p);if(!R.length)return'';
+  const worst=R.some(r=>r.state==='bad')?'bad':R.some(r=>r.state==='warn')?'warn':'ok',conv=R.filter(r=>r.fac!=null&&r.unit!==r.std).length,nb=R.filter(r=>r.state!=='ok').length;
+  const head=worst==='ok'?`Todo en las mismas medidas: ${Object.values(STD).join(' · ')}${conv?`, con ${conv} columna${conv>1?'s':''} convertida${conv>1?'s':''}`:''}.`:`${nb} medida${nb>1?'s':''} para revisar antes de comparar empresas.`;
+  return`<section class="card" style="border-color:${COL[worst]}"><div class="row between"><div><div class="eyebrow">Medidas y formatos</div><h3>${head}</h3></div><span class="pill ${worst}">${MARK[worst]} ${worst==='ok'?'Unificado':worst==='warn'?'Revisar':'Corregir'}</span></div>
+  <p class="mut" style="margin:.3rem 0 .6rem">Cada empresa manda sus archivos con otras unidades. Acá se llevan todos a presión en psi, caudal en barriles por minuto, concentración en libras por galón, arena en toneladas y fluido en m³, y se controla que los valores tengan sentido físico.</p>
+  <div class="scroll"><table class="nowrap" style="min-width:46rem"><thead><tr><th>Empresa · archivo</th><th>Columna</th><th>Viene en</th><th>Estándar</th><th>Valores</th><th>Control</th></tr></thead><tbody>${R.map(r=>`<tr><td>${esc(r.provider)} <span class="mut" style="font-size:.85rem">${esc(r.file)}</span></td><td class="mono">${esc(r.col)}</td><td>${r.field==='time'?esc(r.raw):esc(UW[r.unit])}</td><td>${r.field==='time'?esc(r.to||'—'):esc(r.std)}</td><td class="mono">${r.field==='time'?'':r.n?`${nf(r.med,1)} típico · ${nf(r.max,0)} máx.`:'—'}</td><td><span class="pill ${r.state}">${MARK[r.state]}</span> <span style="font-size:.9rem;color:var(--soft)">${esc(r.msg)}</span></td></tr>`).join('')}</tbody></table></div></section>`}
 function vResultado(p){
   const st=stagesSorted(p),by=k=>st.filter(s=>s.kind===k),obs=concRows(p).filter(r=>r.obs),tot=obs.reduce((a,r)=>a+r.d,0),multi=wells(p).length>1;
-  const box=(k,l)=>`<div class="state ${k}"><strong class="${k}">${MARK[k]} ${SW[k]}</strong><p>${l.length?(l.length===1?'Etapa ':'Etapas ')+listWords(l.map(s=>multi?s.well+' '+s.n:String(s.n))):'Ninguna'}</p></div>`;
+  const box=(k,l)=>`<div class="state ${k}"><strong class="${k}">${MARK[k]} ${SW[k]}</strong><p>${l.length?(l.length===1?'Etapa ':'Etapas ')+listWords(l.map(s=>multi?wn(s.well)+', etapa '+s.n:String(s.n))):'Ninguna'}</p></div>`;
   return`${padHead(p,'pad')}
   <h2 style="font-size:clamp(1.7rem,3.4vw,2.6rem);max-width:56rem">${summary(p)}</h2>
   ${obs.length?`<p class="lead">Además, en la ${listWords(obs.map(r=>esc(label(p,r.s))))} se certificaron <b class="hl">${nf(tot,0)} t de arena</b> que el registro de bombeo no respalda.</p>`:''}
-  <div class="split"><div>${byWell(p).map(([w,list])=>`<section class="card" style="padding:1rem 1rem .7rem">${multi?`<h3 style="margin:0 0 .4rem .3rem">Pozo ${esc(w)}</h3>`:''}<div class="scroll">${wellSvg(p,list)}</div>
+  ${unitCard(p)}
+  <div class="split"><div>${byWell(p).map(([w,list])=>`<section class="card" style="padding:1rem 1rem .7rem">${multi?`<h3 style="margin:0 0 .4rem .3rem">${esc(wn(w))}</h3>`:''}<div class="scroll">${wellSvg(p,list)}</div>
   <div class="mstrip">${list.map(s=>`<button class="stg" style="background:${COL[s.kind]}" data-act="open" data-key="${esc(s.key)}" aria-label="${esc(label(p,s))}: ${SW[s.kind]}"><small>ETAPA</small>${s.n} ${MARK[s.kind]}</button>`).join('')}</div>
   <p class="mut" style="font-size:.9rem;padding:.4rem .3rem 0"><span class="only-d">Cada bloque del tramo horizontal es una etapa. Tocá una para ver qué pasó.</span><span class="only-m">Tocá una etapa para ver qué pasó.</span></p></section>`).join('')}
   <div class="grid">${box('ok',by('ok'))}${box('warn',by('warn'))}${box('bad',by('bad'))}</div>${valueBox(p)}</div>
@@ -1872,7 +1938,7 @@ function valueBox(p){const st=stagesSorted(p),checks=st.length*11;return`<sectio
 function vTechRadio(p){
   const st=stagesSorted(p),pad=Math.round(st.reduce((a,s)=>a+s.score,0)/st.length);
   return`<section class="card"><div class="row between"><div><div class="eyebrow">Modo técnico</div><h2>Índice de confianza y reglas</h2></div><div style="text-align:right"><div class="big hl">${pad}</div><div class="mut" style="font-size:.9rem">índice promedio, de 0 a 100</div></div></div>
-  ${byWell(p).map(([w,list])=>`<div style="margin-top:1.2rem">${wells(p).length>1?`<div class="eyebrow" style="margin-bottom:.4rem">Pozo ${esc(w)}</div>`:''}<div class="scroll"><div style="min-width:46rem;display:flex;flex-direction:column;gap:.3rem">
+  ${byWell(p).map(([w,list])=>`<div style="margin-top:1.2rem">${wells(p).length>1?`<div class="eyebrow" style="margin-bottom:.4rem">${esc(wn(w))}</div>`:''}<div class="scroll"><div style="min-width:46rem;display:flex;flex-direction:column;gap:.3rem">
   <div style="display:grid;grid-template-columns:10rem repeat(${list.length},minmax(0,1fr));gap:.3rem" class="mono"><span></span>${list.map(s=>`<span style="text-align:center;font-size:.78rem;color:var(--mut)">E${s.n} · ${s.score}</span>`).join('')}</div>
   ${RULES.map((name,ri)=>`<div style="display:grid;grid-template-columns:10rem repeat(${list.length},minmax(0,1fr));gap:.3rem;align-items:center"><span style="color:var(--soft);font-size:.92rem">${name}</span>${list.map(s=>{const f=s.F.filter(x=>x.rule===ri),lv=f.some(x=>x.level==='bad')?'bad':f.length?'warn':null;return lv?`<div class="cell" style="background:${COL[lv]}" title="${esc(f.map(x=>x.title).join(' · '))}">${MARK[lv]}</div>`:'<div class="cell" style="background:var(--s2);color:var(--mut)">·</div>'}).join('')}</div>`).join('')}</div></div></div>`).join('')}
   <p class="mut" style="font-size:.9rem;margin-top:1rem">Los criterios y umbrales se editan en Ajustes.</p></section>`;
@@ -1886,12 +1952,13 @@ function vEtapa(p){
   if(!p.res[S.sel])S.sel=stagesSorted(p)[0].key;
   const st=p.stages[S.sel],base=p.res[S.sel],fix=Object.assign({},...base.F.filter(f=>f.fix).map(f=>f.fix)),canFix=Object.keys(fix).length>0,cur=S.fixOn&&canFix?analyze(p,st,fix):base,k=base.k;
   return`${padHead(p,'etapa')}
-  ${byWell(p).map(([w,list])=>`<div>${wells(p).length>1?`<div class="eyebrow" style="margin-bottom:.4rem">Pozo ${esc(w)}</div>`:''}${strip(p,list)}</div>`).join('')}${STRIP_KEY}
-  <div class="eyebrow">${esc(base.well)} · etapa ${base.n} · ${esc(base.provider)}</div>
+  ${byWell(p).map(([w,list])=>`<div>${wells(p).length>1?`<div class="eyebrow" style="margin-bottom:.4rem">${esc(wn(w))}</div>`:''}${strip(p,list)}</div>`).join('')}${STRIP_KEY}
+  <div class="eyebrow">${esc(wn(base.well))} · etapa ${base.n} · ${esc(base.provider)}</div>
   <h2 style="font-size:clamp(1.8rem,3.6vw,2.7rem)">Etapa ${base.n}: ${base.ex?.status&&base.ex.status!=='ok'?`<span class="${base.ex.status}">${base.ex.so?'arenamiento':XW[base.ex.status].toLowerCase()}</span>`:`<span class="${base.kind}">${SW[base.kind].toLowerCase()}</span>`}</h2>
   <div class="row" style="gap:.4rem"><span class="pill ${base.kind}">${MARK[base.kind]} El dato: ${SW[base.kind].toLowerCase()}</span>${base.ex?.status?`<span class="pill ${base.ex.status}">${XMK[base.ex.status]} Ejecución: ${XW[base.ex.status].toLowerCase()}</span>`:''}${base.pa?.obs?`<span class="mut" style="font-size:.92rem">Parte: «${esc(base.pa.obs)}»</span>`:''}</div>
   ${aiCard(p,base)}
   ${execCard(p,base)}
+  ${refCard(p,base)}
   ${base.F.length?base.F.map((f,fi)=>`<section class="card ${S.hl?.key===S.sel&&S.hl.fi===fi?'hlcard':''}" ${S.hl?.key===S.sel&&S.hl.fi===fi?'id="hl"':''} style="border-color:${COL[f.level]}"><div class="row between" style="margin-bottom:.9rem"><span class="pill ${f.level}">${MARK[f.level]} ${f.level==='bad'?'Grave':'A revisar'}</span>${S.tech?`<span class="eyebrow">${RULES[f.rule]}</span>`:''}</div>
     <div class="three"><div><div class="eyebrow">Qué pasó</div><p style="margin-top:.3rem">${esc(f.plain.what)}</p></div><div><div class="eyebrow">Por qué importa</div><p style="margin-top:.3rem">${esc(f.plain.why)}</p></div><div><div class="eyebrow">Qué hacer</div><p style="margin-top:.3rem">${esc(f.plain.todo)}</p></div></div>
     ${S.tech?`<div class="grid" style="margin-top:1rem">${f.ev.map(([l,v])=>`<div class="mini"><div class="eyebrow">${l}</div><div style="margin-top:.2rem">${esc(v)}</div></div>`).join('')}</div>`:''}</section>`).join(''):`<section class="card" style="border-color:var(--ok)"><h3 class="ok">✓ Todo coincide</h3><p style="margin-top:.4rem">La hora, las unidades, los datos y los totales de esta etapa están bien. La podés usar.</p></section>`}
@@ -2181,6 +2248,8 @@ document.addEventListener('click',async e=>{
   else if(a==='bt-add'){const q=cur();if(!q)return;const v=id=>document.getElementById(id)?.value?.trim()||'';const e={id:'e'+Date.now().toString(36),t:Date.now()-new Date().getTimezoneOffset()*6e4,pozo:v('bt-pozo'),etapa:v('bt-etapa'),causa:v('bt-sub')?(DT_CAUSE[v('bt-sub')]||DT_TREE.find(x=>x[2].some(y=>y[0]===v('bt-sub')))?.[1]||v('bt-causa')):v('bt-causa'),sub:v('bt-sub'),raiz:v('bt-raiz'),min:v('bt-min'),nota:v('bt-nota').slice(0,200)};q.events=[...(q.events||[]),e];q.updatedAt=Date.now();savePads();render()}
   else if(a==='cp-start'||a==='cp-stop'||a==='cp-cause'){try{await campoAct(a,b.dataset.id,b.dataset.v)}catch(e){C.err='No se pudo guardar: '+(e.code||e.message);render()}}
   else if(a==='rep-well'){S.repWell=b.dataset.v;render()}
+  else if(a==='day-sel'){S.dsel={...(S.dsel||{}),[p.id]:b.dataset.v};render()}
+  else if(a==='sim-sin'){if(p?.demo){p.simSin=!p.simSin;savePads();render()}}
   else if(a==='print'){window.print()}
   else if(a==='rt-start'||a==='rt-stop'){try{await remoteDelay(b.dataset.id,a==='rt-stop')}catch(e){C.err='No se pudo guardar: '+(e.code||e.message);render()}}
   else if(a==='fb-in'){try{await C.fb.auth().signInWithPopup(new C.fb.auth.GoogleAuthProvider())}catch(e){C.err='No se pudo ingresar: '+(e.code||e.message);render()}}
@@ -2266,7 +2335,10 @@ cloudInit();
   if(vozOn()||oidoLive)render();
   if((vozFile.size||vozMesa.size)&&(S.pres||S.pads.some(p=>p.demo)))vozPreload();
 })();
+/* Puente para /agente.js (la app vive en un bloque y sus variables no se ven desde afuera). */
+window.ECA={S,cur,dayOf,dayFacts,lostTime,causeFrom,savePads,render,label,wn,refCmp,get C(){return C}};
 }
 </script>
+<script src="/agente.js" defer></script>
 </body>
 </html>

@@ -23,7 +23,7 @@ let asked=[],answer=()=>({});T.setAI({json:async p=>{asked.push(p);return answer
 console.log('Charla de 5 minutos');
 await t('los datos de la charla traen cada demora con su duración, qué falló y por qué duró de más',()=>{const F=T.charlaFacts(norte,dN),lt=T.lostTime(norte,dN);
   assert.equal(lt.items.length,2);for(const x of lt.items){assert.ok(F.includes(T.durm(x.min)),'falta '+T.durm(x.min));assert.ok(F.includes(x.where))}
-  assert.ok(F.indexOf('N-1, etapa 23')<F.indexOf('N-3, etapa 26'),'la demora más larga va primero');
+  assert.ok(F.indexOf('Pozo 1, etapa 23')<F.indexOf('Pozo 3, etapa 26'),'la demora más larga va primero');
   assert.match(F,/Por qué duró de más: Falta de comunicación/);assert.match(F,/dependen de comunicación, criterio o capacitación/);assert.doesNotMatch(F,/\(ejemplo\)/)});
 await t('si una demora no tiene el porqué registrado, los datos lo dicen',()=>{const F=T.charlaFacts(sur,dS);assert.match(F,/Por qué duró de más: sin registrar/);assert.match(F,/Demoras sin registrar por qué duraron de más: 1 de 1/)});
 await t('la tarjeta aparece solo si hay demoras y ofrece armar la charla',()=>{const h=T.charlaCard(norte,dN);assert.match(h,/Charla de 5 minutos/);assert.match(h,/data-act="ai-charla"/);assert.match(h,/las 2 demoras/);

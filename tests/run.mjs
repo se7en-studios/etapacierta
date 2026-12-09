@@ -47,7 +47,7 @@ t('las causas viejas siguen igual',()=>{assert.equal(T.causeFrom('El tapón no a
 t('reconoce causas nuevas',()=>{assert.equal(T.causeFrom('Fuga en el manifold'),'Manifold, líneas o conexiones');assert.equal(T.causeFrom('Apelmazamiento en el DST'),'DST o dosificación de químicos')});
 t('separa lo que se baja con gestión',()=>{for(const r of ['Falta de comunicación','Falta de criterio o decisión','Operario sin capacitación'])assert.ok(T.RAIZ_GESTION.includes(r));assert.ok(!T.RAIZ_GESTION.includes('Falla del equipo'))});
 console.log('Archivos de días distintos');
-{const m=T.newPad('Mezcla','mix');for(const[n,x]of T.sampleNorte())T.ingest(m,n,x);for(const[n,x]of T.sampleSur())T.ingest(m,n,x);T.acceptDoubts(m);T.ensure(m);const d=T.dayOf(m);
+{const m=T.newPad('Mezcla','mix');for(const[n,x]of T.sampleNorte())T.ingest(m,n,x);for(const[n,x]of T.sampleSur())T.ingest(m,n,x);T.acceptDoubts(m);T.ensure(m);const d=T.dayOf(m,'all');
 t('los días sin operación no son tiempo muerto',()=>{assert.ok(d.idle.length>=1);assert.ok(d.dead.every(g=>g.min<=12*60))});
 t('la eficiencia no cuenta los días sin operación',()=>assert.ok(d.eff>40));
 if(process.env.MIX_SVG)fs.writeFileSync(process.env.MIX_SVG,T.timelineSvg(m,d));}
