@@ -274,6 +274,74 @@ footer.f{border-top:1px solid var(--line);margin-top:1rem;padding-top:1.1rem;col
 .well{min-width:0}.mstrip{display:grid}.only-m{display:initial}.only-d{display:none!important}
 .padtable{display:none}.padcards{display:grid!important}}
 @media(max-width:600px){.trio:not(.keep){grid-template-columns:1fr}.trio.keep b{font-size:1.25rem}.lead{font-size:1.06rem}}
+/* ---------- Inicio: vista visual (gráficos y animaciones) y vista de texto ---------- */
+.ihead{gap:1rem}
+.vtog{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;padding:.25rem;border-radius:999px;background:var(--s2);border:1px solid var(--line);flex:none}
+.vtog button{all:unset;box-sizing:border-box;position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:.45rem;min-height:2.6rem;padding:0 1.1rem;border-radius:999px;cursor:pointer;font-weight:600;font-size:.93rem;color:var(--soft);transition:color .35s var(--ease)}
+.vtog button[aria-pressed=true]{color:#f5f5f4}.vtog button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.vtog svg{width:1.05rem;height:1.05rem}
+.vtog .knob{position:absolute;top:.25rem;bottom:.25rem;left:.25rem;width:calc(50% - .25rem);border-radius:999px;background:var(--ink);box-shadow:0 4px 12px -4px rgba(10,10,11,.4);transition:transform .4s var(--ease)}
+.vtog[data-v=texto] .knob{transform:translateX(100%)}
+.vi{display:inline-grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:.7rem;background:var(--s2);color:var(--ink);flex:none;position:relative}.vi svg{width:1.15rem;height:1.15rem}
+.vi.bad{background:var(--accent-soft);color:var(--accent-ink)}.vi.warn{background:var(--warn-soft);color:var(--warn-ink)}
+.vi.sm{width:1.8rem;height:1.8rem;border-radius:.55rem}.vi.sm svg{width:.95rem;height:.95rem}
+.vkpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.2rem 0 1.6rem}
+.vkpi{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:.6rem;padding:1.1rem 1.2rem 1.2rem;border-radius:1.1rem;background:var(--s1);border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .3s var(--ease),border-color .3s,box-shadow .3s}
+.vkpi:hover,.vkpi:focus-visible{transform:translateY(-3px);border-color:var(--ink);box-shadow:0 14px 30px -18px rgba(10,10,11,.35)}.vkpi:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.vk-h{display:flex;align-items:center;gap:.6rem}.vk-h .go{margin-left:auto;color:var(--mut);transition:transform .3s var(--ease),color .3s}.vkpi:hover .vk-h .go{transform:translateX(4px);color:var(--ink)}
+.vkpi>b{font-size:clamp(1.9rem,3.2vw,2.6rem);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.vkpi.bad>b{color:var(--accent-ink)}.vkpi.warn>b{color:#b7791f}.vkpi.bad{border-color:rgba(255,77,46,.35)}
+.vkpi.bad .vk-h .vi{background:var(--accent-soft);color:var(--accent-ink)}.vkpi.warn .vk-h .vi{background:var(--warn-soft);color:var(--warn-ink)}
+.vk-ok{display:flex;align-items:center;gap:.4rem;color:var(--ok-ink);font-size:.9rem;font-weight:600}.vk-ok svg{width:1rem;height:1rem}
+.vbars{display:flex;flex-direction:column;gap:.45rem}
+.vb{display:grid;grid-template-columns:minmax(0,7.5rem) 1fr auto;gap:.6rem;align-items:center;font-size:.85rem}
+.vb-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soft)}
+.vb-t{height:.6rem;border-radius:999px;background:var(--s2);overflow:hidden}.vb-t span{display:block;height:100%;width:var(--w);border-radius:999px}
+.vb-v{font-size:.85rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.card .vbars{margin-top:.9rem;gap:.6rem}.card .vb{grid-template-columns:minmax(0,10rem) 1fr auto;font-size:.9rem}
+.vdots{display:flex;flex-direction:column;gap:.5rem}.vdots-g{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem}
+.vdots-g i{width:.8rem;height:.8rem;display:block;background:var(--accent)}.vdots-g i.vd-c{border-radius:50%}.vdots-g i.vd-q{border-radius:2px;background:var(--ink)}
+.vdots-g small{margin-left:.3rem;color:var(--soft);font-size:.85rem}
+.vcount{display:inline-grid;place-items:center;min-width:2rem;height:2rem;padding:0 .55rem;border-radius:999px;background:var(--ink);color:#f5f5f4;font-weight:700;font-size:.9rem}
+.vtodo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin-top:.9rem}
+.vt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:.75rem;padding:.7rem .8rem;border-radius:.9rem;border:1px solid var(--line);background:var(--bg);transition:transform .25s var(--ease),border-color .25s,background .25s}
+.vt:hover,.vt:focus-visible{transform:translateY(-2px);border-color:var(--ink);background:var(--s1)}.vt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.vt-t b{display:block;font-size:.93rem;line-height:1.3}.vt-t small{display:block;color:var(--mut);font-size:.8rem;margin-top:.1rem}
+.pulse{position:absolute;top:-.2rem;right:-.2rem;width:.65rem;height:.65rem;border-radius:50%;background:var(--accent);border:2px solid var(--s1);animation:vzPulse 2.4s ease-out infinite}
+@keyframes vzPulse{0%{box-shadow:0 0 0 0 rgba(255,77,46,.55)}70%,100%{box-shadow:0 0 0 .6rem rgba(255,77,46,0)}}
+.vleg{display:flex;flex-wrap:wrap;gap:.3rem .9rem;font-size:.82rem;color:var(--soft)}.vleg span{display:inline-flex;align-items:center;gap:.35rem}.vleg i{width:.75rem;height:.75rem;border-radius:3px;display:block}
+.vpads{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:1rem;margin:.8rem 0 1.6rem}
+.vpad{box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:.85rem;padding:1.1rem 1.2rem;border-radius:1.1rem;background:var(--s1);border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .3s var(--ease),border-color .3s,box-shadow .3s}
+.vpad:hover,.vpad:focus-visible{transform:translateY(-3px);border-color:var(--ink);box-shadow:0 18px 36px -20px rgba(10,10,11,.4)}
+.vp-n{font-size:1.1rem}.vp-b{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:center}
+.vp-ring{position:relative;width:112px;height:112px}.vp-ring svg{width:100%;height:100%}
+.vp-ring .vr-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.vp-ring .vr-c b{font-size:1.6rem;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.vp-ring .vr-c small{font-size:.68rem;color:var(--mut);line-height:1.2;margin-top:.2rem}
+.ring circle{fill:none;stroke-width:9;stroke-linecap:round}.ring .trk{stroke:var(--s2)}.ring .meta{stroke:#0a0a0b;stroke-width:3;stroke-linecap:round}
+.vp-st{display:flex;flex-direction:column;gap:.4rem}
+.vst{display:grid;grid-template-columns:auto auto minmax(0,1fr);column-gap:.5rem;align-items:center}
+.vst .vi{width:1.65rem;height:1.65rem;border-radius:.5rem}.vst .vi svg{width:.9rem;height:.9rem}
+.vst b{font-size:1.02rem;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}.vst small{color:var(--mut);font-size:.8rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dayline{display:block;border-radius:4px}.vp-ax{display:flex;justify-content:space-between;gap:.5rem;font-size:.7rem;color:var(--mut);margin-top:.3rem}
+.vsq{display:flex;flex-wrap:wrap;gap:4px}.vsq i{display:block;width:14px;height:14px;border-radius:4px}
+.vsq-l{display:flex;gap:.8rem;font-size:.8rem;color:var(--soft);margin-top:-.4rem}.vsq-l span{display:inline-flex;align-items:center;gap:.3rem}.vsq-l i{width:.6rem;height:.6rem;border-radius:2px;display:block}
+.vpad .go{margin-top:auto;font-weight:600;font-size:.9rem;color:var(--accent-ink);transition:transform .3s var(--ease)}.vpad:hover .go{transform:translateX(4px)}
+.vp-wait{display:flex;gap:.7rem;align-items:center;color:var(--soft);font-size:.92rem}
+.vcharts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-bottom:1rem}
+.vgest{margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--line)}.vgest p{font-size:.9rem;margin-top:.45rem}
+.vg-bar{height:.6rem;border-radius:999px;background:var(--s2);overflow:hidden}.vg-bar span{display:block;height:100%;width:var(--w);background:var(--accent-ink);border-radius:999px}
+.vfeed>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.6rem;align-items:start}
+.vf-b{display:flex;align-items:center;gap:.5rem;margin-top:.3rem}.vf-b span{display:block;height:.35rem;width:var(--w);max-width:70%;border-radius:999px;background:var(--accent)}.vf-b em{font-style:normal;font-size:.78rem;color:var(--soft);white-space:nowrap}
+/* Animaciones: corren al entrar a la vista o al cambiarla, no cada vez que se redibuja. Con "reducir movimiento" no corren. */
+.anim .vz-in{animation:vzUp .7s var(--ease) backwards;animation-delay:calc(var(--i,0)*70ms)}@keyframes vzUp{from{opacity:0;transform:translateY(14px)}}
+.anim .ring .val{animation:vzRing 1.3s var(--ease) .25s backwards}@keyframes vzRing{from{stroke-dasharray:0 100}}
+.anim .vb-t span,.anim .vg-bar span,.anim .vf-b span{animation:vzGrow 1s var(--ease) backwards;animation-delay:calc(.25s + var(--i,0)*80ms)}@keyframes vzGrow{from{width:0}}
+.anim .dayline{animation:vzWipe 1.4s var(--ease) .3s backwards}@keyframes vzWipe{from{clip-path:inset(0 100% 0 0)}}
+.anim .vsq i{animation:vzPop .45s var(--ease) backwards;animation-delay:calc(.45s + var(--i,0)*30ms)}.anim .vdots-g i{animation:vzPop .45s var(--ease) .4s backwards}@keyframes vzPop{from{opacity:0;transform:scale(.3)}}
+.anim .vt{animation:vzUp .55s var(--ease) backwards;animation-delay:calc(.2s + var(--i,0)*50ms)}
+.vtxt.anim{animation:vzFade .45s var(--ease) backwards}@keyframes vzFade{from{opacity:0;transform:translateY(6px)}}
+@media (max-width:1100px){.vcharts{grid-template-columns:1fr}}
+@media (max-width:760px){.vkpis{grid-template-columns:1fr;gap:.7rem;margin:1rem 0 1.2rem}.vkpi{padding:.95rem 1rem}.vkpi>b{font-size:1.9rem}.vtodo,.vpads{grid-template-columns:1fr}.ihead{align-items:flex-start!important}.card .vb{grid-template-columns:1fr auto;row-gap:.25rem}.card .vb-l{grid-column:1/-1;white-space:normal}}
+@media (max-width:420px){.vp-ring{width:96px;height:96px}.vp-ring .vr-c b{font-size:1.35rem}.vp-b{gap:.8rem}.vb{grid-template-columns:minmax(0,7.2rem) 1fr auto;gap:.5rem}.vtog button{padding:0 .9rem}}
 </style>
 <div id="app"><p style="padding:2rem">Cargando Shale.ai…</p></div>
 <input type="file" id="fileIn" multiple accept=".csv,.txt,.xlsx,.xls,.pdf,text/csv,application/pdf,image/*" hidden>
@@ -312,7 +380,7 @@ const ALFA_SIG='Fecha Hora|Etapa|Presion Tratamiento (psi)|Caudal (m3/min)|Conc 
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const GLOSS=[['Pad','La locación desde donde se perforan varios pozos. En la app, cada pad es una carpeta con sus archivos.'],['Etapa','Cada tramo del pozo que se fractura por separado. Un pozo tiene decenas.'],['Registro de bombeo','El archivo que graba el equipo de fractura segundo a segundo: presión, caudal y arena.'],['Parte de etapa','El informe de la empresa de servicio: a qué hora empezó y terminó la etapa, cuánta agua y cuánta arena usó.'],['Certificado','El documento con lo que la empresa cobra por cada etapa.'],['Caudal','Cuánto líquido se bombea por minuto. Se mide en barriles o en metros cúbicos.'],['Presión','La fuerza con la que se bombea. Se mide en psi.'],['Arena','El material que mantiene abiertas las fracturas para que salga el petróleo. Se paga por tonelada.'],['Punta y talón','La punta es el extremo del pozo, donde empieza la fractura (etapa 1). El talón es el tramo más cercano a la curva.'],['Huso horario','Si un equipo graba en hora internacional (UTC) y otro en hora argentina, quedan 3 horas de diferencia.']];
 
-const S={cls:{},ai:{},seen:new Set(),screen:'home',pads:[],cur:null,sel:null,fixOn:false,busy:{},msg:'',confirmDel:null,fEmp:'',fPad:'',T:{...DEF_T,...lsGet('ec-umbrales',{})},status:lsGet('ec-estado',{}),tech:lsGet('ec-tecnico',false),big:lsGet('ec-letra',false),gloss:false,loaded:false};
+const S={cls:{},ai:{},seen:new Set(),screen:'home',pads:[],cur:null,sel:null,fixOn:false,busy:{},msg:'',confirmDel:null,fEmp:'',fPad:'',T:{...DEF_T,...lsGet('ec-umbrales',{})},status:lsGet('ec-estado',{}),tech:lsGet('ec-tecnico',false),big:lsGet('ec-letra',false),gloss:false,loaded:false,vista:lsGet('ec-vista','visual')==='texto'?'texto':'visual'};
 let sampleFn=null, downloads=null, aiLive=false, iaFile={};
 let vozLive=false, vozFile=new Set(), vozMesa=new Set(), vozAudio=null, vozBusy=false;const vozBlob=new Map();
 /* Respaldo de IA: cada respuesta real se guarda; si la IA falla, tarda más de 12 s o no hay red, se usa la guardada */
@@ -1199,44 +1267,115 @@ function setsCard(){const rows=S.pads.map(p=>({p,d:dayOf(p)})).filter(x=>x.d);if
 const QICO={subir:'<path d="M12 15V4m0 0-4 4m4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',demo:'<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/>'};
 const qsvg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const qrow=(act,ico,t,tail='',main=false)=>`<button class="qrow${main?' qmain':''}" ${act}><span class="qi">${qsvg(ico)}</span><span class="qt">${t}</span>${tail}<span class="qgo">${qsvg('<path d="m9 6 6 6-6 6"/>')}</span></button>`;
+/* Inicio en dos vistas, con un botón arriba que se recuerda: Visual (gráficos y animaciones, poco texto) y Texto (todo escrito, con tablas).
+   Las dos muestran lo mismo: lo que se ve en un gráfico está escrito en la vista de texto. */
+const VZI={visual:'<path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/>',texto:'<path d="M4 6h16M4 12h16M4 18h10"/>',plata:'<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',ojo:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',vecino:'<path d="M2 12h4l3-7 4 14 3-7h6"/>',dato:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M10 13l4 4m0-4-4 4"/>',enviar:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',lapiz:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',archivo:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18h.01M10.5 12.5a1.7 1.7 0 1 1 2.4 1.6c-.6.3-.9.8-.9 1.4"/>',etapas:'<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',arena:'<path d="M3 20h18M6 20l6-13 6 13"/><path d="M9.5 14h5"/>',ok:'<path d="m5 12 5 5 9-10"/>'};
+const vistaBtn=()=>`<div class="vtog" role="group" aria-label="Cómo ver el inicio" data-v="${S.vista}"><span class="knob" aria-hidden="true"></span>${[['visual','Visual'],['texto','Texto']].map(([v,l])=>`<button data-act="vista" data-v="${v}" aria-pressed="${S.vista===v}">${qsvg(VZI[v])}<span>${l}</span></button>`).join('')}</div>`;
+/* Anillo de 0 a 100 %. La marca negra es la meta: se ve cuánto falta sin leer el número. */
+const vzRing=(pct,col,size,meta)=>{const v=Math.max(0,Math.min(100,pct||0)),a=meta!=null?(meta/100*360-90)*Math.PI/180:0,pt=r=>`${(50+r*Math.cos(a)).toFixed(1)} ${(50+r*Math.sin(a)).toFixed(1)}`;return`<svg class="ring" viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><circle cx="50" cy="50" r="42" class="trk"/><circle cx="50" cy="50" r="42" class="val" pathLength="100" stroke="${col}" stroke-dasharray="${v.toFixed(1)} 100" transform="rotate(-90 50 50)"/>${meta!=null?`<path class="meta" d="M${pt(34)}L${pt(50)}"/>`:''}</svg>`};
+/* Barras horizontales con el valor escrito al lado (el color nunca va solo). */
+const vzBars=(L,fmt,col)=>{const mx=Math.max(...L.map(x=>x[1]),1);return`<div class="vbars">${L.map(([k,v,c],i)=>`<div class="vb" title="${esc(k)}: ${esc(fmt(v))}"><span class="vb-l">${esc(k)}</span><span class="vb-t"><span style="--w:${Math.max(3,v/mx*100).toFixed(1)}%;--i:${i};background:${c||col}"></span></span><b class="vb-v">${esc(fmt(v))}</b></div>`).join('')}</div>`};
+/* El día del pad en una barra: gris oscuro mientras se bombea, naranja mientras el set estuvo parado. Los días sin operación se comprimen. */
+function vzDay(p,d){const W=300,H=22,segs=[];let a0=d.t0;for(const g of d.idle){segs.push([a0,g.a]);a0=g.b}segs.push([a0,d.t1]);
+  const BR=8,act=segs.reduce((m,[a,b])=>m+(b-a),0)||1,pw=(W-BR*d.idle.length)/act;
+  const x=t=>{let px=0;for(let k=0;k<segs.length;k++){const[a,b]=segs[k];if(t<=b||k===segs.length-1)return px+Math.max(0,Math.min(t,b)-a)*pw;px+=(b-a)*pw+BR}return px};
+  return`<svg class="dayline" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" width="100%" height="${H}" role="img" aria-label="El día de ${esc(p.name)}: ${nf(d.pumpH,1)} h de bombeo y ${durm(d.deadMin)} parado"><rect x="0" y="${H/2-1}" width="${W}" height="2" fill="#e6e3db"/>
+  ${d.dead.map(g=>`<rect x="${x(g.a).toFixed(1)}" y="1" width="${Math.max(2,x(g.b)-x(g.a)).toFixed(1)}" height="${H-2}" fill="#ff4d2e"><title>${durm(g.min)} parado antes de ${esc(label(p,g.to))}</title></rect>`).join('')}
+  ${d.st.map(({s,a,b})=>`<rect x="${x(a).toFixed(1)}" y="4" width="${Math.max(1.5,x(b)-x(a)-1).toFixed(1)}" height="${H-8}" fill="#3b3b40"><title>${esc(label(p,s))} · ${hm(a)} a ${hm(b)}</title></rect>`).join('')}</svg>`}
+const vzStat=(ico,v,l,hl,cu)=>`<div class="vst"><span class="vi">${qsvg(ico)}</span><b class="${hl?'hl':''}"${cu?` data-cu="${cu[0]}" data-fmt="${cu[1]}"`:''}>${v}</b><small>${l}</small></div>`;
+/* Los números grandes cuentan desde cero al entrar a la vista (no al volver a dibujar la misma pantalla). */
+function vzCount(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const E=[...document.querySelectorAll('[data-cu]')];if(!E.length)return;
+  const F={dur:v=>durm(v),usd:v=>`USD ${nf(Math.round(v),0)}`,int:v=>String(Math.round(v)),pct:v=>`${Math.round(v)}%`},t0=performance.now(),D=1100;
+  const tick=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);for(const el of E)if(el.isConnected)el.textContent=F[el.dataset.fmt||'int'](+el.dataset.cu*e);if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+
 function vPanel(){
   if(!S.pads.length)return`<div class="eyebrow">Inicio</div><h1>Bienvenido a Shale.ai</h1>${emptyState()}`;
-  /* Una frase, tres números que llevan a una acción y tus pads. Nada más. */
   const rows=S.pads.map(p=>{const d=ensure(p)?dayOf(p):null,v=p.offset?.pts?.length&&d?offRows(p).filter(r=>r.v==='investigar').length:0,x=padSummary(p);return{p,d,v,x,usd:usdOf(x.tons)||0}});
-  const dead=rows.reduce((a,r)=>a+(r.d?r.d.deadMin:0),0),items=allItems(),pend=items.filter(i=>stOf(i)==='pendiente'),tons=rows.reduce((a,r)=>a+r.x.tons,0),usd=usdOf(tons)||0,inv=rows.reduce((a,r)=>a+r.v,0),bad=rows.reduce((a,r)=>a+r.x.bad,0),pending=rows.filter(r=>!r.d);
+  const dead=rows.reduce((a,r)=>a+(r.d?r.d.deadMin:0),0),items=allItems(),pend=items.filter(i=>stOf(i)==='pendiente'),tons=rows.reduce((a,r)=>a+r.x.tons,0),usd=usdOf(tons)||0,inv=rows.reduce((a,r)=>a+r.v,0),bad=rows.reduce((a,r)=>a+r.x.bad,0);
   const worstDead=[...rows].filter(r=>r.d).sort((a,b)=>b.d.deadMin-a.d.deadMin)[0],worstV=rows.find(r=>r.v>0),worstBad=rows.find(r=>r.x.bad>0);
-  const tile=(k,big,label,sub,act,extra)=>`<button class="ptile ${k}" ${act} ${extra||''}><span class="eyebrow">${label}</span><b>${big}</b><small>${sub}</small><span class="go">${k==='quiet'?'Ver':'Abrir'} →</span></button>`;
   const fecha=new Date().toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
-  return`<div class="row between" style="align-items:flex-end"><div><div class="eyebrow">Inicio · ${fecha}</div><h1 style="margin-top:.4rem">Qué pasó en tus <span class="hl">pads</span></h1>
-    <p class="lead" style="margin-top:.5rem;max-width:46rem">${[dead?`${durm(dead)} de tiempo muerto`:'',usd?`USD ${nf(usd,0)} por reclamar`:pend.length?`${pend.length} reclamos sin enviar`:'',inv?`${inv} respuesta${inv>1?'s':''} del pozo vecino para investigar`:''].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' y $1')||'Todo en orden.'}.</p></div>
-    </div>
+  const A={dead:worstDead?`data-act="openpad" data-id="${esc(worstDead.p.id)}"`:'data-act="go" data-to="pads"',recl:'data-act="go" data-to="recl"',rev:worstV?`data-act="openpad" data-id="${esc(worstV.p.id)}" data-to="vecino"`:worstBad?`data-act="openpad" data-id="${esc(worstBad.p.id)}" data-to="etapa"`:'data-act="go" data-to="pads"'};
+  /* Lo que hay que hacer hoy: [nivel, título, detalle, acción, ícono, pad] */
+  const T=[];
+  for(const r of rows)if(!r.d)T.push(['warn',`Confirmar los archivos de ${esc(r.p.name)}`,'La IA tiene dudas sobre algún archivo.',`data-act="openpad" data-id="${esc(r.p.id)}"`,'archivo',r.p.name]);
+  for(const r of rows)if(r.d)for(const x of lostTime(r.p,r.d).items)if(x.cause==='Sin causa registrada')T.push(['warn',`Cargar la causa: ${durm(x.min)} ${esc(x.where)}`,`${esc(r.p.name)} · nadie anotó por qué se paró el set.`,'data-act="go" data-to="campo"','lapiz',r.p.name]);
+  for(const r of rows)if(r.v)T.push(['bad',`Investigar ${r.v} respuesta${r.v>1?'s':''} del pozo vecino`,`${esc(r.p.name)} · avisar al responsable del vecino.`,`data-act="openpad" data-id="${esc(r.p.id)}" data-to="vecino"`,'vecino',r.p.name]);
+  for(const r of rows)if(r.x.bad)T.push(['bad',`Pedir el registro corregido de ${r.x.bad} etapa${r.x.bad>1?'s':''}`,`${esc(r.p.name)} · el dato no se puede usar todavía.`,`data-act="openpad" data-id="${esc(r.p.id)}" data-to="etapa"`,'dato',r.p.name]);
+  const byP={};for(const i of pend)byP[i.prov]=(byP[i.prov]||0)+1;
+  for(const[pv,n]of Object.entries(byP))T.push(['warn',`Mandar ${n} reclamo${n>1?'s':''} a ${esc(pv)}`,'Ya están redactados, con su respaldo.',`data-act="filter-emp" data-v="${esc(pv)}"`,'enviar',pv]);
+  /* Tiempo perdido de todos los pads, por sistema del set y por quién responde. */
+  const LT=dtAll(),ltTot=LT.reduce((a,x)=>a+x.min,0),bySys={},byR={};for(const x of LT){const k=dtSysOf(x)||'Sin clasificar';bySys[k]=(bySys[k]||0)+x.min;const r=respOf(x.cause);byR[r]=(byR[r]||0)+x.min}
+  const gm=dtGest(LT).reduce((a,x)=>a+x.min,0),IMP=['fractura','wireline','logistica'];
+  const feedE=S.pads.flatMap(p=>(p.events||[]).map(e=>({...e,pad:p.name}))).sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,4);
+  const head=`<div class="row between ihead" style="align-items:flex-end"><div><div class="eyebrow">Inicio · ${fecha}</div><h1 style="margin-top:.4rem">Qué pasó en tus <span class="hl">pads</span></h1></div>${vistaBtn()}</div>`;
+  const accesos=`<section class="card side-card"><h3>Accesos</h3><div class="qrows">${qrow('data-act="go" data-to="campo"',ICO.campo,'Cargar una demora','',true)}${qrow('data-act="new"',QICO.subir,'Subir archivos')}${qrow('data-act="go" data-to="recl"',ICO.recl,'Reclamos',pend.length?`<span class="badge">${pend.length}</span>`:'')}${qrow('data-act="go" data-to="emp"',ICO.emp,'Empresas')}${qrow('data-act="pres"',QICO.demo,'Ver la demo guiada')}</div></section>`;
+  const sinFeed='<p class="mut" style="font-size:.9rem;margin-top:.5rem">Todavía no hay demoras cargadas. El company man las carga desde Campo.</p>';
+  return S.vista==='texto'?head+panelTexto():head+panelVisual();
+
+  function panelTexto(){const tile=(k,big,lab,sub,act)=>`<button class="ptile ${k}" ${act}><span class="eyebrow">${lab}</span><b>${big}</b><small>${sub}</small><span class="go">${k==='quiet'?'Ver':'Abrir'} →</span></button>`;
+    return`<div class="vtxt${S.vzAnim?' anim':''}"><p class="lead" style="max-width:46rem">${[dead?`${durm(dead)} de tiempo muerto`:'',usd?`USD ${nf(usd,0)} por reclamar`:pend.length?`${pend.length} reclamos sin enviar`:'',inv?`${inv} respuesta${inv>1?'s':''} del pozo vecino para investigar`:''].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' y $1')||'Todo en orden'}.</p>
   <div class="ptiles">
-    ${tile(dead?'bad':'quiet',durm(dead||0),'Tiempo perdido',worstDead?`El que más: ${esc(worstDead.p.name)}`:'Sin demoras largas',worstDead?`data-act="openpad" data-id="${esc(worstDead.p.id)}"`:'data-act="go" data-to="pads"')}
-    ${tile(usd||pend.length?'bad':'quiet',usd?`USD ${nf(usd,0)}`:pend.length,'Por reclamar',usd?`${nf(tons,0)} t de arena sin respaldo · ${pend.length} reclamos`:`${pend.length} reclamos sin enviar`,'data-act="go" data-to="recl"')}
-    ${tile(inv||bad?'warn':'quiet',inv+bad,'Para revisar',[inv?`${inv} en el pozo vecino`:'',bad?`${bad} etapa${bad>1?'s':''} con dato no usable`:''].filter(Boolean).join(' · ')||'Nada pendiente',worstV?`data-act="openpad" data-id="${esc(worstV.p.id)}" data-to="vecino"`:worstBad?`data-act="openpad" data-id="${esc(worstBad.p.id)}" data-to="etapa"`:'data-act="go" data-to="pads"')}
+    ${tile(dead?'bad':'quiet',durm(dead||0),'Tiempo perdido',worstDead?`El que más: ${esc(worstDead.p.name)}`:'Sin demoras largas',A.dead)}
+    ${tile(usd||pend.length?'bad':'quiet',usd?`USD ${nf(usd,0)}`:pend.length,'Por reclamar',usd?`${nf(tons,0)} t de arena sin respaldo · ${pend.length} reclamos`:`${pend.length} reclamos sin enviar`,A.recl)}
+    ${tile(inv||bad?'warn':'quiet',inv+bad,'Para revisar',[inv?`${inv} en el pozo vecino`:'',bad?`${bad} etapa${bad>1?'s':''} con dato no usable`:''].filter(Boolean).join(' · ')||'Nada pendiente',A.rev)}
   </div>
   <div class="pgrid"><div class="pmain">
-  ${(()=>{const T=[];
-    for(const r of rows)if(!r.d)T.push(['warn',`Confirmar los archivos de ${esc(r.p.name)}`,'La IA tiene dudas sobre algún archivo.',`data-act="openpad" data-id="${esc(r.p.id)}"`]);
-    for(const r of rows)if(r.d)for(const x of lostTime(r.p,r.d).items)if(x.cause==='Sin causa registrada')T.push(['warn',`Cargar la causa: ${durm(x.min)} ${esc(x.where)}`,`${esc(r.p.name)} · nadie anotó por qué se paró el set.`,'data-act="go" data-to="campo"']);
-    for(const r of rows)if(r.v)T.push(['bad',`Investigar ${r.v} respuesta${r.v>1?'s':''} del pozo vecino`,`${esc(r.p.name)} · avisar al responsable del vecino.`,`data-act="openpad" data-id="${esc(r.p.id)}" data-to="vecino"`]);
-    for(const r of rows)if(r.x.bad)T.push(['bad',`Pedir el registro corregido de ${r.x.bad} etapa${r.x.bad>1?'s':''}`,`${esc(r.p.name)} · el dato no se puede usar todavía.`,`data-act="openpad" data-id="${esc(r.p.id)}" data-to="etapa"`]);
-    const byP={};for(const i of pend)byP[i.prov]=(byP[i.prov]||0)+1;
-    for(const[pv,n]of Object.entries(byP))T.push(['warn',`Mandar ${n} reclamo${n>1?'s':''} a ${esc(pv)}`,'Ya están redactados, con su respaldo.',`data-act="filter-emp" data-v="${esc(pv)}"`]);
-    return T.length?`<section class="card" style="margin-bottom:1.6rem"><div class="row between"><h2>Para hacer hoy</h2><span class="mut" style="font-size:.85rem">${T.length} pendiente${T.length>1?'s':''}</span></div><div class="todo">${T.slice(0,8).map(([k,t,d,act])=>`<button class="todo-it" ${act}><span class="pill ${k}">${MARK[k]}</span><span><b>${t}</b><small>${d}</small></span><span class="go">→</span></button>`).join('')}</div>${T.length>8?`<p class="mut" style="font-size:.85rem;margin-top:.5rem">Y ${T.length-8} más en cada pad.</p>`:''}</section>`:''})()}
+  ${T.length?`<section class="card" style="margin-bottom:1.6rem"><div class="row between"><h2>Para hacer hoy</h2><span class="mut" style="font-size:.85rem">${T.length} pendiente${T.length>1?'s':''}</span></div><div class="todo">${T.slice(0,8).map(([k,t,d,act])=>`<button class="todo-it" ${act}><span class="pill ${k}">${MARK[k]}</span><span><b>${t}</b><small>${d}</small></span><span class="go">→</span></button>`).join('')}</div>${T.length>8?`<p class="mut" style="font-size:.85rem;margin-top:.5rem">Y ${T.length-8} más en cada pad.</p>`:''}</section>`:''}
   <div class="row between" style="margin-top:.4rem"><h2>Tus pads</h2></div>
   <div class="pcards">${rows.map(({p,d,v,x})=>`<div class="pcard" role="button" tabindex="0" data-act="openpad" data-id="${esc(p.id)}">
-    <div class="row between"><b>${esc(p.name)}</b>${!d?'<span class="pill warn">! Falta confirmar archivos</span>':x.bad?`<span class="pill bad">✕ ${x.bad} dato${x.bad>1?'s':''} no usable${x.bad>1?'s':''}</span>`:x.warn?`<span class="pill warn">! ${x.warn} dato${x.warn>1?'s':''} para revisar</span>`:'<span class="pill ok">✓ Datos confiables</span>'}</div>
+    <div class="row between"><b>${esc(p.name)}</b>${padPill(d,x)}</div>
     ${d?`<p class="mut" style="font-size:.85rem">${dtl(d.t0)} a ${dtl(d.t1)}</p>
-    <div class="pnums"><span><b>${d.n}</b> etapas</span><span><b class="${d.deadMin?'hl':''}">${durm(d.deadMin)}</b> parado</span><span><b class="${d.so?'hl':''}">${d.so}</b> arenamiento${d.so===1?'':'s'}</span>${v?`<span><b class="hl">${v}</b> en el vecino</span>`:''}</div>`:`<p class="mut" style="font-size:.9rem">Respondé las dudas de los archivos para ver el parte.</p>`}
+    <div class="pnums"><span><b>${d.n}</b> etapas</span><span><b class="${d.deadMin?'hl':''}">${durm(d.deadMin)}</b> parado</span><span><b class="${d.so?'hl':''}">${d.so}</b> arenamiento${d.so===1?'':'s'}</span>${v?`<span><b class="hl">${v}</b> en el vecino</span>`:''}</div>
+    <p class="mut" style="font-size:.85rem">${nf(d.pumpH,1)} h de bombeo efectivo en ${nf(d.spanH,1)} h (${nf(d.eff,0)}%). Etapas: ${x.ok} se pueden usar, ${x.warn} para revisar y ${x.bad} sin usar todavía.</p>`:`<p class="mut" style="font-size:.9rem">Respondé las dudas de los archivos para ver el parte.</p>`}
     <span class="go">${d?'Ver el parte':'Confirmar archivos'} →</span>${d?`<span class="plinks">${[['etapa','Etapas'],['arena','Arena'],...(p.offset?[['vecino','Vecino']]:[]),['informe','Informe'],['archivos','Archivos']].map(([to,t])=>`<button class="link" data-act="openpad" data-id="${esc(p.id)}" data-to="${to}">${t}</button>`).join('')}</span>`:''}</div>`).join('')}
     </div>
-  </div><aside class="pside">
-  <section class="card side-card"><h3>Accesos</h3><div class="qrows">${qrow('data-act="go" data-to="campo"',ICO.campo,'Cargar una demora','',true)}${qrow('data-act="new"',QICO.subir,'Subir archivos')}${qrow('data-act="go" data-to="recl"',ICO.recl,'Reclamos',pend.length?`<span class="badge">${pend.length}</span>`:'')}${qrow('data-act="go" data-to="emp"',ICO.emp,'Empresas')}${qrow('data-act="pres"',QICO.demo,'Ver la demo guiada')}</div></section>
+  ${setsCard()}
+  ${ltTot?`<section class="card"><h2>Dónde se pierde el tiempo</h2>${dtMgmt()}<div style="margin-top:.9rem;padding-top:.7rem;border-top:1px solid var(--line)"><div class="eyebrow" style="margin-bottom:.4rem">Quién responde por cada hora</div>${Object.entries(byR).sort((a,b)=>b[1]-a[1]).map(([r,m])=>`<div class="row between" style="font-size:.93rem;padding:.2rem 0"><span>${RESP_W[r]}</span><b class="${IMP.includes(r)?'hl':''}">${durm(m)}</b></div>`).join('')}</div></section>`:''}
+  </div><aside class="pside">${accesos}
   <section class="card side-card"><div class="row between"><h3>Actividad de campo</h3><button class="btn sm" data-act="go" data-to="campo">Bitácora</button></div>
-    ${(()=>{const E=S.pads.flatMap(p=>(p.events||[]).map(e=>({...e,pad:p.name}))).sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,4);return E.length?`<div class="feed">${E.map(e=>`<div><b>${esc(e.causa)}</b>${e.min?` · ${durm(+e.min)}`:''}<small>${esc(e.pad)}${e.pozo?` · ${esc(e.pozo)}`:''}${e.etapa?` etapa ${esc(e.etapa)}`:''}${e.raiz?` · ${esc(e.raiz.toLowerCase())}`:''}</small></div>`).join('')}</div>`:'<p class="mut" style="font-size:.9rem;margin-top:.5rem">Todavía no hay demoras cargadas. El company man las carga desde Campo.</p>'})()}</section>
-  </aside></div>`;
+    ${feedE.length?`<div class="feed">${feedE.map(e=>`<div><b>${esc(e.causa)}</b>${e.min?` · ${durm(+e.min)}`:''}<small>${esc(e.pad)}${e.pozo?` · ${esc(e.pozo)}`:''}${e.etapa?` etapa ${esc(e.etapa)}`:''}${e.raiz?` · ${esc(e.raiz.toLowerCase())}`:''}</small></div>`).join('')}</div>`:sinFeed}</section>
+  </aside></div></div>`}
+
+  function panelVisual(){let n=0;const I=()=>`style="--i:${n++}"`;
+    const deadRows=rows.filter(r=>r.d&&r.d.deadMin>0).sort((a,b)=>b.d.deadMin-a.d.deadMin).slice(0,4).map(r=>[r.p.name.replace(/\s*\(ejemplo\)$/,''),r.d.deadMin]);
+    const claimRows=Object.entries(byP).sort((a,b)=>b[1]-a[1]).slice(0,4);
+    const dots=(k,c,lab)=>k?`<span class="vdots-g" title="${k} ${esc(lab)}">${'<i class="'+c+'"></i>'.repeat(Math.min(k,12))}<small>${k} ${esc(lab)}</small></span>`:'';
+    const kpi=(k,ico,lab,big,cu,body,act)=>`<button class="vkpi ${k} vz-in" ${I()} ${act}><span class="vk-h"><span class="vi">${qsvg(ico)}</span><span class="eyebrow">${lab}</span><span class="go" aria-hidden="true">→</span></span><b data-cu="${cu[0]}" data-fmt="${cu[1]}">${big}</b>${body}</button>`;
+    const none=t=>`<span class="vk-ok">${qsvg(VZI.ok)}${t}</span>`;
+    const sq=d=>`<div class="vsq" aria-hidden="true">${d.st.map(({s,a,b},i)=>`<i style="--i:${i};background:${COL[worst(s)]}" title="${esc(label(p0(d),s))} · ${hm(a)} a ${hm(b)} · ${SW[s.kind]}"></i>`).join('')}</div>`;
+    const p0=d=>rows.find(r=>r.d===d).p;
+    const cnt=d=>{const c={ok:0,warn:0,bad:0};for(const{s}of d.st)c[worst(s)]++;return`<div class="vsq-l">${['ok','warn','bad'].filter(k=>c[k]).map(k=>`<span><i style="background:${COL[k]}"></i>${MARK[k]} ${c[k]}</span>`).join('')}</div>`};
+    return`<div class="vz${S.vzAnim?' anim':''}">
+  <div class="vkpis">
+    ${kpi(dead?'bad':'quiet',ICO.campo,'Tiempo perdido',durm(dead||0),[Math.round(dead||0),'dur'],deadRows.length?vzBars(deadRows,durm,'#ff4d2e'):none('Sin demoras largas'),A.dead)}
+    ${kpi(usd||pend.length?'bad':'quiet',VZI.plata,'Por reclamar',usd?`USD ${nf(usd,0)}`:String(pend.length),usd?[usd,'usd']:[pend.length,'int'],claimRows.length?vzBars(claimRows.map(([k,v])=>[k,v]),v=>`${v} reclamo${v>1?'s':''}`,'#3b3b40'):none('Nada para reclamar'),A.recl)}
+    ${kpi(inv||bad?'warn':'quiet',VZI.ojo,'Para revisar',String(inv+bad),[inv+bad,'int'],inv||bad?`<div class="vdots">${dots(inv,'vd-c','en el pozo vecino')}${dots(bad,'vd-q',`etapa${bad>1?'s':''} con dato no usable`)}</div>`:none('Nada pendiente'),A.rev)}
+  </div>
+  <div class="pgrid"><div class="pmain">
+  ${T.length?`<section class="card vz-in" ${I()}><div class="row between"><h2>Para hacer hoy</h2><span class="vcount" title="${T.length} pendientes">${T.length}</span></div>
+    <div class="vtodo">${T.slice(0,8).map(([k,t,,act,ico,pn],i)=>`<button class="vt ${k}" ${act} style="--i:${i}"><span class="vi ${k}">${qsvg(VZI[ico])}${k==='bad'?'<i class="pulse" aria-hidden="true"></i>':''}</span><span class="vt-t"><b>${t}</b><small>${esc(pn)}</small></span></button>`).join('')}</div>${T.length>8?`<p class="mut" style="font-size:.85rem;margin-top:.5rem">Y ${T.length-8} más en cada pad.</p>`:''}</section>`:''}
+  <div class="row between vz-in" ${I()}><h2>Tus pads</h2><span class="vleg"><span><i style="background:#3b3b40"></i>Bombeando</span><span><i style="background:#ff4d2e"></i>Parado</span><span><i style="background:#0a0a0b;width:3px;height:.9rem"></i>Meta: 75% bombeando</span></span></div>
+  <div class="vpads">${rows.map(({p,d,v,x})=>`<div class="vpad vz-in" ${I()} role="button" tabindex="0" data-act="openpad" data-id="${esc(p.id)}" aria-label="Abrir ${esc(p.name)}">
+    <div class="row between"><b class="vp-n">${esc(p.name)}</b>${padPill(d,x)}</div>
+    ${d?`<div class="vp-b"><div class="vp-ring">${vzRing(d.eff,d.eff>=75?'#4cc38a':'#ff4d2e',112,75)}<div class="vr-c"><b data-cu="${Math.round(d.eff)}" data-fmt="pct">${nf(d.eff,0)}%</b><small>bombeo<br>efectivo</small></div></div>
+      <div class="vp-st">${vzStat(VZI.etapas,d.n,'etapas',0,[d.n,'int'])}${vzStat(ICO.campo,durm(d.deadMin),'parado',d.deadMin>0,[Math.round(d.deadMin),'dur'])}${vzStat(VZI.arena,d.so,`arenamiento${d.so===1?'':'s'}`,d.so>0,[d.so,'int'])}${p.offset?vzStat(VZI.vecino,v,'en el vecino',v>0,[v,'int']):vzStat(VZI.plata,r0(p).usd?`USD ${nf(r0(p).usd,0)}`:'—','arena de más',r0(p).usd>0)}</div></div>
+    <div class="vp-day">${vzDay(p,d)}<div class="vp-ax mono"><span>${dtl(d.t0)}</span><span>${nf(d.pumpH,1)} h de ${nf(d.spanH,1)} h</span><span>${dtl(d.t1)}</span></div></div>
+    ${sq(d)}${cnt(d)}`:`<div class="vp-wait"><span class="vi warn">${qsvg(VZI.archivo)}</span><p>Respondé las dudas de los archivos para ver el parte.</p></div>`}
+    <span class="go">${d?'Ver el parte':'Confirmar archivos'} →</span></div>`).join('')}</div>
+  ${ltTot?`<div class="vcharts">
+    <section class="card vz-in" ${I()}><div class="row between"><h3>Dónde se pierde el tiempo</h3><b class="mono" style="font-size:.9rem">${durm(ltTot)}</b></div>
+      ${vzBars(Object.entries(bySys).sort((a,b)=>(a[0]==='Sin clasificar')-(b[0]==='Sin clasificar')||b[1]-a[1]).map(([k,m])=>[dtShort(k),m,k==='Sin clasificar'?'#9ca3af':'']),durm,'#ff4d2e')}
+      ${gm?`<div class="vgest" title="${durm(gm)} de ${durm(ltTot)} se alargaron por comunicación, criterio o capacitación"><div class="vg-bar"><span style="--w:${(gm/ltTot*100).toFixed(1)}%"></span></div><p><b class="hl">${durm(gm)}</b> se bajan con gestión, sin cambiar equipos.</p></div>`:''}</section>
+    <section class="card vz-in" ${I()}><div class="row between"><h3>Quién responde</h3><span class="vleg"><span><i style="background:#ff4d2e"></i>Empresa</span><span><i style="background:#9ca3af"></i>Sin imputar</span></span></div>
+      ${vzBars(Object.entries(byR).sort((a,b)=>b[1]-a[1]).map(([r,m])=>[RESP_W[r],m,IMP.includes(r)?'#ff4d2e':'#9ca3af']),durm,'#9ca3af')}</section>
+  </div>`:''}
+  </div><aside class="pside vz-in" ${I()}>${accesos}
+  <section class="card side-card"><div class="row between"><h3>Actividad de campo</h3><button class="btn sm" data-act="go" data-to="campo">Bitácora</button></div>
+    ${feedE.length?(()=>{const mx=Math.max(...feedE.map(e=>+e.min||0),1);return`<div class="feed vfeed">${feedE.map((e,i)=>`<div><span class="vi sm">${qsvg(ICO.campo)}</span><span><b>${esc(e.causa)}</b><small>${esc(e.pad.replace(/\s*\(ejemplo\)$/,''))}${e.pozo?` · ${esc(e.pozo)}`:''}${e.etapa?` etapa ${esc(e.etapa)}`:''}</small>${e.min?`<span class="vf-b"><span style="--w:${(+e.min/mx*100).toFixed(1)}%;--i:${i}"></span><em>${durm(+e.min)}</em></span>`:''}</span></div>`).join('')}</div>`})():sinFeed}</section>
+  </aside></div></div>`}
+  function r0(p){return rows.find(r=>r.p===p)}
 }
+function padPill(d,x){return!d?'<span class="pill warn">! Falta confirmar archivos</span>':x.bad?`<span class="pill bad">✕ ${x.bad} dato${x.bad>1?'s':''} no usable${x.bad>1?'s':''}</span>`:x.warn?`<span class="pill warn">! ${x.warn} dato${x.warn>1?'s':''} para revisar</span>`:'<span class="pill ok">✓ Datos confiables</span>'}
 
 function opsFacts(){const L=[],sums=S.pads.map(padSummary),tot=k=>sums.reduce((a,x)=>a+x[k],0),items=allItems();
   L.push(`Pads: ${S.pads.length}. Etapas revisadas: ${tot('n')}. Se pueden usar: ${tot('ok')}. Revisar antes de usar: ${tot('warn')}. No usar todavía: ${tot('bad')}. Arena certificada sin respaldo: ${nf(tot('tons'),1)} t${usdOf(tot('tons'))?` (${usdTxt(tot('tons'))} a USD ${nf(S.T.sandUsd,0)} por tonelada)`:''}.`);
@@ -1943,12 +2082,13 @@ function vAjustes(){
   <div class="row">${downloads?'<button class="btn sm" data-act="dl">Descargar archivos de ejemplo</button>':''}<button class="btn sm" data-act="forget">Olvidar formatos recordados</button>${S.confirmDel==='all'?'<button class="btn sm pri" data-act="wipe">Sí, borrar todo</button><button class="btn sm" data-act="nodel">Cancelar</button>':'<button class="btn sm" data-act="askdel" data-id="all">Borrar todos los datos</button>'}</div></section>`;
 }
 function render(){
-  const p=cur();document.body?.classList?.toggle?.('pres',!!S.pres);
+  const p=cur(),vk=S.screen+'|'+S.vista;S.vzAnim=S.vzKey!==vk;S.vzKey=vk;document.body?.classList?.toggle?.('pres',!!S.pres);
   if(S.pres&&S.pres.step>PRES.length){app.innerHTML=presEnd()+presBar();return}
   if(PADSCR.includes(S.screen)||S.screen==='new'){if(!p)S.screen='panel';else if(S.screen!=='archivos'&&S.screen!=='new'&&!ensure(p))S.screen='archivos'}
   if(S.screen==='home'){app.innerHTML=moveBanner()+vHome()+presBar();return}
   const v={campo:vCampo,panel:vPanel,pads:vPads,new:vNew,recl:vRecl,emp:vEmp,ajustes:vAjustes,archivos:()=>vArchivos(cur()),dia:()=>vDia(cur()),informe:()=>vInforme(cur()),pad:()=>vResultado(cur()),etapa:()=>vEtapa(cur()),arena:()=>vArena(cur()),vecino:()=>vVecino(cur())}[S.screen]||vPanel;
   app.innerHTML=moveBanner()+shell(v())+presBar();
+  if(S.vzAnim&&S.screen==='panel'&&S.vista==='visual')vzCount();
   if(S.screen==='etapa'){drawChart();S.seen.add(S.cur+'|'+S.sel);if(S.hlScroll){S.hlScroll=false;document.getElementById('hl')?.scrollIntoView?.({block:'center',behavior:'smooth'})}}
   if(S.screen==='emp')S.seen.add('emp');if(S.screen==='dia')S.seen.add('dia|'+S.cur);
   const d=document.getElementById('drop');
@@ -1986,6 +2126,7 @@ document.addEventListener('click',async e=>{
   else if(a==='scroll')document.getElementById(b.dataset.to)?.scrollIntoView({behavior:'smooth'});
   else if(a==='dtab'){S.dtab=b.dataset.v;render();const an=document.getElementById('dtabs-a');if(an&&an.getBoundingClientRect().top<(parseFloat(getComputedStyle(an).scrollMarginTop)||0))an.scrollIntoView({block:'start'})}
   else if(a==='all-nov'){S.allNov=!S.allNov;render()}
+  else if(a==='vista'){const v=b.dataset.v==='texto'?'texto':'visual';if(v===S.vista)return;const g=b.closest('.vtog');if(g){g.dataset.v=v;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}S.vista=v;lsSet('ec-vista',v);setTimeout(render,matchMedia('(prefers-reduced-motion: reduce)').matches?0:240)}
   else if(a==='new')startNew();
   else if(a==='sample')loadSamples();
   else if(a==='messy')loadMessy();
