@@ -1319,6 +1319,7 @@ function shell(inner){
   const open=allItems().filter(i=>stOf(i)==='pendiente').length,act=PADSCR.includes(S.screen)||S.screen==='new'?'pads':S.screen;
   return`<div class="shell"><aside class="side"><a class="brand" href="#" data-act="go" data-to="home"><img src="logo-simbolo.png" alt="" width="32" height="32"><b>Shale.ai</b></a>
   <button class="btn pri sm newbtn" data-act="new">+ Nuevo pad</button>
+  <button class="agbtn" data-ag style="display:none" title="Consultor de voz"><i class="agb-orb" aria-hidden="true"></i><span class="agb-a">Consultor de voz</span><span class="agb-b">Colgar</span></button>
   <nav aria-label="Secciones">${NAV.map(([id,l])=>`<button data-act="go" data-to="${id}" ${act===id?'aria-current="page"':''}><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[id]}</svg><span>${l}</span>${id==='recl'&&open?`<span class="badge">${open}</span>`:''}</button>`).join('')}</nav>
   <div class="foot"><button data-act="go" data-to="home">Cómo funciona</button><button data-act="gloss" aria-pressed="${S.gloss}">¿Qué significa?</button><button data-act="big" aria-pressed="${S.big}">Letra grande</button><button data-act="tech" aria-pressed="${S.tech}">Modo técnico</button><span class="mono" style="font-size:.66rem;letter-spacing:.12em;color:var(--mut);padding:.4rem .2rem">POR SE7EN STUDIO</span></div></aside>
   <main class="main">${vGloss()}${inner}<footer class="f"><span>Shale.ai · Se7en Studio</span><span>Tus archivos no salen de este navegador.</span></footer></main></div>`;
@@ -2459,6 +2460,6 @@ cloudInit();
 window.ECA={S,cur,dayOf,dayFacts,lostTime,causeFrom,savePads,render,label,wn,refCmp,get C(){return C}};
 }
 </script>
-<script src="/agente.js" defer></script>
+<script src="/agente.js?v=3" defer></script>
 </body>
 </html>
