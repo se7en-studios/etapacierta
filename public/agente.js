@@ -81,6 +81,66 @@
     ).slice(0, 14000);
   }
 
+  /* ---------- Ayudas de las herramientas ---------- */
+  const SIN_PARTE =
+    "Todavía no hay un parte escrito. Pedile a la persona que toque «Escribir el parte del día».";
+  const padActual = () => {
+    const { S, cur } = window.ECA;
+    return cur() || S.pads[0];
+  };
+  // El parte escrito del día abierto (o null si falta, está en curso o falló).
+  const parteActual = () => {
+    const { S, dayOf, dayKey } = window.ECA;
+    const p = padActual(),
+      r = p && dayOf(p) && S.ai[dayKey(p)];
+    return { p, r: r && !r.busy && !r.error ? r : null };
+  };
+  // Busca la etapa por código ("N-1"), por nombre de pantalla o, como último recurso, por número.
+  const etapaDe = (pozo, etapa) => {
+    const { dayOf, wn } = window.ECA;
+    const p = padActual(),
+      d = p && dayOf(p);
+    if (!d) return {};
+    const sts = d.st.map((x) => x.s),
+      q = String(pozo).trim().toLowerCase(),
+      num = q.replace(/\D/g, "");
+    const s =
+      sts.find(
+        (x) =>
+          (x.well === String(pozo) || wn(x.well).toLowerCase() === q) &&
+          x.n === +etapa,
+      ) ||
+      sts.find(
+        (x) => num && x.well.replace(/\D/g, "") === num && x.n === +etapa,
+      );
+    return { p, s };
+  };
+  // Copias para deshacer lo que hace el consultor (bitácora y parte). Duran lo que dura la pestaña.
+  const undo = [];
+  const clon = (x) => JSON.parse(JSON.stringify(x));
+  const snap = (p) => {
+    const { S, dayKey } = window.ECA,
+      k = dayKey(p),
+      r = S.ai[k];
+    undo.push({
+      id: p.id,
+      events: clon(p.events || []),
+      k,
+      r: r && !r.busy ? clon(r) : null,
+    });
+    if (undo.length > 10) undo.shift();
+  };
+  const restore = (e) => {
+    const { S, savePads, render } = window.ECA;
+    const p = S.pads.find((x) => x.id === e.id);
+    if (!p) return;
+    p.events = e.events;
+    if (e.r) S.ai[e.k] = e.r;
+    else delete S.ai[e.k];
+    savePads();
+    render();
+  };
+
   /* ---------- Herramientas que el agente puede usar en la app ---------- */
   const clientTools = {
     // Guarda algo de la persona para la próxima charla. "nombre: Ana" fija cómo la trata.
@@ -100,26 +160,14 @@
     },
     // Cierra una causa pendiente: queda en la bitácora del pad y el parte se actualiza.
     registrar_demora({ pozo, etapa, causa, minutos }) {
-      const { S, cur, dayOf, causeFrom, savePads, render, wn } = window.ECA;
-      const p = cur() || S.pads[0],
-        d = p && dayOf(p);
-      if (!d) return "No hay un pad con parte abierto";
-      const sts = d.st.map((x) => x.s),
-        q = String(pozo).trim().toLowerCase(),
-        num = q.replace(/\D/g, "");
-      // Acepta el nombre original ("N-1") o el de pantalla; si no, solo el número ("Pozo 1" ~ "Pozo N°1").
-      const s =
-        sts.find(
-          (x) =>
-            (x.well === String(pozo) || wn(x.well).toLowerCase() === q) &&
-            x.n === +etapa,
-        ) ||
-        sts.find(
-          (x) => num && x.well.replace(/\D/g, "") === num && x.n === +etapa,
-        );
+      const { causeFrom, savePads, render } = window.ECA;
+      const { p, s } = etapaDe(pozo, etapa);
       if (!s)
-        return `No encontré la etapa ${etapa} del pozo ${pozo}. Pedile a la persona que la confirme.`;
+        return p
+          ? `No encontré la etapa ${etapa} del pozo ${pozo}. Pedile a la persona que la confirme.`
+          : "No hay un pad con parte abierto";
       const texto = String(causa || "").slice(0, 200);
+      snap(p);
       p.events = [
         ...(p.events || []),
         {
@@ -134,7 +182,112 @@
       ];
       savePads();
       render();
-      return `Registrado en la bitácora: ${s.well}, etapa ${s.n}`;
+      return `Registrado en la bitácora: ${s.well}, etapa ${s.n}. El parte que estaba escrito quedó desactualizado: ofrecé reescribirlo.`;
+    },
+    // Cambia una demora ya cargada (causa, minutos o nota). Si no existe, que use registrar_demora.
+    corregir_demora({ pozo, etapa, causa, minutos, nota }) {
+      const { causeFrom, savePads, render, dayKey, S } = window.ECA;
+      const { p, s } = etapaDe(pozo, etapa);
+      if (!s)
+        return p
+          ? `No encontré la etapa ${etapa} del pozo ${pozo}.`
+          : "No hay un pad con parte abierto";
+      const e = [...(p.events || [])]
+        .reverse()
+        .find((x) => x.pozo === s.well && String(x.etapa) === String(s.n));
+      if (!e)
+        return "Esa etapa no tiene una demora cargada. Si falta, registrala con registrar_demora.";
+      const texto = String(causa || "").slice(0, 200);
+      if (!texto && !(+minutos > 0) && !nota)
+        return "No me dijeron qué corregir";
+      snap(p);
+      if (texto) {
+        e.causa = causeFrom(texto) || "Otro";
+        e.nota = `Corregido por voz: ${texto}`;
+      }
+      if (+minutos > 0) e.min = String(Math.round(+minutos));
+      if (nota)
+        e.nota = `${e.nota ? e.nota + ". " : ""}${String(nota).slice(0, 200)}`;
+      // La clave del parte depende de la cantidad de registros: al editar uno hay que descartar el parte viejo.
+      delete S.ai[dayKey(p)];
+      savePads();
+      render();
+      return `Corregida la demora de ${s.well}, etapa ${s.n}. El parte quedó desactualizado: ofrecé reescribirlo.`;
+    },
+    // Agrega una frase a "Novedades" y al texto de WhatsApp. No acepta números que no estén en los datos.
+    agregar_novedad({ texto }) {
+      const { numbersOut, render } = window.ECA;
+      const { p, r } = parteActual();
+      if (!r) return SIN_PARTE;
+      const t = String(texto || "")
+        .trim()
+        .slice(0, 300);
+      if (!t) return "No había nada para agregar";
+      const fuera = numbersOut(t, r.facts);
+      if (fuera.length)
+        return `No la agregué: trae números que no están en los datos (${fuera.join(", ")}). Pedile que la diga sin números.`;
+      snap(p);
+      r.novedades = [...r.novedades, t].slice(-8);
+      if (r.whatsapp) r.whatsapp += `\n• ${t}`;
+      r.editado = true;
+      render();
+      return `Agregada. Ahora hay ${r.novedades.length} novedades.`;
+    },
+    quitar_novedad({ numero }) {
+      const { render } = window.ECA;
+      const { p, r } = parteActual();
+      if (!r) return SIN_PARTE;
+      const i = Math.round(+numero) - 1;
+      if (!(i >= 0 && i < r.novedades.length))
+        return `No existe la novedad ${numero}: hay ${r.novedades.length}.`;
+      snap(p);
+      const [t] = r.novedades.splice(i, 1);
+      r.whatsapp = (r.whatsapp || "")
+        .split("\n")
+        .filter((l) => l.replace(/^•\s*/, "").trim() !== t.trim())
+        .join("\n");
+      r.editado = true;
+      render();
+      return `Quité la novedad ${numero}: ${t.slice(0, 80)}`;
+    },
+    // Vuelve a escribir el parte con un pedido ("más corto", "para gerencia"). Las reglas de verificación siguen valiendo.
+    async reescribir_parte({ instruccion }) {
+      const { S, dayKey, aiDay } = window.ECA;
+      const p = padActual();
+      if (!p || !window.ECA.dayOf(p)) return "No hay un pad con parte abierto";
+      const aj = String(instruccion || "")
+        .trim()
+        .slice(0, 200);
+      if (!aj) return "No me dijeron qué cambiar";
+      snap(p);
+      await aiDay(p, aj);
+      const r = S.ai[dayKey(p)];
+      if (!r || r.busy || r.error) {
+        restore(undo.pop());
+        return "No pude reescribir el parte ahora. Quedó como estaba.";
+      }
+      r.editado = true;
+      return `Listo. ${r.titulo}. ${r.resumen}`;
+    },
+    // Devuelve el parte para que el consultor lo lea completo en voz alta.
+    leer_parte() {
+      const { r } = parteActual();
+      if (!r) return SIN_PARTE;
+      return [
+        r.titulo,
+        r.resumen,
+        ...r.novedades.map((x, i) => `Novedad ${i + 1}: ${x}`),
+        ...r.pendientes.map((x, i) => `Para hoy ${i + 1}: ${x}`),
+      ]
+        .filter(Boolean)
+        .join(". ");
+    },
+    // Revierte el último cambio hecho por voz (bitácora o parte).
+    deshacer() {
+      const e = undo.pop();
+      if (!e) return "No hay nada para deshacer";
+      restore(e);
+      return "Listo, deshice el último cambio";
     },
   };
 
