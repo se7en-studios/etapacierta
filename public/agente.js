@@ -104,14 +104,18 @@
       const p = cur() || S.pads[0],
         d = p && dayOf(p);
       if (!d) return "No hay un pad con parte abierto";
-      const s = d.st
-        .map((x) => x.s)
-        // Acepta el nombre original ("N-1") o el que se ve en pantalla ("Pozo 1").
-        .find(
+      const sts = d.st.map((x) => x.s),
+        q = String(pozo).trim().toLowerCase(),
+        num = q.replace(/\D/g, "");
+      // Acepta el nombre original ("N-1") o el de pantalla; si no, solo el número ("Pozo 1" ~ "Pozo N°1").
+      const s =
+        sts.find(
           (x) =>
-            (x.well === String(pozo) ||
-              wn(x.well).toLowerCase() === String(pozo).trim().toLowerCase()) &&
+            (x.well === String(pozo) || wn(x.well).toLowerCase() === q) &&
             x.n === +etapa,
+        ) ||
+        sts.find(
+          (x) => num && x.well.replace(/\D/g, "") === num && x.n === +etapa,
         );
       if (!s)
         return `No encontré la etapa ${etapa} del pozo ${pozo}. Pedile a la persona que la confirme.`;
@@ -262,7 +266,9 @@
     muted = !!v;
     root.classList.toggle("muted", muted);
     mic.setAttribute("aria-pressed", String(muted));
-    mic.lastElementChild.textContent = muted ? "Activar micrófono" : "Silenciar";
+    mic.lastElementChild.textContent = muted
+      ? "Activar micrófono"
+      : "Silenciar";
     mic.title = muted
       ? "El consultor no te escucha. Tocá para volver a hablar."
       : "Silenciar el micrófono";
