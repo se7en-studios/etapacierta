@@ -320,7 +320,7 @@ footer.f{border-top:1px solid var(--line);margin-top:1rem;padding-top:1.1rem;col
 .vp-st{display:flex;flex-direction:column;gap:.4rem}
 .vst{display:grid;grid-template-columns:auto auto minmax(0,1fr);column-gap:.5rem;align-items:center}
 .vst .vi{width:1.65rem;height:1.65rem;border-radius:.5rem}.vst .vi svg{width:.9rem;height:.9rem}
-.vst b{font-size:1.02rem;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}.vst small{color:var(--mut);font-size:.8rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vst b{font-size:1.02rem;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}.vst small{color:var(--mut);font-size:.8rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:480px){.vst small{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15}}.cpst>span{white-space:nowrap}.cpst>i{font-style:normal}@media(max-width:480px){.cpst>span{display:block}.cpst>i{display:none}}
 .dayline{display:block;border-radius:4px}.vp-ax{display:flex;justify-content:space-between;gap:.5rem;font-size:.7rem;color:var(--mut);margin-top:.3rem}
 .vsq{display:flex;flex-wrap:wrap;gap:4px}.vsq i{display:block;width:14px;height:14px;border-radius:4px}
 .vsq-l{display:flex;gap:.8rem;font-size:.8rem;color:var(--soft);margin-top:-.4rem}.vsq-l span{display:inline-flex;align-items:center;gap:.3rem}.vsq-l i{width:.6rem;height:.6rem;border-radius:2px;display:block}
@@ -1463,7 +1463,7 @@ function vCampo(){const loc=S.pads.filter(p=>!p.demo||p.id===S.cur),rem=C.orgId?
     ${over?`<p class="hl" style="font-weight:600">Pasó los ${S.T.nptMin} min: ya es tiempo muerto.</p>`:''}<p class="mut" style="margin:.6rem 0">¿Por qué se paró?</p>
     <div class="cgrid">${CAUSAS.slice(0,10).map(c=>`<button class="btn ${run.causa===c?'pri':''}" data-act="cp-cause" data-id="${esc(id)}" data-v="${esc(c)}">${c}</button>`).join('')}</div>
     <button class="btn pri big" data-act="cp-stop" data-id="${esc(id)}" style="margin-top:1rem">Se retomó el bombeo</button></section>`
-  :`<section class="card" style="text-align:center"><p class="eyebrow">Estado</p><p style="font-size:1.6rem;font-weight:600;margin:.4rem 0 1rem">${d?`${d.n} etapas · ${nf(d.pumpH,1)} h de bombeo`:'Bombeando'}</p><button class="btn pri big" data-act="cp-start" data-id="${esc(id)}">Se paró el set</button></section>`}
+  :`<section class="card" style="text-align:center"><p class="eyebrow">Estado</p><p style="font-size:1.6rem;font-weight:600;margin:.4rem 0 1rem">${d?`<span class="cpst"><span>${d.n} etapas</span><i> · </i><span>${nf(d.pumpH,1)} h de bombeo</span></span>`:'Bombeando'}</p><button class="btn pri big" data-act="cp-start" data-id="${esc(id)}">Se paró el set</button></section>`}
   <section class="card"><h3>Últimas demoras</h3>${evs.length?evs.slice(-6).reverse().map(e=>`<p style="padding:.5rem 0;border-top:1px solid var(--line)"><b>${esc(e.causa)}</b>${e.sub?` · ${esc(e.sub)}`:''}${e.min?` · ${durm(+e.min)}`:''}${e.raiz?` <span class="pill">${esc(e.raiz)}</span>`:''}<br><span class="mut" style="font-size:.88rem">${esc([e.pozo,e.etapa&&'etapa '+e.etapa,e.nota].filter(Boolean).join(' · '))}</span></p>`).join(''):'<p class="mut">Todavía no hay demoras registradas.</p>'}</section>
   <p class="mut" style="font-size:.88rem">${C.orgId?`Se comparte en vivo con ${esc(C.org.name)}.`:'Se guarda en este celular. Para compartirlo con el equipo, ingresá con Google en Ajustes.'}</p></div>`}
 async function campoAct(a,id,v){const p=S.pads.find(x=>x.id===id);
