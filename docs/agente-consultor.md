@@ -1,7 +1,7 @@
 # Consultor de voz (ElevenLabs Agents)
 
 La nube de `public/agente.js` habla en tiempo real con un agente de ElevenLabs. Vive guardada en el botón
-"Consultor de voz" de la barra de arriba (al lado de "+ Nuevo pad"): al tocarlo baja a la esquina de abajo a la derecha
+"Asistente IA" de la barra de arriba (al lado de "+ Nuevo pad"): al tocarlo baja a la esquina de abajo a la derecha
 y empieza la charla, y el botón queda gris con "Colgar". Al colgar vuelve a su lugar, así que mientras no se usa no tapa
 nada. Al lado de la nube hay un botón rojo para colgar y, debajo, otro para silenciar el micrófono. También está disponible en el Modo presentación. Este archivo es la configuración
 que hay que cargar en ese agente (por el panel de ElevenLabs o con su MCP).

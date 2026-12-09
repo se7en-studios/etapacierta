@@ -1,5 +1,5 @@
 /* Consultor de voz de Shale.ai: una nube que habla con el agente de ElevenLabs en tiempo real.
-   La nube vive guardada en el botón "Consultor de voz" de la barra de arriba (lo dibuja index.html, con data-ag).
+   La nube vive guardada en el botón "Asistente IA" de la barra de arriba (lo dibuja index.html, con data-ag).
    Al tocarlo baja a la esquina de abajo a la derecha y empieza la charla; el botón queda gris y dice "Colgar".
    Al colgar, la nube vuelve a su lugar. Mientras no se activa no hay nada flotando sobre la pantalla.
    Al lado de la nube hay un botón rojo para colgar y, debajo, otro para silenciar el micrófono (ruido de fondo,
@@ -130,7 +130,7 @@
           etapa: String(s.n),
           causa: causeFrom(texto) || "Otro",
           min: String(Math.max(1, Math.round(+minutos || 0))),
-          nota: `Dicho al consultor por voz: ${texto}`,
+          nota: `Dicho al asistente por voz: ${texto}`,
         },
       ];
       savePads();
@@ -206,7 +206,7 @@
   root.className = "ag";
   root.hidden = true;
   root.innerHTML =
-    '<div class="ag-cap" hidden role="status"></div><div class="ag-row"><div class="ag-col"><button class="ag-end" title="Colgar: terminar la charla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path transform="rotate(135 12 12)" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>Colgar</span></button><button class="ag-mic" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path class="sl" d="M4 3l16 18"/></svg><span>Silenciar</span></button></div><button class="ag-orb" aria-label="Hablar con el consultor"><i></i><i></i><i></i></button></div><button class="ag-x" hidden aria-label="Terminar la charla" title="Terminar">✕</button>';
+    '<div class="ag-cap" hidden role="status"></div><div class="ag-row"><div class="ag-col"><button class="ag-end" title="Colgar: terminar la charla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path transform="rotate(135 12 12)" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>Colgar</span></button><button class="ag-mic" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path class="sl" d="M4 3l16 18"/></svg><span>Silenciar</span></button></div><button class="ag-orb" aria-label="Hablar con el asistente"><i></i><i></i><i></i></button></div><button class="ag-x" hidden aria-label="Terminar la charla" title="Terminar">✕</button>';
   document.body.appendChild(root);
   const cap = root.querySelector(".ag-cap"),
     orb = root.querySelector(".ag-orb"),
@@ -276,7 +276,7 @@
       ? "Activar micrófono"
       : "Silenciar";
     mic.title = muted
-      ? "El consultor no te escucha. Tocá para volver a hablar."
+      ? "El asistente no te escucha. Tocá para volver a hablar."
       : "Silenciar el micrófono";
     try {
       conv?.setMicMuted(muted);
@@ -291,7 +291,7 @@
     stop.hidden = !m;
     orb.setAttribute(
       "aria-label",
-      m ? "Charla en curso" : "Hablar con el consultor",
+      m ? "Charla en curso" : "Hablar con el asistente",
     );
   };
   const say = (quien, texto) => {
@@ -340,7 +340,7 @@
     setMode("");
     setMuted(false);
     closing = false;
-    if (msg) say("Consultor", msg);
+    if (msg) say("Asistente", msg);
   }
   async function start() {
     if (conv || busy || closing) return;
@@ -350,7 +350,7 @@
     overBar();
     setMode("conn");
     fly(dock);
-    say("Consultor", "Conectando…");
+    say("Asistente", "Conectando…");
     try {
       await navigator.mediaDevices
         .getUserMedia({ audio: true })
@@ -380,7 +380,7 @@
         onMessage: (m) => {
           if (my === gen)
             say(
-              (m.role || m.source) === "user" ? "Vos" : "Consultor",
+              (m.role || m.source) === "user" ? "Vos" : "Asistente",
               m.message,
             );
         },
@@ -408,7 +408,7 @@
         end(
           e?.name === "NotAllowedError"
             ? "Necesito permiso para usar el micrófono."
-            : "No pude conectar con el consultor.",
+            : "No pude conectar con el asistente.",
         );
     }
   }
@@ -418,7 +418,7 @@
   mic.addEventListener("click", () => {
     setMuted(!muted);
     say(
-      "Consultor",
+      "Asistente",
       muted
         ? "Micrófono silenciado: no te escucho. Tocá «Activar micrófono» para seguir."
         : "Te escucho.",
