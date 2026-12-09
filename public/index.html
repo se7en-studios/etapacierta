@@ -88,6 +88,18 @@ html:has(.lp),body:has(.lp){background:#0b0b0c}
 .lp .pill{background:var(--s2);color:var(--soft)}
 .lp .f{border-top-color:var(--line);color:var(--mut)}
 @media (prefers-reduced-motion:reduce){.lp .prob,.lp .job,.lp .step,.lp .btn.pri::after{transition:none}}
+.ptiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.4rem 0 1.6rem}
+.ptile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:.35rem;padding:1.2rem 1.3rem;border-radius:1rem;background:var(--s1);border:1px solid var(--line);transition:transform .25s var(--ease),border-color .25s}
+.ptile:hover,.ptile:focus-visible{transform:translateY(-2px);border-color:var(--ink)}
+.ptile b{font-size:clamp(1.8rem,3.2vw,2.6rem);line-height:1.05;letter-spacing:-.02em}
+.ptile small{color:var(--soft);font-size:.9rem}.ptile .go{margin-top:auto;padding-top:.6rem;font-weight:600;font-size:.9rem}
+.ptile.bad b{color:var(--accent-ink)}.ptile.warn b{color:#b7791f}.ptile.bad{border-color:rgba(255,77,46,.35)}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:1rem;margin-top:.8rem}
+.pcard{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:.5rem;padding:1.1rem 1.2rem;border-radius:1rem;background:var(--s1);border:1px solid var(--line);transition:transform .25s var(--ease),border-color .25s}
+.pcard:hover,.pcard:focus-visible{transform:translateY(-2px);border-color:var(--ink)}
+.pcard .go{margin-top:auto;font-weight:600;font-size:.9rem;color:var(--accent-ink)}.pcard.new{border-style:dashed;justify-content:center}
+.pnums{display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-size:.92rem}.pnums b{font-size:1.15rem}
+@media (max-width:760px){.ptiles{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -603,8 +615,8 @@ function loadSamples(){
   lsSet('ec-guia-oculta',false);S.pads=S.pads.filter(p=>!p.demo);
   const sur=newPad('Pad Sur 3 (ejemplo)','demo-sur');sur.demo=true;sur.createdAt=sur.updatedAt=Date.UTC(2026,11,4,12);for(const[n,t]of sampleSur())ingest(sur,n,t);
   const norte=newPad('Pad Norte 14 (ejemplo)','demo-norte');norte.demo=true;for(const[n,t]of sampleNorte())ingest(norte,n,t);norte.events=[{id:'ex-n1',t:Date.UTC(2026,11,7,17,40),pozo:'N-1',etapa:'23',causa:'Tapón o bola que no asienta',sub:'Tapón o bola que no asienta',raiz:'Falta de comunicación',min:'138',nota:'Wireline no tenía armada la segunda herramienta: nadie avisó que el tapón podía fallar.'},{id:'ex-n2',t:Date.UTC(2026,11,8,0,49),pozo:'N-3',etapa:'26',causa:'Falla de bomba',sub:'Empaquetaduras',raiz:'Falla del equipo',min:'22',nota:'Bomba 7, fluid end. Se pasó la carga al respaldo.'}];
-  S.pads.unshift(norte,sur);S.cur=norte.id;savePads();
-  openPad(norte);
+  S.pads.unshift(norte,sur);S.cur=norte.id;acceptDoubts(norte);acceptDoubts(sur);savePads();
+  openPad(norte);S.msg='Este es el Pad Norte de ejemplo: así se ve el parte del día que arma Shale.ai.';
 }
 
 /* ---------- Normalización y reglas ---------- */
@@ -1113,7 +1125,7 @@ function vHome(){
 }
 
 /* ---------- App ---------- */
-const NAV=[['panel','Panel'],['campo','Campo'],['pads','Pads'],['recl','Reclamos'],['emp','Empresas'],['ajustes','Ajustes']];
+const NAV=[['panel','Inicio'],['campo','Campo'],['pads','Pads'],['recl','Reclamos'],['emp','Empresas'],['ajustes','Ajustes']];
 const ICO={campo:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',panel:'<path d="M4 13h6V4H4zM14 20h6V11h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',pads:'<path d="M12 3v7m0 0c0 5 3 6 8 6M5 21h14"/><circle cx="12" cy="3" r="1.5"/>',recl:'<path d="M4 5h16v11H8l-4 4z"/>',emp:'<path d="M3 21h18M5 21V8l7-4 7 4v13M9 12h.01M15 12h.01M9 16h.01M15 16h.01"/>',ajustes:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M2 12h3m14 0h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'};
 const PADSCR=['archivos','dia','informe','pad','etapa','arena','vecino'];
 function shell(inner){
@@ -1140,28 +1152,30 @@ function setsCard(){const rows=S.pads.map(p=>({p,d:dayOf(p)})).filter(x=>x.d);if
   <div class="scroll" style="margin-top:.6rem"><table class="nowrap" style="min-width:48rem"><thead><tr><th>Pad</th><th>Empresa</th><th>Período</th><th>Etapas</th><th>Bombeo efectivo</th><th>Tiempo muerto</th><th>Arena</th><th>Arenamientos</th></tr></thead><tbody>
   ${rows.map(({p,d})=>{const prov=[...new Set(d.st.map(x=>x.s.provider))].join(', '),sp=d.sandDes?d.sandAct/d.sandDes*100:null;return`<tr><td><button class="link" data-act="openpad" data-id="${esc(p.id)}">${esc(p.name)}</button></td><td>${esc(prov)}</td><td class="mono" style="font-size:.85rem">${dtl(d.t0)} a ${dtl(d.t1)}</td><td>${d.n}</td><td><b class="${d.eff<75?'hl':''}">${nf(d.pumpH,1)} h</b> <span class="mut">(${nf(d.eff,0)}%)</span></td><td class="${d.deadMin>60?'hl':''}">${durm(d.deadMin)}</td><td>${sp==null?'<span class="mut">sin programa</span>':`<span class="${sp>=S.T.sandMin?'ok':'hl'}">${nf(sp,0)}%</span>`}</td><td>${d.so?`<span class="hl">${d.so}</span>`:'0'}</td></tr>`}).join('')}</tbody></table></div></section>`}
 function vPanel(){
-  if(!S.pads.length)return`<div class="eyebrow">Panel</div><h1>Bienvenido a Shale.ai</h1>${emptyState()}`;
-  const sums=S.pads.map(padSummary),tot=k=>sums.reduce((a,s)=>a+s[k],0),N=tot('n'),items=allItems(),open=items.filter(i=>stOf(i)!=='resuelto'),tons=tot('tons'),comp=companies();
-  const pend=items.filter(i=>stOf(i)==='pendiente'),byProv=[...new Set(pend.map(i=>i.prov))].map(p=>[p,pend.filter(i=>i.prov===p).length]);
-  return`<div class="row between" style="align-items:flex-end"><div><div class="eyebrow">Panel · ${new Date().toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'})}</div><h1 style="margin-top:.4rem">${N?`${tot('bad')+tot('warn')} de ${N} etapas necesitan <span class="hl">atención</span>`:'Tus pads'}</h1></div><button class="btn pri only-d" data-act="new">+ Nuevo pad</button></div>
-  <div class="kpis">
-    <div class="kpi"><span class="eyebrow">Pads</span><b>${S.pads.length}</b><small>${tot('wells')} pozos</small></div>
-    <div class="kpi"><span class="eyebrow">Etapas revisadas</span><b>${N}</b><small>${N?Math.round(tot('ok')/N*100):0}% se pueden usar</small></div>
-    <div class="kpi"><span class="eyebrow">No usar todavía</span><b class="hl">${tot('bad')}</b><small>${tot('warn')} más para revisar</small></div>
-    <div class="kpi"><span class="eyebrow">Reclamos abiertos</span><b>${open.length}</b><small>${pend.length} sin enviar</small></div>
-    <div class="kpi"><span class="eyebrow">Arena de más</span><b class="hl">${nf(tons,0)} t</b><small>certificadas sin respaldo</small></div>
+  if(!S.pads.length)return`<div class="eyebrow">Inicio</div><h1>Bienvenido a Shale.ai</h1>${emptyState()}`;
+  /* Una frase, tres números que llevan a una acción y tus pads. Nada más. */
+  const rows=S.pads.map(p=>{const d=ensure(p)?dayOf(p):null,v=p.offset?.pts?.length&&d?offRows(p).filter(r=>r.v==='investigar').length:0,x=padSummary(p);return{p,d,v,x,usd:usdOf(x.tons)||0}});
+  const dead=rows.reduce((a,r)=>a+(r.d?r.d.deadMin:0),0),items=allItems(),pend=items.filter(i=>stOf(i)==='pendiente'),tons=rows.reduce((a,r)=>a+r.x.tons,0),usd=usdOf(tons)||0,inv=rows.reduce((a,r)=>a+r.v,0),bad=rows.reduce((a,r)=>a+r.x.bad,0),pending=rows.filter(r=>!r.d);
+  const worstDead=[...rows].filter(r=>r.d).sort((a,b)=>b.d.deadMin-a.d.deadMin)[0],worstV=rows.find(r=>r.v>0),worstBad=rows.find(r=>r.x.bad>0);
+  const tile=(k,big,label,sub,act,extra)=>`<button class="ptile ${k}" ${act} ${extra||''}><span class="eyebrow">${label}</span><b>${big}</b><small>${sub}</small><span class="go">${k==='quiet'?'Ver':'Abrir'} →</span></button>`;
+  const fecha=new Date().toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
+  return`<div class="row between" style="align-items:flex-end"><div><div class="eyebrow">Inicio · ${fecha}</div><h1 style="margin-top:.4rem">Qué pasó en tus <span class="hl">pads</span></h1>
+    <p class="lead" style="margin-top:.5rem;max-width:46rem">${[dead?`${durm(dead)} de tiempo muerto`:'',usd?`USD ${nf(usd,0)} por reclamar`:pend.length?`${pend.length} reclamos sin enviar`:'',inv?`${inv} respuesta${inv>1?'s':''} del pozo vecino para investigar`:''].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' y $1')||'Todo en orden.'}.</p></div>
+    </div>
+  <div class="ptiles">
+    ${tile(dead?'bad':'quiet',durm(dead||0),'Tiempo perdido',worstDead?`El que más: ${esc(worstDead.p.name)}`:'Sin demoras largas',worstDead?`data-act="openpad" data-id="${esc(worstDead.p.id)}"`:'data-act="go" data-to="pads"')}
+    ${tile(usd||pend.length?'bad':'quiet',usd?`USD ${nf(usd,0)}`:pend.length,'Por reclamar',usd?`${nf(tons,0)} t de arena sin respaldo · ${pend.length} reclamos`:`${pend.length} reclamos sin enviar`,'data-act="go" data-to="recl"')}
+    ${tile(inv||bad?'warn':'quiet',inv+bad,'Para revisar',[inv?`${inv} en el pozo vecino`:'',bad?`${bad} etapa${bad>1?'s':''} con dato no usable`:''].filter(Boolean).join(' · ')||'Nada pendiente',worstV?`data-act="openpad" data-id="${esc(worstV.p.id)}" data-to="vecino"`:worstBad?`data-act="openpad" data-id="${esc(worstBad.p.id)}" data-to="etapa"`:'data-act="go" data-to="pads"')}
   </div>
-  ${setsCard()}
-  <div class="split"><div>${demoGuide()}
-  <div class="row between"><h2>Pads</h2><button class="btn sm" data-act="go" data-to="pads">Ver todos</button></div>
-  ${padsTable(S.pads.slice(0,5))}</div>
-  <div>${opsCard()}
-    <section class="card"><div class="row between"><h2>Para enviar</h2><button class="btn sm" data-act="go" data-to="recl">Ir a reclamos</button></div>
-    <div class="acts" style="margin-top:.5rem">${byProv.length?byProv.map(([p,n])=>`<div><p><b>${esc(p)}</b> <span class="mut">· ${n} punto${n>1?'s':''} sin enviar</span></p><button class="btn sm" data-act="filter-emp" data-v="${esc(p)}">Ver</button></div>`).join(''):'<div><p class="ok">✓ No hay reclamos sin enviar.</p></div>'}</div></section>
-    <section class="card"><div class="row between"><h2>Calidad por empresa</h2><p class="mut" style="font-size:.85rem">El índice mide la calidad del dato que manda cada empresa. La arena certificada de más se cuenta aparte.</p><button class="btn sm" data-act="go" data-to="emp">Ver empresas</button></div>
-    <div style="margin-top:.8rem;display:flex;flex-direction:column;gap:.9rem">${comp.map(c=>`<div><div class="row between"><b>${esc(c.name)}</b><span class="mono" style="font-size:.85rem">${Math.round(c.avg)}/100</span></div><div class="bar" style="margin-top:.35rem"><span style="width:${c.avg}%;background:${c.avg>=85?'var(--ok)':c.avg>=60?'var(--warn)':'var(--accent)'}"></span></div></div>`).join('')}</div></section>
-  </div></div>`;
+  <div class="row between" style="margin-top:.4rem"><h2>Tus pads</h2><button class="btn sm" data-act="pres">Ver la demo guiada</button></div>
+  <div class="pcards">${rows.map(({p,d,v,x})=>`<button class="pcard" data-act="openpad" data-id="${esc(p.id)}">
+    <div class="row between"><b>${esc(p.name)}</b>${!d?'<span class="pill warn">! Falta confirmar archivos</span>':x.bad?`<span class="pill bad">✕ ${x.bad} dato${x.bad>1?'s':''} no usable${x.bad>1?'s':''}</span>`:x.warn?`<span class="pill warn">! ${x.warn} dato${x.warn>1?'s':''} para revisar</span>`:'<span class="pill ok">✓ Datos confiables</span>'}</div>
+    ${d?`<p class="mut" style="font-size:.85rem">${dtl(d.t0)} a ${dtl(d.t1)}</p>
+    <div class="pnums"><span><b>${d.n}</b> etapas</span><span><b class="${d.deadMin?'hl':''}">${durm(d.deadMin)}</b> parado</span><span><b class="${d.so?'hl':''}">${d.so}</b> arenamiento${d.so===1?'':'s'}</span>${v?`<span><b class="hl">${v}</b> en el vecino</span>`:''}</div>`:`<p class="mut" style="font-size:.9rem">Respondé las dudas de los archivos para ver el parte.</p>`}
+    <span class="go">${d?'Ver el parte':'Confirmar archivos'} →</span></button>`).join('')}
+    <button class="pcard new" data-act="new"><b>+ Nuevo pad</b><p class="mut" style="font-size:.9rem">Arrastrá la carpeta del pad como llega.</p></button></div>`;
 }
+
 function opsFacts(){const L=[],sums=S.pads.map(padSummary),tot=k=>sums.reduce((a,x)=>a+x[k],0),items=allItems();
   L.push(`Pads: ${S.pads.length}. Etapas revisadas: ${tot('n')}. Se pueden usar: ${tot('ok')}. Revisar antes de usar: ${tot('warn')}. No usar todavía: ${tot('bad')}. Arena certificada sin respaldo: ${nf(tot('tons'),1)} t${usdOf(tot('tons'))?` (${usdTxt(tot('tons'))} a USD ${nf(S.T.sandUsd,0)} por tonelada)`:''}.`);
   S.pads.forEach((p,i)=>{const x=sums[i],d=dayOf(p);L.push(`- ${p.name}: ${x.n} etapas, ${x.ok} se pueden usar, ${x.warn} revisar, ${x.bad} no usar${x.tons?`, ${nf(x.tons,1)} t de arena de más`:''}.${d?` Bombeo efectivo ${nf(d.pumpH,1)} h en ${nf(d.spanH,1)} h (${nf(d.eff,0)}%), tiempo muerto ${durm(d.deadMin)}${d.sandDes?`, arena colocada ${nf(d.sandAct/d.sandDes*100,0)}% del programa`:''}, arenamientos ${d.so}.`:''}`)});
@@ -1911,7 +1925,7 @@ document.addEventListener('click',async e=>{
   else if(a==='pres-next'){if(S.pres&&!S.presBusy){S.presBusy=true;try{await presStep(S.pres.step)}finally{S.presBusy=false;render()}}}
   else if(a==='pres-exit'){S.pres=null;render()}
   else if(a==='cls-ok'||a==='cls-set'){const q=cur(),r=q?.raw.find(x=>x.name===b.dataset.n);if(r){if(a==='cls-set'){r.kind=b.dataset.v;r.ai.tipo=Object.keys(KINDS).find(k=>KINDS[k]===b.dataset.v)}r.ai.ok=true;rebuild(q);savePads();render()}}
-  else if(a==='openpad'){const q=S.pads.find(x=>x.id===b.dataset.id);if(q)openPad(q)}
+  else if(a==='openpad'){const q=S.pads.find(x=>x.id===b.dataset.id);if(q){openPad(q);if(b.dataset.to&&ready(q)&&S.screen==='dia')go(b.dataset.to)}}
   else if(a==='openitem'){const q=S.pads.find(x=>x.id===b.dataset.pad);if(q){if(!ready(q)){openPad(q);return}S.cur=q.id;ensure(q);S.hl=null;S.sel=b.dataset.key;S.fixOn=false;go('etapa')}}
   else if(a==='arena-demo'){const q=S.pads.find(x=>x.id==='demo-norte');if(q){if(!ready(q)){openPad(q);return}S.cur=q.id;ensure(q);go('arena')}}
   else if(a==='warm'){warmDemo()}
