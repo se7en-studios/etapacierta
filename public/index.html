@@ -236,7 +236,25 @@ button.link{background:none;border:0;padding:0;font:inherit;color:var(--ink);tex
 .dpane{display:flex;flex-direction:column;gap:1.4rem;min-width:0}.duo{display:grid;grid-template-columns:minmax(0,1fr);gap:1.4rem;align-items:start}.duo>div{display:flex;flex-direction:column;gap:1.4rem;min-width:0}
 @media(min-width:1100px){.duo{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .dnav{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}#dtabs-a{scroll-margin-top:.6rem}
-@media(max-width:900px){.dtabs{top:calc(var(--mtop,3.6rem) + .4rem)}.dtabs button{padding:0 .8rem;font-size:.93rem}#dtabs-a{scroll-margin-top:calc(var(--mtop,3.6rem) + .6rem)}}@media(max-width:600px){.dtabs{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));box-shadow:none}.dtabs button{flex-direction:column;gap:.25rem;padding:.55rem .4rem;white-space:normal;text-align:center;line-height:1.2}}
+@media(max-width:900px){.dtabs{top:calc(var(--mtop,3.6rem) + .4rem)}.dtabs button{padding:0 .8rem;font-size:.93rem}#dtabs-a{scroll-margin-top:calc(var(--mtop,3.6rem) + .6rem)}}.dtabs .ds{display:none}@media(max-width:820px){.dtabs .dl{display:none}.dtabs .ds{display:inline}}.pclist{display:none}[data-act="bt-del"]{flex:none}
+/* Los seis números: con 2 o 3 columnas no queda un hueco al final */
+.kpis.k6:not(.repk)>.kpi:last-child{grid-column:auto}
+/* En el celular: pestañas fijas en una fila con nombre corto, números compactos, novedades a todo el ancho y las etapas como lista */
+@media(max-width:600px){
+.dtabs{top:calc(var(--mtop,3.6rem) + .3rem);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.2rem;padding:.25rem;box-shadow:0 0 0 .35rem var(--bg)}
+.dtabs button{flex-direction:column;gap:.2rem;min-height:3.25rem;padding:.3rem .1rem;font-size:.85rem;line-height:1.1;white-space:normal;text-align:center}
+.dtabs .dbadge{font-size:.64rem;padding:.06rem .38rem;letter-spacing:-.02em}
+.kpis.k6 .kpi{padding:.75rem .85rem;border-radius:1rem}.kpis.k6 .kpi b{font-size:1.5rem;margin-top:.2rem}.kpis.k6 .kpi small{display:block;font-size:.78rem;line-height:1.35;margin-top:.2rem}.kpis.k6 .kpi .eyebrow{display:block;font-size:.64rem;letter-spacing:.1em;line-height:1.35}
+.dpane .ev{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t b" "c c";gap:.2rem .6rem;align-items:center}.dpane .ev>:first-child{grid-area:t;padding-top:0}.dpane .ev>div{grid-area:c}.dpane .ev>:last-child{grid-area:b}
+.pctab{display:none}.pclist{display:flex;flex-direction:column;margin-top:.5rem}
+.pcrow{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:.3rem;padding:.75rem 0;border-top:1px solid var(--line)}.pcrow:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:.4rem}
+.pch{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem}.pch b{text-decoration:underline;text-underline-offset:3px}.pch .mono{color:var(--soft);font-size:.85rem}.pcrow small{color:var(--soft);font-size:.86rem;line-height:1.4}.pcp{display:flex;flex-wrap:wrap;gap:.3rem}
+.wlrow{grid-template-columns:3.7rem minmax(0,1fr) auto!important}.wlrow>span:last-child{max-width:6.8rem;text-align:right}
+.isip{overflow:visible}.isip text{font-size:16px}
+.dnav{flex-direction:column-reverse;align-items:stretch}.dnav>span:empty{display:none}.dnav .btn{width:100%}
+.taphelp{font-size:.86rem;padding:.55rem .75rem;margin:-.5rem 0 .4rem}
+}
+
 .mstrip{display:none}
 .kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;align-items:start}
 .col{background:var(--s2);border-radius:1.1rem;padding:.8rem;display:flex;flex-direction:column;gap:.7rem;min-height:10rem}
@@ -1403,7 +1421,7 @@ function wlOf(p,d){if(!p.wl?.length)return null;const out=[];
 function wlCard(p,d){const W=wlOf(p,d);if(!W)return'';const crit=W.filter(x=>x.gap!=null&&x.wait>S.T.nptMin*.5),med0=med(W.map(x=>x.min));
   return`<section class="card"><div class="row between"><h3>Wireline y plug and perf</h3><span class="mono" style="font-size:.85rem">mediana ${durm(med0)}</span></div>
   <p class="mut" style="font-size:.9rem;margin:.3rem 0 .8rem">Desde la bajada del tapón hasta la sacada de los cañones, para cada etapa. Si el wireline termina después de que paró el set, el set esperó al wireline.</p>
-  ${W.map(x=>`<div style="display:grid;grid-template-columns:4.5rem 1fr auto;gap:.6rem;align-items:center;padding:.35rem 0;border-top:1px solid var(--line);font-size:.9rem"><span class="mono">${esc(x.s.well)}·${x.s.n}</span><span>${durm(x.min)}${x.runs>1?` · <b class="hl">${x.runs} bajadas</b>`:''}${x.fail.length?`<br><span class="mut" style="font-size:.82rem">${esc(x.fail[0].ev)}</span>`:''}</span><span class="${x.wait>S.T.nptMin*.5?'hl':'mut'}">${x.gap==null?'—':x.wait>1?`set esperó ${durm(x.wait)}`:'sin espera'}</span></div>`).join('')}
+  ${W.map(x=>`<div class="wlrow" style="display:grid;grid-template-columns:4.5rem 1fr auto;gap:.6rem;align-items:center;padding:.35rem 0;border-top:1px solid var(--line);font-size:.9rem"><span class="mono">${esc(x.s.well)}·${x.s.n}</span><span>${durm(x.min)}${x.runs>1?` · <b class="hl">${x.runs} bajadas</b>`:''}${x.fail.length?`<br><span class="mut" style="font-size:.82rem">${esc(x.fail[0].ev)}</span>`:''}</span><span class="${x.wait>S.T.nptMin*.5?'hl':'mut'}">${x.gap==null?'—':x.wait>1?`set esperó <span style="white-space:nowrap">${durm(x.wait)}</span>`:'sin espera'}</span></div>`).join('')}
   ${crit.length?`<p style="font-size:.92rem;margin-top:.6rem"><b>El wireline fue el camino crítico ${crit.length===1?'una vez':crit.length+' veces'}:</b> el set esperó ${durm(crit.reduce((m,x)=>m+x.wait,0))} en total.</p>`:'<p class="ok" style="font-size:.92rem;margin-top:.6rem">El wireline nunca frenó al set.</p>'}</section>`}
 function gapCard(p,d){if(d.gaps.length<3)return'';const base=med(d.gaps.map(g=>g.min)),mx=Math.max(...d.gaps.map(g=>g.min)),ex=d.gaps.reduce((m,g)=>m+Math.max(0,g.min-base),0);
   const cyc={};for(const w of d.wells){const ws=d.st.filter(x=>x.s.well===w);const c=[];for(let i=1;i<ws.length;i++)c.push((ws[i].a-ws[i-1].b)/60000);if(c.length)cyc[w]=med(c)}
@@ -1428,7 +1446,7 @@ function isipCard(p,d){const W=520,H=200,L=48,R=12,T=16,B=30,pts=d.st.filter(x=>
   const step=hi-lo>2500?500:250,ticks=[];for(let v=lo;v<=hi;v+=step)ticks.push(v);
   const jumps=[];for(const w of wl){const ws=pts.filter(x=>x.s.well===w).sort((a,b)=>a.s.n-b.s.n);for(let i=1;i<ws.length;i++){const dv=ws[i].s.ex.isip-ws[i-1].s.ex.isip;if(Math.abs(dv)>300)jumps.push({s:ws[i].s,dv})}}
   return`<section class="card"><h3>ISIP por etapa</h3><p class="mut" style="font-size:.9rem;margin:.3rem 0 .6rem">Presión al parar las bombas. Si sube etapa a etapa puede haber sombra de esfuerzos; si cae de golpe, revisá depleción por un pozo vecino o un arenamiento.</p>
-  <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="ISIP por etapa y pozo" style="font-family:Archivo,system-ui,sans-serif">
+  <svg class="isip" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="ISIP por etapa y pozo" style="font-family:Archivo,system-ui,sans-serif">
   ${ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${ys(v)}" y2="${ys(v)}" stroke="#e7e5df"/><text x="${L-6}" y="${ys(v)+4}" font-size="11" text-anchor="end" fill="#6b6b70">${nf(v,0)}</text>`).join('')}
   ${[...new Set(ns)].sort((a,b)=>a-b).map(n=>`<text x="${xs(n)}" y="${H-10}" font-size="11" text-anchor="middle" fill="#6b6b70">${n}</text>`).join('')}
   ${wl.map((w,i)=>{const ws=pts.filter(x=>x.s.well===w).sort((a,b)=>a.s.n-b.s.n);return`<polyline fill="none" stroke="${cols[i%4]}" stroke-width="2" points="${ws.map(x=>`${xs(x.s.n)},${ys(x.s.ex.isip)}`).join(' ')}"/>${ws.map(x=>`<circle cx="${xs(x.s.n)}" cy="${ys(x.s.ex.isip)}" r="${x.s.ex.so?6:4}" fill="${x.s.ex.so?'#ff4d2e':cols[i%4]}"><title>${esc(label(p,x.s))}: ${nf(x.s.ex.isip,0)} psi</title></circle>`).join('')}`}).join('')}
@@ -1459,13 +1477,14 @@ function vDia(p){const d=dayOf(p);
   const rk={bad:0,warn:1},few=!S.allNov&&E.length>6,NV=few?E.map((e,i)=>({e,i})).sort((x,y)=>(rk[x.e.lvl]??2)-(rk[y.e.lvl]??2)||x.i-y.i).slice(0,5).sort((x,y)=>x.i-y.i).map(x=>x.e):E;
   const NOV=`<section class="card"><div class="row between"><h3>Novedades del día</h3>${E.length>6?`<span class="mut" style="font-size:.85rem">${few?`Las 5 más importantes de ${E.length}`:`${E.length} en total`}</span>`:''}</div><div style="margin-top:.4rem">${E.length?NV.map(e=>`<div class="ev ${e.lvl}"><span class="mono">${hm(e.t)}</span><div><b>${esc(e.title)}</b><p>${esc(e.text)}</p></div>${e.key?`<button class="btn sm" data-act="ev" data-key="${esc(e.key)}" data-fi="${e.fi??''}">Ver</button>`:'<span></span>'}</div>`).join(''):'<p class="ok">✓ Nada fuera de lo normal.</p>'}</div>${E.length>6?`<button class="btn sm" data-act="all-nov" style="margin-top:.7rem">${few?`Ver las ${E.length} novedades`:'Ver solo las más importantes'}</button>`:''}</section>`;
   const PROG=`<section class="card"><div class="row between"><h3>Programa contra real</h3><div class="row" style="gap:.4rem"><button class="btn sm" data-act="go" data-to="informe">Informe del pozo (PDF)</button>${downloads?`<button class="btn sm" data-act="dl-dia">Descargar tabla</button>`:''}</div></div>
-  <div class="scroll" style="margin-top:.6rem"><table class="nowrap" style="min-width:56rem"><thead><tr><th>Etapa</th><th>Inicio</th><th>Bombeo</th><th>Arena (t)</th><th>Fluido (m³)</th><th>Caudal (bpm)</th><th>Presión máx (psi)</th><th>ISIP (psi)</th><th>Ejecución</th><th>Dato</th></tr></thead><tbody>
+  <div class="scroll pctab" style="margin-top:.6rem"><table class="nowrap" style="min-width:56rem"><thead><tr><th>Etapa</th><th>Inicio</th><th>Bombeo</th><th>Arena (t)</th><th>Fluido (m³)</th><th>Caudal (bpm)</th><th>Presión máx (psi)</th><th>ISIP (psi)</th><th>Ejecución</th><th>Dato</th></tr></thead><tbody>
   ${d.st.map(({s,a})=>{const e=s.ex||{},D=e.D;return`<tr><td><button class="link" data-act="open" data-key="${esc(s.key)}">${esc(label(p,s))}</button></td><td class="mono">${hm(a)}</td><td>${durm(e.pumpMin)}</td>
   <td>${nf(s.sand,0)}${D?.sand?` / ${nf(D.sand,0)} ${cell(`${nf(e.sandPct,0)}%`,cls(e.sandPct))}`:''}</td><td>${nf(s.vol,0)}${D?.vol?` / ${nf(D.vol,0)}`:''}</td><td>${nf(e.qMed,0)}${D?.rate?` / ${nf(D.rate,0)}`:''}</td>
-  <td>${nf(e.pMax,0)}${e.plim?` / ${nf(e.plim,0)}`:''}</td><td>${nf(e.isip,0)}</td><td>${e.status?`<span class="pill ${e.status}">${XMK[e.status]} ${XW[e.status]}</span>`:'<span class="mut">Sin programa</span>'}</td><td><span class="pill ${s.kind}">${MARK[s.kind]} ${SW[s.kind]}</span></td></tr>`}).join('')}</tbody></table></div></section>`;
+  <td>${nf(e.pMax,0)}${e.plim?` / ${nf(e.plim,0)}`:''}</td><td>${nf(e.isip,0)}</td><td>${e.status?`<span class="pill ${e.status}">${XMK[e.status]} ${XW[e.status]}</span>`:'<span class="mut">Sin programa</span>'}</td><td><span class="pill ${s.kind}">${MARK[s.kind]} ${SW[s.kind]}</span></td></tr>`}).join('')}</tbody></table></div>
+  <div class="pclist">${d.st.map(({s,a})=>{const e=s.ex||{},D=e.D;return`<button class="pcrow" data-act="open" data-key="${esc(s.key)}"><span class="pch"><b>${esc(label(p,s))}</b><span class="mono">${hm(a)}</span></span><small>Arena ${nf(s.sand,0)}${D?.sand?` de ${nf(D.sand,0)} t ${cell(`${nf(e.sandPct,0)}%`,cls(e.sandPct))}`:' t'} · ${durm(e.pumpMin)} de bombeo${e.pMax?` · ${nf(e.pMax,0)} psi máx.`:''}</small><span class="pcp">${e.status?`<span class="pill ${e.status}">${XMK[e.status]} ${XW[e.status]}</span>`:''}<span class="pill ${s.kind}">${MARK[s.kind]} ${SW[s.kind]}</span></span></button>`}).join('')}</div></section>`;
   /* El parte se lee por partes: cuatro pestañas internas, cada una con su dato clave al lado. Los 6 números quedan siempre arriba. */
   const W=wlOf(p,d),wl=wlCard(p,d),vc=vecCard(p,d),nAl=(W?W.filter(x=>x.gap!=null&&x.wait>S.T.nptMin*.5).length:0)+(p.offset?.pts?.length?offRows(p).filter(r=>r.v==='investigar'&&d.st.some(x=>x.s.key===r.s.key)).length:0);
-  const T=[['res','Resumen',`${nf(d.eff,0)}%`,0],['dem','Demoras y bitácora',p.running?'en curso':durm(d.deadMin),p.running||d.deadMin>60],['eta','Etapas',hasD?`${d.toProg} de ${d.withD}`:`${d.n}`,hasD&&d.toProg<d.withD],...(wl||vc?[['wv',wl&&vc?'Wireline y vecino':wl?'Wireline':'Pozo vecino',nAl?`${nAl} alerta${nAl>1?'s':''}`:'✓',nAl>0]]:[])];
+  const T=[['res','Resumen',`${nf(d.eff,0)}%`,0],['dem','Demoras y bitácora',p.running?'en curso':durm(d.deadMin),p.running||d.deadMin>60,'Demoras'],['eta','Etapas',hasD?`${d.toProg} de ${d.withD}`:`${d.n}`,hasD&&d.toProg<d.withD],...(wl||vc?[['wv',wl&&vc?'Wireline y vecino':wl?'Wireline':'Pozo vecino',nAl?`${nAl} alerta${nAl>1?'s':''}`:'✓',nAl>0,'Alertas',nAl?`${nAl}`:'✓']]:[])];
   const tab=T.some(t=>t[0]===S.dtab)?S.dtab:'res',ix=T.findIndex(t=>t[0]===tab),nx=TAB_NEXT(p).dia,two=(x,y)=>x&&y?`<div class="duo"><div>${x}</div><div>${y}</div></div>`:x||y;
   const PANE=tab==='dem'?two(lostCard(p,d)+charlaCard(p,d),bitacora(p,d)):tab==='eta'?PROG+two(gapCard(p,d),isipCard(p,d)):tab==='wv'?two(wl,vc):TL+two(dayAiCard(p,d),NOV);
   return`${padHead(p,'dia')}
@@ -1481,7 +1500,7 @@ function vDia(p){const d=dayOf(p);
     ${hasD?kpi('Etapas a programa',`${d.toProg} de ${d.withD}`,d.so?`${d.so} con arenamiento`:'sin arenamientos',d.so?'hl':''):kpi('Etapas a programa','—','cargá el programa de fractura')}
     ${kpi('Cambio entre etapas',durm(d.flatAvg),'promedio sin demoras · referencia manual 12 a 17 min')}
   </div>
-  <div id="dtabs-a"></div><div class="dtabs" role="tablist" aria-label="Secciones del parte del día">${T.map(([id,l,bd,al])=>`<button role="tab" aria-selected="${id===tab}" class="${id===tab?'on':''}" data-act="dtab" data-v="${id}">${l}<span class="dbadge${al?' al':''}">${esc(bd)}</span></button>`).join('')}</div>
+  <div id="dtabs-a"></div><div class="dtabs" role="tablist" aria-label="Secciones del parte del día">${T.map(([id,l,bd,al,sl,sb])=>`<button role="tab" aria-selected="${id===tab}" class="${id===tab?'on':''}" data-act="dtab" data-v="${id}">${sl?`<span class="dl">${l}</span><span class="ds">${sl}</span>`:l}<span class="dbadge${al?' al':''}">${sb?`<span class="dl">${esc(bd)}</span><span class="ds">${esc(sb)}</span>`:esc(bd)}</span></button>`).join('')}</div>
   <div class="dpane" role="tabpanel" aria-label="${esc(T[ix][1])}">${PANE}</div>
   <div class="dnav">${ix>0?`<button class="btn sm" data-act="dtab" data-v="${T[ix-1][0]}">← ${T[ix-1][1]}</button>`:'<span></span>'}${ix<T.length-1?`<button class="btn sm pri" data-act="dtab" data-v="${T[ix+1][0]}">Siguiente: ${T[ix+1][1]} →</button>`:nx?`<button class="btn sm pri" data-act="go" data-to="${nx[0]}">${nx[1]} →</button>`:''}</div>`}
 function stopwatch(p,d){const r=p.running;if(!r)return`<div class="sw"><div><b>¿Se paró el set?</b><p class="mut" style="font-size:.9rem">Tocá al parar y otra vez al arrancar. El tiempo se mide solo y te avisamos si pasa de ${S.T.nptMin} min.</p></div><button class="btn pri" data-act="sw-start">Empezó una demora</button></div>`;
@@ -1959,7 +1978,7 @@ document.addEventListener('click',async e=>{
   if(b.tagName==='A'&&!b.getAttribute('href')?.startsWith('mailto'))e.preventDefault();
   if(a==='go')go(b.dataset.to);
   else if(a==='scroll')document.getElementById(b.dataset.to)?.scrollIntoView({behavior:'smooth'});
-  else if(a==='dtab'){S.dtab=b.dataset.v;render();const an=document.getElementById('dtabs-a');if(an&&an.getBoundingClientRect().top<0)an.scrollIntoView({block:'start'})}
+  else if(a==='dtab'){S.dtab=b.dataset.v;render();const an=document.getElementById('dtabs-a');if(an&&an.getBoundingClientRect().top<(parseFloat(getComputedStyle(an).scrollMarginTop)||0))an.scrollIntoView({block:'start'})}
   else if(a==='all-nov'){S.allNov=!S.allNov;render()}
   else if(a==='new')startNew();
   else if(a==='sample')loadSamples();
