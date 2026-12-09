@@ -11,7 +11,7 @@ const ctx={console,setTimeout,clearTimeout,setInterval,clearInterval,Date,Math,J
   indexedDB:{open(){throw new Error('sin idb')}},ResizeObserver:class{observe(){}disconnect(){}},matchMedia:()=>({matches:false,addEventListener(){}}),fetch:async()=>({ok:false,json:async()=>({})}),
   addEventListener(){},removeEventListener(){},history:{replaceState(){}},scrollTo(){},requestAnimationFrame:f=>setTimeout(f,0)};
 ctx.window=ctx;ctx.globalThis=ctx;ctx.self=ctx;
-const expose='\n;globalThis.__T={S,loadSamples,ensure,stagesSorted,offRows,offQ,offPlan,durm,classify,claimItems,allItems,numbersOut,mgmtRows,companies,dayOf,lostTime,acceptDoubts,norm,PERM,ACT_PERM,dtFind,causeFrom,DT_TREE,RESP_DEF,CAUSAS,RAIZ,RAIZ_GESTION,dayOf,timelineSvg,sampleSur,sampleNorte,newPad,ingest};';
+const expose='\n;globalThis.__T={S,loadSamples,ensure,stagesSorted,offRows,offQ,offPlan,durm,classify,claimItems,allItems,numbersOut,mgmtRows,companies,dayOf,lostTime,acceptDoubts,norm,PERM,ACT_PERM,dtFind,causeFrom,DT_TREE,RESP_DEF,CAUSAS,RAIZ,RAIZ_GESTION,dayOf,timelineSvg,sampleSur,sampleNorte,newPad,ingest,ticketRows};';
 vm.createContext(ctx);const end=body.lastIndexOf('}');vm.runInContext(body.slice(0,end)+expose+body.slice(end),ctx,{filename:'index.html'});
 const T=ctx.__T;let ok=0,fail=0;const t=(name,fn)=>{try{fn();ok++;console.log('  ✓',name)}catch(e){fail++;console.log('  ✗',name,'\n    ',e.message)}};
 T.loadSamples();const pad=id=>T.S.pads.find(p=>p.id===id);for(const p of T.S.pads){T.acceptDoubts(p);T.ensure(p)}
@@ -35,6 +35,7 @@ const npt=T.allItems().filter(i=>i.min);
 t('cada reclamo de tiempo perdido trae respaldo',()=>{assert.ok(npt.length>0);for(const i of npt){assert.match(i.text,/Respaldo:/);assert.ok(i.ev.includes('registro de bombeo'))}});
 t('gerencia: montos y horas no negativos',()=>{for(const r of T.mgmtRows(T.companies())){assert.ok(r.usd>=0);assert.ok(r.nptMin>=0)}});
 t('wireline aparece en gerencia aunque no mande bombeo',()=>assert.ok(T.mgmtRows(T.companies()).some(r=>r.c.name==='Wireline')));
+t('ticket de pago: a pagar = certificado menos descuentos',()=>{const R=T.ticketRows();assert.ok(R.length>0);for(const r of R){assert.ok(r.pagar>=0);if(r.bruto)assert.equal(r.pagar,Math.max(0,r.bruto-r.dSand-r.dNpt))}assert.ok(R.some(r=>r.dNpt>0))});
 console.log('Permisos');
 t('company man carga bitácora pero no cambia reclamos',()=>{assert.ok(T.PERM.companyman.includes('bitacora'));assert.ok(!T.PERM.companyman.includes('reclamo'))});
 t('gerencia solo mira',()=>assert.equal(T.PERM.gerencia.length,0));
