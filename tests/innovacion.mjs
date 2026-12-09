@@ -66,7 +66,7 @@ await t('la nota de voz de ejemplo trae su texto guardado',()=>{assert.equal(T.B
 await t('sin red, el audio de ejemplo usa el texto guardado y la IA lo ordena como filas',async()=>{asked=[];answer=filas;T.setOido(true);net=async()=>{throw new Error('sin red')};
   await T.btAudioEj(sur);const X=T.S.btIA;assert.equal(asked.length,1);assert.ok(asked[0].endsWith(T.BT_AUDIO_TXT));assert.equal(X.txt,T.BT_AUDIO_TXT);assert.equal(X.audio.saved,true);
   assert.equal(X.items.length,1);assert.equal(X.items[0].pozo,'S-1');assert.equal(X.items[0].raiz,'Falta de comunicación');
-  const h=T.btIA(sur);assert.match(h,/Nota de voz de ejemplo/);assert.match(h,/Texto guardado/);assert.doesNotMatch(h,/pasado a texto por ElevenLabs/);assert.match(h,/bt-ia-ok/)});
+  const h=T.btIA(sur);assert.match(h,/Nota de voz de ejemplo/);assert.match(h,/Transcripción guardada/);assert.doesNotMatch(h,/pasado a texto por ElevenLabs/);assert.match(h,/bt-ia-ok/)});
 await t('un audio subido se pasa a texto y ese texto es el que ordena la IA',async()=>{asked=[];answer=filas;let sent=null;
   net=async(u,o)=>{if(String(u)==='/api/escucha'){sent=o;return{ok:true,status:200,json:async()=>({text:' A las 10:32 se paró el set en el S-1 etapa 34, 81 minutos sin arena. '})}}return{ok:false,json:async()=>({})}};
   const f={name:'PTT-20261208-WA0003.opus',type:'',size:90000};await T.btAudio(sur,f);const X=T.S.btIA;

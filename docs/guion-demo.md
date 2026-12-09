@@ -54,7 +54,7 @@ Qué se ve en la foto de ejemplo: la foto a la izquierda, las 12 filas a la dere
 Dos avisos para no quedar mal parados:
 
 - Con la IA en vivo, la charla de 5 minutos tarda unos 5 segundos y su audio otros 5. Sin red salen al instante con la respuesta y el audio guardados, en los pads de ejemplo tal como vienen y en el Pad Sur después de guardar la nota de voz.
-- Subir un audio propio (botón "Subir un audio") todavía no anda: a la clave de ElevenLabs le falta el permiso para pasar audio a texto. Hasta que se habilite, muestren "Probar con un audio de ejemplo", que usa el texto guardado de esa nota y lo dice en pantalla ("Texto guardado").
+- "Subir un audio" pasa a texto cualquier nota de voz de WhatsApp con ElevenLabs (unos segundos) y después la IA la ordena. Sin red, "Probar con un audio de ejemplo" usa la transcripción guardada de esa nota y lo dice en pantalla ("Transcripción guardada"); un audio propio sin red no se puede pasar a texto.
 - El botón "Dictar" usa el micrófono del navegador y no está probado en la sala. Si lo quieren mostrar, pruébenlo antes; si no, usen "Usar un ejemplo".
 - La lectura de documentos está probada con un certificado de ejemplo, en PDF y en foto. Con documentos reales de una empresa de servicio todavía no.
 
