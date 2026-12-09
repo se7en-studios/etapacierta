@@ -30,7 +30,7 @@
 
   // El parte de cada pad y el tiempo perdido con su causa (o "SIN CAUSA"), para que responda "por qué se paró".
   function contexto() {
-    const { S, cur, dayOf, dayFacts, lostTime, label, refCmp } = window.ECA; // puente de index.html
+    const { S, cur, dayOf, dayFacts, lostTime, label, refCmp, wn } = window.ECA; // puente de index.html
     // Primero lo que responde "por qué se paró" (nunca se corta); el detalle por etapa va después y usa lo que sobre.
     const heads = [],
       detail = [];
@@ -44,7 +44,7 @@
           items
             .map(
               (x) =>
-                `- ${Math.round(x.min)} min · ${x.cause} · ${x.where}${x.src ? ` (fuente: ${x.src})` : ` (SIN CAUSA; pozo "${x.pozo}", etapa ${x.etapa})`}`,
+                `- ${Math.round(x.min)} min · ${x.cause} · ${x.where}${x.src ? ` (fuente: ${x.src})` : ` (SIN CAUSA; pozo "${wn(x.pozo)}", etapa ${x.etapa})`}`,
             )
             .join("\n")
         : "\nSin tiempo perdido registrado.";
