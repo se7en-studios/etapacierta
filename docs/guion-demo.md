@@ -23,10 +23,26 @@ Son unas 270 palabras y cinco clics. Dicho a ritmo normal entra en los 2 minutos
 | --- | --- | --- |
 | 0:00 a 0:15 | Nada: la portada en pantalla. | "En Vaca Muerta se hicieron 26.771 etapas de fractura en once meses. Cada una deja archivos que alguien cruza a mano a las seis de la mañana. Shale.ai los lee y dice qué pasó, qué dato no sirve y qué no hay que pagar." |
 | 0:15 a 0:28 | **Modo presentación → Empezar.** Paso 1: la carpeta desordenada. | "Así llegan los archivos: nombres genéricos y columnas distintas en cada empresa. La IA dice qué es cada uno, de qué pozo y de qué empresa. Nadie renombra nada." |
-| 0:28 a 1:00 | **Siguiente.** Paso 2: el parte del día. | "En segundos está el parte: 8 etapas y 11,8 horas de bombeo efectivo; los mejores sets de la cuenca llegan a 21. Dice dónde se perdió el tiempo: dos horas porque una bola no asentó. Y dice qué no hay que pagar: en la etapa 15 entraron 138 toneladas de arena de 230, pero el certificado cobra las 230. Son **13.372 dólares de más en una sola etapa**." Hacer una pausa. "La IA lo escribe y la app revisa cada número." |
-| 1:00 a 1:20 | **Siguiente.** Paso 3: el pozo vecino, sin falsas alarmas. La app pasa al Pad Norte 14. | "El pozo vecino respondió tres veces. Shale.ai no grita 'frac hit': separa. La subida de 612 psi coincide con un cierre del vecino para un ensayo. La de 1.613 no tiene otra explicación: esa hay que investigar primero." |
-| 1:20 a 1:42 | **Siguiente.** Paso 4: gerencia. | "Y gerencia ve todo junto, con las mismas reglas para todas las empresas: **32.459 dólares de arena cobrada sin respaldo** y más de seis horas perdidas. Y algo que hoy nadie mide: 2 horas 18 se alargaron por falta de comunicación. Ese tiempo se baja con gestión, sin cambiar un solo equipo." |
+| 0:28 a 1:00 | **Siguiente.** Paso 2: el parte del día, del **Pad Oeste 2**. | "En segundos está el parte: 8 etapas y 11,8 horas de bombeo efectivo; los mejores sets de la cuenca llegan a 21. Dice dónde se perdió el tiempo: poco más de dos horas porque un tapón no asentó. Y dice qué no hay que pagar: en la etapa 15 entraron 138 toneladas de arena de 230, pero el certificado cobra las 230. Son **13.372 dólares de más en una sola etapa**." Hacer una pausa. "La IA lo escribe y la app revisa cada número." |
+| 1:00 a 1:20 | **Siguiente.** Paso 3: el pozo vecino, sin falsas alarmas. **Acá la app cambia al Pad Norte 14**: avisar "ahora vemos otro pad". | "El pozo vecino respondió tres veces. Shale.ai no grita 'frac hit': separa. La subida de 612 psi coincide con un cierre del vecino para un ensayo. La de 1.613 no tiene otra explicación: esa hay que investigar primero." |
+| 1:20 a 1:42 | **Siguiente.** Paso 4: gerencia, con los dos pads juntos. | "Y gerencia ve todo junto, con las mismas reglas para todas las empresas: **32.459 dólares de arena cobrada sin respaldo** y más de seis horas perdidas. Y algo que hoy nadie mide: 2 horas 18 se alargaron por falta de comunicación. Ese tiempo se baja con gestión, sin cambiar un solo equipo." |
 | 1:42 a 2:00 | **Cierre →** Queda en pantalla el pedido, con los tres números. Mirar al jurado. | Bloque **piloto** de la guía: "Lo probamos con pads de ejemplo a escala real y con el inventario de tiempos muertos que nos armó un operador de fractura. Falta validar en campo los umbrales, los formatos reales de cada empresa y la lectura del pozo vecino. Por eso pedimos una sola cosa: un piloto de 30 días en un set." |
+
+### De qué pad sale cada número
+
+Medido el 9/12 corriendo el Modo presentación completo en la app. Si algo cambia en los pads de ejemplo, volver a medir antes de presentar.
+
+| Paso | Pad | Cifras que la app muestra |
+| --- | --- | --- |
+| 2. Parte del día | **Pad Oeste 2** | 8 etapas · 11,8 h de 16,9 h de bombeo efectivo (**70 %**, no 69 %) · tiempo muerto total 2 h 19 min · tapón de **2 h 04 min** antes del Pozo N°1, etapa 14 · arenamiento en Pozo N°2, etapa 15 (138 de 230 t) · 1.747 de 1.840 t de arena · USD 13.372 de arena sin respaldo (Servicios Alfa) |
+| 3. Pozo vecino | **Pad Norte 14** | 3 respuestas del vecino: +612 psi (explicada por un cierre del vecino para ensayo), +1.613 psi ("nada que la explique", la que hay que investigar) y +298 psi |
+| 4. Gerencia | **Los dos pads juntos** | USD 32.459 de arena sin respaldo · 6 h 19 min de tiempo perdido imputable a las empresas · 2 h 18 min por falta de comunicación (es el tapón del Norte 14, Pozo N°1, etapa 23, no el del Oeste 2) |
+
+- **Las dos "horas" del tapón no son la misma:** en el paso 2 es el del Oeste 2 (2 h 04 min); en gerencia, las 2 h 18 min son el del Norte 14. Si alguien pregunta, decirlo así.
+- **No decir 69 % ni 2 h 37 min:** la app calcula 70 % y 2 h 19 min para el Oeste 2.
+- **No decir "80 tiempos muertos":** el inventario que armó el operador tiene **8 sistemas** con unas **76 subcausas** (conteo por patrón de reconocimiento, aproximado). Decir "8 sistemas con sus subcausas".
+- **El Ticket de pago es una estimación:** toma las toneladas de arena por el precio de referencia (USD 145 por tonelada, se cambia en Ajustes). Un certificado real cobra más rubros que la arena. Decir "ticket estimado sobre la arena", no "lo que hay que pagar".
+- **El audio del parte:** la IA no lee audios en vivo durante el pitch. La nota de voz de ejemplo ya viene transcripta; en vivo la bitácora se dicta o se pega como texto.
 
 ### Dos agregados opcionales
 

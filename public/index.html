@@ -2200,14 +2200,14 @@ function ticketRows(){const items=allItems(),M=mgmtRows(companies());return M.ma
   const bruto=usdOf(tons),npt=items.filter(i=>i.prov===r.c.name&&i.min),dSand=r.usd,dNpt=S.T.nptUsd>0?Math.round(r.nptMin/60*S.T.nptUsd):0;
   return{name:r.c.name,tons,bruto,dSand,dNpt,nptMin:r.nptMin,npt,pagar:Math.max(0,bruto-dSand-dNpt)}}).filter(t=>t.bruto||t.dSand||t.dNpt)}
 function ticketCard(){const R=ticketRows();if(!R.length)return'';const U=v=>`USD ${nf(v,0)}`;
-  return`<section class="card tk-w" style="display:flex;flex-direction:column;gap:1rem"><div class="row between"><div><div class="eyebrow">Ticket de pago</div><h2 style="font-size:1.6rem;margin-top:.3rem">Cuánto pagarle a cada empresa</h2>
-  <p class="mut" style="font-size:.92rem;max-width:46rem">Lo certificado, menos la arena que no tiene respaldo en el registro de bombeo y las horas de demora imputables a la empresa, a USD ${nf(S.T.nptUsd,0)} por hora. Cargá la tarifa de tu contrato en Ajustes.</p></div><button class="btn sm" data-act="print">Imprimir</button></div>
+  return`<section class="card tk-w" style="display:flex;flex-direction:column;gap:1rem"><div class="row between"><div><div class="eyebrow">Ticket de pago · estimado</div><h2 style="font-size:1.6rem;margin-top:.3rem">Cuánto pagarle a cada empresa</h2>
+  <p class="mut" style="font-size:.92rem;max-width:46rem">Lo certificado, menos la arena que no tiene respaldo en el registro de bombeo y las horas de demora imputables a la empresa, a USD ${nf(S.T.nptUsd,0)} por hora. Cargá la tarifa de tu contrato en Ajustes. El valor del certificado es una estimación: toneladas de arena por el precio de referencia de Ajustes (USD ${nf(S.T.sandUsd,0)} por tonelada). Un certificado real incluye más rubros además de la arena.</p></div><button class="btn sm" data-act="print">Imprimir</button></div>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(20rem,1fr))">${R.map(t=>`<article class="tk"><div class="row between"><b style="font-size:1.15rem">${esc(t.name)}</b>${t.dSand||t.dNpt?'<span class="pill bad">Con descuentos</span>':'<span class="pill ok">✓ Sin descuentos</span>'}</div>
-  <dl>${t.bruto?`<div><dt>Certificado · ${nf(t.tons,0)} t de arena</dt><dd>${U(t.bruto)}</dd></div>`:''}
+  <dl>${t.bruto?`<div><dt>Certificado estimado · ${nf(t.tons,0)} t de arena</dt><dd>${U(t.bruto)}</dd></div>`:''}
   ${t.bruto?`<div class="neg"><dt>Arena sin respaldo</dt><dd>${t.dSand?'− '+U(t.dSand):'—'}</dd></div>`:''}
   <div class="neg"><dt>Demoras imputables · ${durm(t.nptMin)}</dt><dd>${t.dNpt?'− '+U(t.dNpt):'—'}</dd></div>
   ${t.npt.length?`<ul>${t.npt.slice(0,4).map(i=>`<li>${esc(i.lab||'')}: ${durm(i.min)}${i.title?` · ${esc(i.title)}`:''}</li>`).join('')}${t.npt.length>4?`<li>y ${t.npt.length-4} más</li>`:''}</ul>`:''}
-  <div class="tot">${t.bruto?`<dt>A pagar</dt><dd>${U(t.pagar)}</dd>`:`<dt>A descontar de su factura</dt><dd style="color:#cc3418">− ${U(t.dSand+t.dNpt)}</dd>`}</div></dl></article>`).join('')}</div>
+  <div class="tot">${t.bruto?`<dt>A pagar (estimado)</dt><dd>${U(t.pagar)}</dd>`:`<dt>A descontar de su factura</dt><dd style="color:#cc3418">− ${U(t.dSand+t.dNpt)}</dd>`}</div></dl></article>`).join('')}</div>
   <p class="mut" style="font-size:.82rem">Cada descuento sale de un reclamo con su respaldo. El monto final lo confirma el contrato con la empresa.</p></section>`}
 function vEmp(){
   const C=companies();
