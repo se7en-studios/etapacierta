@@ -100,6 +100,11 @@ html:has(.lp),body:has(.lp){background:#0b0b0c}
 .pcard .go{margin-top:auto;font-weight:600;font-size:.9rem;color:var(--accent-ink)}.pcard.new{border-style:dashed;justify-content:center}
 .pnums{display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-size:.92rem}.pnums b{font-size:1.15rem}
 @media (max-width:760px){.ptiles{grid-template-columns:1fr}}
+.qacts{display:flex;flex-wrap:wrap;gap:.5rem;margin:-.4rem 0 1.6rem}.qacts .badge{display:inline-grid;place-items:center;min-width:1.3rem;height:1.3rem;border-radius:999px;background:var(--accent);color:#fff;font-size:.72rem;margin-left:.3rem}
+.todo{display:flex;flex-direction:column;margin-top:.6rem}
+.todo-it{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:.8rem;align-items:center;padding:.75rem .3rem;border-top:1px solid var(--line)}
+.todo-it:hover b,.todo-it:focus-visible b{text-decoration:underline}.todo-it small{display:block;color:var(--mut);font-size:.85rem;margin-top:.1rem}.todo-it .go{color:var(--mut)}
+.plinks{display:flex;flex-wrap:wrap;gap:.2rem .9rem;padding-top:.5rem;border-top:1px solid var(--line);font-size:.86rem}.plinks .link{color:var(--soft)}
 </style>
 </head>
 <body>
@@ -1167,12 +1172,21 @@ function vPanel(){
     ${tile(usd||pend.length?'bad':'quiet',usd?`USD ${nf(usd,0)}`:pend.length,'Por reclamar',usd?`${nf(tons,0)} t de arena sin respaldo · ${pend.length} reclamos`:`${pend.length} reclamos sin enviar`,'data-act="go" data-to="recl"')}
     ${tile(inv||bad?'warn':'quiet',inv+bad,'Para revisar',[inv?`${inv} en el pozo vecino`:'',bad?`${bad} etapa${bad>1?'s':''} con dato no usable`:''].filter(Boolean).join(' · ')||'Nada pendiente',worstV?`data-act="openpad" data-id="${esc(worstV.p.id)}" data-to="vecino"`:worstBad?`data-act="openpad" data-id="${esc(worstBad.p.id)}" data-to="etapa"`:'data-act="go" data-to="pads"')}
   </div>
-  <div class="row between" style="margin-top:.4rem"><h2>Tus pads</h2><button class="btn sm" data-act="pres">Ver la demo guiada</button></div>
-  <div class="pcards">${rows.map(({p,d,v,x})=>`<button class="pcard" data-act="openpad" data-id="${esc(p.id)}">
+  <div class="qacts"><button class="btn" data-act="go" data-to="campo">⏱ Cargar una demora</button><button class="btn" data-act="new">＋ Subir archivos</button><button class="btn" data-act="go" data-to="recl">Reclamos${pend.length?` <span class="badge">${pend.length}</span>`:''}</button><button class="btn" data-act="go" data-to="emp">Empresas</button><button class="btn" data-act="pres">Ver la demo guiada</button></div>
+  ${(()=>{const T=[];
+    for(const r of rows)if(!r.d)T.push(['warn',`Confirmar los archivos de ${esc(r.p.name)}`,'La IA tiene dudas sobre algún archivo.',`data-act="openpad" data-id="${esc(r.p.id)}"`]);
+    for(const r of rows)if(r.d)for(const x of lostTime(r.p,r.d).items)if(x.cause==='Sin causa registrada')T.push(['warn',`Cargar la causa: ${durm(x.min)} ${esc(x.where)}`,`${esc(r.p.name)} · nadie anotó por qué se paró el set.`,'data-act="go" data-to="campo"']);
+    for(const r of rows)if(r.v)T.push(['bad',`Investigar ${r.v} respuesta${r.v>1?'s':''} del pozo vecino`,`${esc(r.p.name)} · avisar al responsable del vecino.`,`data-act="openpad" data-id="${esc(r.p.id)}" data-to="vecino"`]);
+    for(const r of rows)if(r.x.bad)T.push(['bad',`Pedir el registro corregido de ${r.x.bad} etapa${r.x.bad>1?'s':''}`,`${esc(r.p.name)} · el dato no se puede usar todavía.`,`data-act="openpad" data-id="${esc(r.p.id)}" data-to="etapa"`]);
+    const byP={};for(const i of pend)byP[i.prov]=(byP[i.prov]||0)+1;
+    for(const[pv,n]of Object.entries(byP))T.push(['warn',`Mandar ${n} reclamo${n>1?'s':''} a ${esc(pv)}`,'Ya están redactados, con su respaldo.',`data-act="filter-emp" data-v="${esc(pv)}"`]);
+    return T.length?`<section class="card" style="margin-bottom:1.6rem"><div class="row between"><h2>Para hacer hoy</h2><span class="mut" style="font-size:.85rem">${T.length} pendiente${T.length>1?'s':''}</span></div><div class="todo">${T.slice(0,8).map(([k,t,d,act])=>`<button class="todo-it" ${act}><span class="pill ${k}">${MARK[k]}</span><span><b>${t}</b><small>${d}</small></span><span class="go">→</span></button>`).join('')}</div>${T.length>8?`<p class="mut" style="font-size:.85rem;margin-top:.5rem">Y ${T.length-8} más en cada pad.</p>`:''}</section>`:''})()}
+  <div class="row between" style="margin-top:.4rem"><h2>Tus pads</h2></div>
+  <div class="pcards">${rows.map(({p,d,v,x})=>`<div class="pcard" role="button" tabindex="0" data-act="openpad" data-id="${esc(p.id)}">
     <div class="row between"><b>${esc(p.name)}</b>${!d?'<span class="pill warn">! Falta confirmar archivos</span>':x.bad?`<span class="pill bad">✕ ${x.bad} dato${x.bad>1?'s':''} no usable${x.bad>1?'s':''}</span>`:x.warn?`<span class="pill warn">! ${x.warn} dato${x.warn>1?'s':''} para revisar</span>`:'<span class="pill ok">✓ Datos confiables</span>'}</div>
     ${d?`<p class="mut" style="font-size:.85rem">${dtl(d.t0)} a ${dtl(d.t1)}</p>
     <div class="pnums"><span><b>${d.n}</b> etapas</span><span><b class="${d.deadMin?'hl':''}">${durm(d.deadMin)}</b> parado</span><span><b class="${d.so?'hl':''}">${d.so}</b> arenamiento${d.so===1?'':'s'}</span>${v?`<span><b class="hl">${v}</b> en el vecino</span>`:''}</div>`:`<p class="mut" style="font-size:.9rem">Respondé las dudas de los archivos para ver el parte.</p>`}
-    <span class="go">${d?'Ver el parte':'Confirmar archivos'} →</span></button>`).join('')}
+    <span class="go">${d?'Ver el parte':'Confirmar archivos'} →</span>${d?`<span class="plinks">${[['etapa','Etapas'],['arena','Arena'],...(p.offset?[['vecino','Vecino']]:[]),['informe','Informe'],['archivos','Archivos']].map(([to,t])=>`<button class="link" data-act="openpad" data-id="${esc(p.id)}" data-to="${to}">${t}</button>`).join('')}</span>`:''}</div>`).join('')}
     <button class="pcard new" data-act="new"><b>+ Nuevo pad</b><p class="mut" style="font-size:.9rem">Arrastrá la carpeta del pad como llega.</p></button></div>`;
 }
 
