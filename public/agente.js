@@ -156,6 +156,7 @@
   @keyframes ag-spin{to{transform:rotate(360deg)}}
   @keyframes ag-ring{to{opacity:0;transform:scale(1.45)}}
   @keyframes ag-in{from{opacity:0;transform:translateY(8px)}}
+  @media (max-width:900px){.ag{bottom:calc(4.7rem + env(safe-area-inset-bottom))}.ag-orb{width:56px;height:56px}.ag.on .ag-orb{width:80px;height:80px}}
   @media (prefers-reduced-motion:reduce){.ag-orb i,.ag.speak .ag-orb::after{animation:none!important}.ag-orb{transition:none}}`;
   document.head.appendChild(css);
 
@@ -234,11 +235,14 @@
         .then((s) => s.getTracks().forEach((t) => t.stop()));
       const r = await fetch("/api/agente", { method: "POST" }),
         j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.signedUrl)
+      if (!r.ok || !(j.signedUrl || j.agentId))
         throw new Error(j.error || "No se pudo iniciar");
       const { Conversation } = await import("/vendor/elevenlabs-client.js");
       conv = await Conversation.startSession({
-        signedUrl: j.signedUrl,
+        // Con URL firmada o, si la clave no puede pedirla, con el ID del agente (misma conexión por websocket).
+        ...(j.signedUrl
+          ? { signedUrl: j.signedUrl }
+          : { agentId: j.agentId, connectionType: "websocket" }),
         dynamicVariables: {
           nombre: nombre() || "colega",
           nombre_conocido: nombre() ? "si" : "no",

@@ -5,7 +5,10 @@ que hay que cargar en ese agente (por el panel de ElevenLabs o con su MCP).
 
 ## Variables de entorno (Vercel)
 
-- `ELEVENLABS_API_KEY`: ya la usa `/api/voz`. Alcanza con la misma.
+- `ELEVENLABS_API_KEY`: ya la usa `/api/voz`. Para pedir la URL firmada la clave necesita además el permiso de
+  **ElevenLabs Agents en modo escritura** (`convai_write`); se agrega editando la clave en el panel de ElevenLabs,
+  sin cambiar su valor. Sin ese permiso la app igual conecta, usando el ID del agente, pero solo mientras el agente
+  sea público.
 - `ELEVENLABS_AGENT_ID`: el ID del agente creado. Sin esta variable la nube no aparece.
 
 ## Variables dinámicas (las manda la app al iniciar)
@@ -49,5 +52,7 @@ Datos de hoy:
 ## Ajustes del agente
 
 - Idioma: español. Voz: una en español, con acento argentino si la cuenta la tiene.
-- Seguridad: activar solo "URL firmada" (la app la pide a `/api/agente`), sin acceso público por ID.
+- Seguridad: activar solo "URL firmada" (la app la pide a `/api/agente`), sin acceso público por ID. Antes hay que
+  darle a la clave el permiso de Agents (ver arriba): si se cierra el acceso público sin ese permiso, la nube deja
+  de conectar.
 - Datos: el contexto del pad viaja a ElevenLabs y al modelo del agente. Con datos reales de una operadora hay que acordarlo antes.
