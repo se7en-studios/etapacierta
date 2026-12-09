@@ -2505,7 +2505,7 @@ async function recibirMudanza(){if(location.hash!=='#migrar'||!window.opener)ret
   const ping=setInterval(()=>{if(got)return clearInterval(ping);try{window.opener.postMessage({t:'ec-ready'},OLD_ORIGIN)}catch{}},300);setTimeout(()=>clearInterval(ping),20000);return true}
 
 recibirMudanza();
-loadPads().then(()=>{if(IS_OLD){const mine=S.pads.some(p=>!p.demo);if(!mine){location.replace(NEW_ORIGIN+location.pathname+location.search+location.hash);return}S.move=true;render()}});
+loadPads().then(()=>{if(/^#(panel|demo)$/.test(location.hash)&&!IS_OLD){if(!S.pads.some(p=>p.demo))loadSamples();go('panel');history.replaceState(null,'',location.pathname);return}if(IS_OLD){const mine=S.pads.some(p=>!p.demo);if(!mine){location.replace(NEW_ORIGIN+location.pathname+location.search+location.hash);return}S.move=true;render()}});
 cloudInit();
 (async()=>{
   await loadIaFile();
