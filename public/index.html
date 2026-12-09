@@ -284,23 +284,8 @@ footer.f{border-top:1px solid var(--line);margin-top:1rem;padding-top:1.1rem;col
 .vi{display:inline-grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:.7rem;background:var(--s2);color:var(--ink);flex:none;position:relative}.vi svg{width:1.15rem;height:1.15rem}
 .vi.bad{background:var(--accent-soft);color:var(--accent-ink)}.vi.warn{background:var(--warn-soft);color:var(--warn-ink)}
 .vi.sm{width:1.8rem;height:1.8rem;border-radius:.55rem}.vi.sm svg{width:.95rem;height:.95rem}
-.vkpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.2rem 0 1.6rem}
-.vkpi{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:.6rem;padding:1.1rem 1.2rem 1.2rem;border-radius:1.1rem;background:var(--s1);border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .3s var(--ease),border-color .3s,box-shadow .3s}
-.vkpi:hover,.vkpi:focus-visible{transform:translateY(-3px);border-color:var(--ink);box-shadow:0 14px 30px -18px rgba(10,10,11,.35)}.vkpi:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-.vk-h{display:flex;align-items:center;gap:.6rem}.vk-h .go{margin-left:auto;color:var(--mut);transition:transform .3s var(--ease),color .3s}.vkpi:hover .vk-h .go{transform:translateX(4px);color:var(--ink)}
-.vkpi>b{font-size:clamp(1.9rem,3.2vw,2.6rem);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.vkpi.bad>b{color:var(--accent-ink)}.vkpi.warn>b{color:#b7791f}.vkpi.bad{border-color:rgba(255,77,46,.35)}
-.vkpi.bad .vk-h .vi{background:var(--accent-soft);color:var(--accent-ink)}.vkpi.warn .vk-h .vi{background:var(--warn-soft);color:var(--warn-ink)}
+.vk-h{display:flex;align-items:center;gap:.6rem}.vk-h .go{margin-left:auto;color:var(--mut);transition:transform .3s var(--ease),color .3s}
 .vk-ok{display:flex;align-items:center;gap:.4rem;color:var(--ok-ink);font-size:.9rem;font-weight:600}.vk-ok svg{width:1rem;height:1rem}
-.vbars{display:flex;flex-direction:column;gap:.45rem}
-.vb{display:grid;grid-template-columns:minmax(0,7.5rem) 1fr auto;gap:.6rem;align-items:center;font-size:.85rem}
-.vb-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soft)}
-.vb-t{height:.6rem;border-radius:999px;background:var(--s2);overflow:hidden}.vb-t span{display:block;height:100%;width:var(--w);border-radius:999px}
-.vb-v{font-size:.85rem;white-space:nowrap;font-variant-numeric:tabular-nums}
-.card .vbars{margin-top:.9rem;gap:.6rem}.card .vb{grid-template-columns:minmax(0,10rem) 1fr auto;font-size:.9rem}
-.vdots{display:flex;flex-direction:column;gap:.5rem}.vdots-g{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem}
-.vdots-g i{width:.8rem;height:.8rem;display:block;background:var(--accent)}.vdots-g i.vd-c{border-radius:50%}.vdots-g i.vd-q{border-radius:2px;background:var(--ink)}
-.vdots-g small{margin-left:.3rem;color:var(--soft);font-size:.85rem}
 .vcount{display:inline-grid;place-items:center;min-width:2rem;height:2rem;padding:0 .55rem;border-radius:999px;background:var(--ink);color:#f5f5f4;font-weight:700;font-size:.9rem}
 .vtodo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin-top:.9rem}
 .vt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:.75rem;padding:.7rem .8rem;border-radius:.9rem;border:1px solid var(--line);background:var(--bg);transition:transform .25s var(--ease),border-color .25s,background .25s}
@@ -308,7 +293,7 @@ footer.f{border-top:1px solid var(--line);margin-top:1rem;padding-top:1.1rem;col
 .vt-t b{display:block;font-size:.93rem;line-height:1.3}.vt-t small{display:block;color:var(--mut);font-size:.8rem;margin-top:.1rem}
 .pulse{position:absolute;top:-.2rem;right:-.2rem;width:.65rem;height:.65rem;border-radius:50%;background:var(--accent);border:2px solid var(--s1);animation:vzPulse 2.4s ease-out infinite}
 @keyframes vzPulse{0%{box-shadow:0 0 0 0 rgba(255,77,46,.55)}70%,100%{box-shadow:0 0 0 .6rem rgba(255,77,46,0)}}
-.vleg{display:flex;flex-wrap:wrap;gap:.3rem .9rem;font-size:.82rem;color:var(--soft)}.vleg span{display:inline-flex;align-items:center;gap:.35rem}.vleg i{width:.75rem;height:.75rem;border-radius:3px;display:block}
+.vleg{display:flex;flex-wrap:wrap;gap:.3rem .9rem;font-size:.82rem;color:var(--soft)}.vleg span{display:inline-flex;align-items:center;gap:.35rem}.vleg i{width:.75rem;height:.75rem;border-radius:3px;display:block;flex:none}
 .vpads{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:1rem;margin:.8rem 0 1.6rem}
 .vpad{box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:.85rem;padding:1.1rem 1.2rem;border-radius:1.1rem;background:var(--s1);border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .3s var(--ease),border-color .3s,box-shadow .3s}
 .vpad:hover,.vpad:focus-visible{transform:translateY(-3px);border-color:var(--ink);box-shadow:0 18px 36px -20px rgba(10,10,11,.4)}
@@ -323,25 +308,91 @@ footer.f{border-top:1px solid var(--line);margin-top:1rem;padding-top:1.1rem;col
 .vst b{font-size:1.02rem;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}.vst small{color:var(--mut);font-size:.8rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:480px){.vst small{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15}}.cpst>span{white-space:nowrap}.cpst>i{font-style:normal}@media(max-width:480px){.cpst>span{display:block}.cpst>i{display:none}}
 .dayline{display:block;border-radius:4px}.vp-ax{display:flex;justify-content:space-between;gap:.5rem;font-size:.7rem;color:var(--mut);margin-top:.3rem}
 .vsq{display:flex;flex-wrap:wrap;gap:4px}.vsq i{display:block;width:14px;height:14px;border-radius:4px}
-.vsq-l{display:flex;gap:.8rem;font-size:.8rem;color:var(--soft);margin-top:-.4rem}.vsq-l span{display:inline-flex;align-items:center;gap:.3rem}.vsq-l i{width:.6rem;height:.6rem;border-radius:2px;display:block}
+.vsq-l{display:flex;flex-wrap:wrap;gap:.3rem .8rem;font-size:.8rem;color:var(--soft);margin-top:-.4rem}.vsq-l span{display:inline-flex;align-items:center;gap:.3rem}.vsq-l i{width:.6rem;height:.6rem;border-radius:2px;display:block;flex:none}
 .vpad .go{margin-top:auto;font-weight:600;font-size:.9rem;color:var(--accent-ink);transition:transform .3s var(--ease)}.vpad:hover .go{transform:translateX(4px)}
 .vp-wait{display:flex;gap:.7rem;align-items:center;color:var(--soft);font-size:.92rem}
-.vcharts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-bottom:1rem}
-.vgest{margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--line)}.vgest p{font-size:.9rem;margin-top:.45rem}
-.vg-bar{height:.6rem;border-radius:999px;background:var(--s2);overflow:hidden}.vg-bar span{display:block;height:100%;width:var(--w);background:var(--accent-ink);border-radius:999px}
 .vfeed>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.6rem;align-items:start}
 .vf-b{display:flex;align-items:center;gap:.5rem;margin-top:.3rem}.vf-b span{display:block;height:.35rem;width:var(--w);max-width:70%;border-radius:999px;background:var(--accent)}.vf-b em{font-style:normal;font-size:.78rem;color:var(--soft);white-space:nowrap}
 /* Animaciones: corren al entrar a la vista o al cambiarla, no cada vez que se redibuja. Con "reducir movimiento" no corren. */
 .anim .vz-in{animation:vzUp .7s var(--ease) backwards;animation-delay:calc(var(--i,0)*70ms)}@keyframes vzUp{from{opacity:0;transform:translateY(14px)}}
 .anim .ring .val{animation:vzRing 1.3s var(--ease) .25s backwards}@keyframes vzRing{from{stroke-dasharray:0 100}}
-.anim .vb-t span,.anim .vg-bar span,.anim .vf-b span{animation:vzGrow 1s var(--ease) backwards;animation-delay:calc(.25s + var(--i,0)*80ms)}@keyframes vzGrow{from{width:0}}
+.anim .vf-b span{animation:vzGrow 1s var(--ease) backwards;animation-delay:calc(.25s + var(--i,0)*80ms)}@keyframes vzGrow{from{width:0}}
 .anim .dayline{animation:vzWipe 1.4s var(--ease) .3s backwards}@keyframes vzWipe{from{clip-path:inset(0 100% 0 0)}}
-.anim .vsq i{animation:vzPop .45s var(--ease) backwards;animation-delay:calc(.45s + var(--i,0)*30ms)}.anim .vdots-g i{animation:vzPop .45s var(--ease) .4s backwards}@keyframes vzPop{from{opacity:0;transform:scale(.3)}}
+.anim .vsq i{animation:vzPop .45s var(--ease) backwards;animation-delay:calc(.45s + var(--i,0)*30ms)}@keyframes vzPop{from{opacity:0;transform:scale(.3)}}
 .anim .vt{animation:vzUp .55s var(--ease) backwards;animation-delay:calc(.2s + var(--i,0)*50ms)}
 .vtxt.anim{animation:vzFade .45s var(--ease) backwards}@keyframes vzFade{from{opacity:0;transform:translateY(6px)}}
-@media (max-width:1100px){.vcharts{grid-template-columns:1fr}}
-@media (max-width:760px){.vkpis{grid-template-columns:1fr;gap:.7rem;margin:1rem 0 1.2rem}.vkpi{padding:.95rem 1rem}.vkpi>b{font-size:1.9rem}.vtodo,.vpads{grid-template-columns:1fr}.ihead{align-items:flex-start!important}.card .vb{grid-template-columns:1fr auto;row-gap:.25rem}.card .vb-l{grid-column:1/-1;white-space:normal}}
-@media (max-width:420px){.vp-ring{width:96px;height:96px}.vp-ring .vr-c b{font-size:1.35rem}.vp-b{gap:.8rem}.vb{grid-template-columns:minmax(0,7.2rem) 1fr auto;gap:.5rem}.vtog button{padding:0 .9rem}}
+@media (max-width:760px){.vtodo,.vpads{grid-template-columns:1fr}.ihead{align-items:flex-start!important}}
+@media (max-width:420px){.vp-ring{width:96px;height:96px}.vp-ring .vr-c b{font-size:1.35rem}.vp-b{gap:.8rem}.vtog button{padding:0 .9rem}}
+/* ---------- Parte del día: vista visual ---------- */
+.dia-h{gap:.8rem}
+.dhero{display:grid;grid-template-columns:15rem minmax(0,1fr);gap:1rem;align-items:stretch}
+.dring{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;padding:1.2rem;border-radius:1.1rem;background:var(--s1);border:1px solid var(--line);box-shadow:var(--shadow);text-align:center}
+.dring-t{display:flex;flex-direction:column;align-items:center;gap:.25rem}.dring-t b{font-size:1.3rem}
+.dtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.dht{display:flex;flex-direction:column;gap:.55rem;padding:1rem 1.1rem;border-radius:1.1rem;background:var(--s1);border:1px solid var(--line);box-shadow:var(--shadow)}
+.dht>b{font-size:clamp(1.6rem,2.4vw,2.1rem);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.dht>b.warn{color:#b7791f}
+.dht .vi.bad{background:var(--accent-soft);color:var(--accent-ink)}.dht .vi.warn{background:var(--warn-soft);color:var(--warn-ink)}
+.dseg{display:flex;gap:2px;height:.7rem;border-radius:999px;overflow:hidden}.dseg span{display:block;height:100%;min-width:3px}
+.dbul{position:relative;display:block;height:.7rem;border-radius:999px;background:var(--s2)}.dbul span{display:block;height:100%;width:var(--w);border-radius:999px}.dbul i{position:absolute;top:-.25rem;bottom:-.25rem;width:3px;margin-left:-1.5px;background:#0a0a0b;border-radius:2px}
+.dscale{position:relative;height:.7rem;border-radius:999px;background:var(--s2)}.dscale .dband{position:absolute;top:0;bottom:0;background:rgba(76,195,138,.5);border-radius:999px}.dscale i{position:absolute;top:-.3rem;width:.75rem;height:1.3rem;margin-left:-.375rem;border-radius:.3rem;background:#0a0a0b;border:2px solid var(--s1)}
+.dsm{font-size:.76rem;color:var(--mut)}
+.dchips{display:flex;flex-wrap:wrap;gap:.35rem}.dchips .pill{border:0;cursor:pointer;font:inherit;font-size:.85rem;font-weight:600;min-height:2.2rem;padding:0 .8rem}
+.vdot{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;margin-right:.45rem;vertical-align:.1rem;background:var(--mut)}.ev.bad .vdot{background:var(--accent)}.ev.warn .vdot{background:var(--warn)}
+.vstg{display:flex;flex-direction:column;margin-top:.5rem}
+.vsr-h,.vsr{display:grid;grid-template-columns:8.5rem repeat(3,minmax(0,1fr)) 4.6rem;gap:1rem;align-items:center}
+.vsr-h{font-family:'Chivo Mono',monospace;font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);padding:.4rem 0}
+.vsr{all:unset;box-sizing:border-box;display:grid;grid-template-columns:8.5rem repeat(3,minmax(0,1fr)) 4.6rem;gap:1rem;align-items:center;padding:.55rem .3rem;border-top:1px solid var(--line);cursor:pointer;border-radius:.4rem;transition:background .2s}
+.vsr:hover{background:var(--s2)}.vsr:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.vsr-n b{display:block;font-size:.92rem}.vsr-n span{font-size:.74rem;color:var(--mut)}
+.vsr-c{display:grid;grid-template-columns:minmax(0,1fr) 4.4rem;gap:.5rem;align-items:center;font-size:.85rem}.vsr-c b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.vsr-c small{display:none}
+.vsr-s{display:flex;gap:.25rem;justify-content:flex-end}.vsr-s .pill{padding:.1rem .5rem}
+.anim .dseg,.anim .dbul span{animation:vzWipe 1.1s var(--ease) .35s backwards}.anim .dscale i{animation:vzSlide 1s var(--ease) .4s backwards}@keyframes vzSlide{from{left:0;opacity:0}}
+@media(max-width:1100px){.dhero{grid-template-columns:1fr}.dring{flex-direction:row;justify-content:flex-start;text-align:left}.dring-t{align-items:flex-start}}
+@media(max-width:760px){.dtiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.dht{padding:.8rem .85rem;gap:.45rem}.dht>b{font-size:1.55rem}.dht .eyebrow{font-size:.62rem;letter-spacing:.08em}
+.vsr-h{display:none}.vsr{grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem .7rem;padding:.7rem .2rem}.vsr-n{grid-column:1/3;grid-row:1}.vsr-s{grid-column:3/4;grid-row:1}.vsr-c{grid-row:2;grid-template-columns:1fr;gap:.25rem}.vsr-c small{display:block;font-size:.7rem;color:var(--mut)}.vsr-c b{text-align:left;font-size:.8rem}}
+@media(max-width:420px){.dring .vp-ring{width:120px!important;height:120px!important}.dring .vr-c b{font-size:1.7rem!important}}
+/* ---------- Inicio visual: tablero (filtro de pad, cinco indicadores, gráficos y tabla de empresas) ---------- */
+.dbf{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;padding:.7rem .9rem;border-radius:1rem;background:var(--s1);border:1px solid var(--line);box-shadow:var(--shadow);margin:1.1rem 0 1rem}
+.dbf-l{font-weight:600;font-size:.92rem}
+.dbseg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line2);border-radius:.7rem;overflow:hidden}
+.dbseg button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;min-height:2.75rem;padding:0 1rem;font-size:.92rem;font-weight:500;border-left:1px solid var(--line2);transition:background .25s var(--ease)}
+.dbseg button:first-child{border-left:0}.dbseg button:hover{background:var(--s2)}.dbseg button[aria-pressed=true]{background:var(--accent);color:#0a0a0b;font-weight:600}.dbseg button:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+.dbf-sep{width:1px;align-self:stretch;background:var(--line2)}
+.dbf-chip{display:inline-flex;align-items:center;gap:.45rem;min-height:2.75rem;padding:0 .9rem;border:1px solid var(--line2);border-radius:.7rem;font-size:.92rem}.dbf-chip svg{width:1rem;height:1rem;flex:none}
+.dbf-meta{margin-left:auto;color:var(--mut);font-size:.88rem}
+.dbk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.9rem;margin-bottom:.9rem}
+.dbkc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:.55rem;padding:1rem 1.1rem;border-radius:1rem;background:var(--s1);border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .3s var(--ease),border-color .3s}
+.dbkc:hover,.dbkc:focus-visible{transform:translateY(-3px);border-color:var(--ink)}.dbkc:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.dbkc-h{display:flex;align-items:center;gap:.6rem;font-weight:600;font-size:.95rem;line-height:1.2}.dbkc-h .vi{background:var(--accent-soft);color:var(--accent-ink)}
+.dbkc>b{font-size:clamp(1.7rem,2.5vw,2.3rem);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dbkc.bad>b{color:var(--accent-ink)}.dbkc.warn>b{color:#b7791f}.dbkc small{color:var(--mut);font-size:.8rem;line-height:1.3}
+.dbbar{position:relative;display:flex;gap:2px;height:.55rem;border-radius:999px;background:var(--s2)}.dbbar>span{display:block;height:100%;border-radius:999px}.dbbar>span.f{width:var(--w)}
+.dbbar>i{position:absolute;top:-.25rem;bottom:-.25rem;width:3px;margin-left:-1.5px;background:#0a0a0b;border-radius:2px}
+.dbr{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:.9rem;margin-bottom:.9rem}
+.dbc{background:var(--s1);border:1px solid var(--line);border-radius:1rem;box-shadow:var(--shadow);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.75rem;min-width:0}
+.dbc h3{font-size:1.02rem}.dbr{grid-auto-flow:row dense}.dbr .c3{grid-column:span 3}.dbr .c4{grid-column:span 4}.dbr .c5{grid-column:span 5}.dbr .c8{grid-column:span 8}.dbr .c12{grid-column:1/-1}
+.dbbars{display:flex;flex-direction:column;gap:.7rem}
+.dbb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25rem .8rem;align-items:center;font-size:.9rem}.dbb>span:first-child{grid-column:1/-1;color:var(--soft)}
+.dbb-t{height:.85rem;border-radius:.25rem;background:var(--s2);overflow:hidden}.dbb-t span{display:block;height:100%;width:var(--w);border-radius:.25rem}.dbb b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dbg{display:flex;gap:.55rem;align-items:flex-start;font-size:.88rem;margin-top:auto;padding-top:.7rem;border-top:1px solid var(--line)}.dbg i{flex:none;width:.7rem;height:.7rem;margin-top:.3rem;border-radius:2px;background:var(--accent-ink)}
+.dnut{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}.dnut svg{width:9.5rem;height:9.5rem;flex:none}
+.dnut-l{flex:1;min-width:12rem;display:flex;flex-direction:column;gap:.6rem}.dnut-l>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto 2.6rem;gap:.5rem;align-items:center;font-size:.88rem}
+.dnut-l i{width:.7rem;height:.7rem;border-radius:50%;display:block}.dnut-l b{white-space:nowrap}.dnut-l em{font-style:normal;color:var(--mut);text-align:right}
+.dcols{display:flex;align-items:flex-end;justify-content:space-around;gap:.6rem;height:11rem;padding-top:.4rem}
+.dcol{flex:1;max-width:3.2rem;display:flex;flex-direction:column;align-items:stretch;gap:.35rem;height:100%;justify-content:flex-end;transform-origin:bottom}
+.dcol-s{display:flex;flex-direction:column-reverse;gap:2px;border-bottom:1px solid var(--line2)}.dcol-s span{display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:600;color:#0a0a0b;border-radius:3px}
+.dcol small{text-align:center;color:var(--mut);font-size:.78rem}
+.dbt{min-width:34rem;font-size:.86rem}.dbt th{padding:.5rem .4rem;white-space:normal;line-height:1.3;vertical-align:bottom}.dbt td{padding:.55rem .4rem}
+.dbt-b{display:inline-flex;align-items:center;gap:.45rem;white-space:nowrap}.dbt-b>span{display:block;width:4.5rem;height:.55rem;border-radius:999px;background:var(--s2);overflow:hidden}.dbt-b>span span{display:block;height:100%}
+.dbm{display:none}.dbm>div{padding:.7rem 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:.45rem}.dbm-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;font-size:.74rem;color:var(--mut)}.dbm-g span{display:flex;flex-direction:column;gap:.1rem}.dbm-g b{font-size:.92rem;color:var(--ink)}.dbm-g b.hl{color:var(--accent-ink)}
+.dbia{background:var(--ink);color:#e4e4e6;border-color:var(--ink)}.dbia h3{color:#f5f5f4}.dbia-h{display:flex;align-items:center;gap:.5rem}.dbia-h svg{width:1.1rem;height:1.1rem;color:#ff8a70;flex:none}
+.dbia ul{margin:0;padding-left:1.1rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem 2.2rem;font-size:.92rem;line-height:1.45}.dbia .btn{align-self:flex-start}.dbia li::marker{color:var(--accent)}.dbia small{color:#a1a1a6;font-size:.8rem}
+.anim .gauge .val,.anim .dnut .sg{animation:vzRing 1.2s var(--ease) backwards;animation-delay:calc(.25s + var(--i,0)*.15s)}
+.anim .dbbar>span,.anim .dbb-t span,.anim .dbt-b>span span{animation:vzGrow 1s var(--ease) backwards;animation-delay:calc(.3s + var(--i,0)*80ms)}
+.anim .dbbar.st>span{animation:none}.anim .dbbar.st{animation:vzWipe 1.1s var(--ease) .3s backwards}
+.anim .dcol{animation:vzRise .8s var(--ease) backwards;animation-delay:calc(.3s + var(--i,0)*70ms)}@keyframes vzRise{from{transform:scaleY(0);opacity:0}}
+@media(max-width:1280px){.dbk{grid-template-columns:repeat(3,minmax(0,1fr))}.dbr{grid-template-columns:repeat(2,minmax(0,1fr))}.dbr .dbc{grid-column:auto}.dbr .c5,.dbr .c8{grid-column:1/-1}.dbia ul{grid-template-columns:1fr}}
+@media(max-width:760px){.dbk{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.dbk>:last-child{grid-column:1/-1}.dbkc{padding:.85rem .9rem}.dbkc>b{font-size:1.6rem}.dbr{grid-template-columns:1fr}.dbr .dbc{grid-column:1/-1}.dbf-sep{display:none}.dbf-meta{margin-left:0;width:100%}.dbt-w{display:none}.dbm{display:flex;flex-direction:column}.dbseg{width:100%}.dbseg button{flex:1;justify-content:center;padding:0 .6rem}}
 </style>
 <div id="app"><p style="padding:2rem">Cargando Shale.ai…</p></div>
 <input type="file" id="fileIn" multiple accept=".csv,.txt,.xlsx,.xls,.pdf,text/csv,application/pdf,image/*" hidden>
@@ -1294,11 +1345,9 @@ const qrow=(act,ico,t,tail='',main=false)=>`<button class="qrow${main?' qmain':'
 /* Inicio en dos vistas, con un botón arriba que se recuerda: Visual (gráficos y animaciones, poco texto) y Texto (todo escrito, con tablas).
    Las dos muestran lo mismo: lo que se ve en un gráfico está escrito en la vista de texto. */
 const VZI={visual:'<path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/>',texto:'<path d="M4 6h16M4 12h16M4 18h10"/>',plata:'<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',ojo:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',vecino:'<path d="M2 12h4l3-7 4 14 3-7h6"/>',dato:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M10 13l4 4m0-4-4 4"/>',enviar:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',lapiz:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',archivo:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18h.01M10.5 12.5a1.7 1.7 0 1 1 2.4 1.6c-.6.3-.9.8-.9 1.4"/>',etapas:'<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',arena:'<path d="M3 20h18M6 20l6-13 6 13"/><path d="M9.5 14h5"/>',ok:'<path d="m5 12 5 5 9-10"/>'};
-const vistaBtn=()=>`<div class="vtog" role="group" aria-label="Cómo ver el inicio" data-v="${S.vista}"><span class="knob" aria-hidden="true"></span>${[['visual','Visual'],['texto','Texto']].map(([v,l])=>`<button data-act="vista" data-v="${v}" aria-pressed="${S.vista===v}">${qsvg(VZI[v])}<span>${l}</span></button>`).join('')}</div>`;
+const vistaBtn=()=>`<div class="vtog" role="group" aria-label="Vista visual o de texto" data-v="${S.vista}"><span class="knob" aria-hidden="true"></span>${[['visual','Visual'],['texto','Texto']].map(([v,l])=>`<button data-act="vista" data-v="${v}" aria-pressed="${S.vista===v}">${qsvg(VZI[v])}<span>${l}</span></button>`).join('')}</div>`;
 /* Anillo de 0 a 100 %. La marca negra es la meta: se ve cuánto falta sin leer el número. */
 const vzRing=(pct,col,size,meta)=>{const v=Math.max(0,Math.min(100,pct||0)),a=meta!=null?(meta/100*360-90)*Math.PI/180:0,pt=r=>`${(50+r*Math.cos(a)).toFixed(1)} ${(50+r*Math.sin(a)).toFixed(1)}`;return`<svg class="ring" viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><circle cx="50" cy="50" r="42" class="trk"/><circle cx="50" cy="50" r="42" class="val" pathLength="100" stroke="${col}" stroke-dasharray="${v.toFixed(1)} 100" transform="rotate(-90 50 50)"/>${meta!=null?`<path class="meta" d="M${pt(34)}L${pt(50)}"/>`:''}</svg>`};
-/* Barras horizontales con el valor escrito al lado (el color nunca va solo). */
-const vzBars=(L,fmt,col)=>{const mx=Math.max(...L.map(x=>x[1]),1);return`<div class="vbars">${L.map(([k,v,c],i)=>`<div class="vb" title="${esc(k)}: ${esc(fmt(v))}"><span class="vb-l">${esc(k)}</span><span class="vb-t"><span style="--w:${Math.max(3,v/mx*100).toFixed(1)}%;--i:${i};background:${c||col}"></span></span><b class="vb-v">${esc(fmt(v))}</b></div>`).join('')}</div>`};
 /* El día del pad en una barra: gris oscuro mientras se bombea, naranja mientras el set estuvo parado. Los días sin operación se comprimen. */
 function vzDay(p,d){const W=300,H=22,segs=[];let a0=d.t0;for(const g of d.idle){segs.push([a0,g.a]);a0=g.b}segs.push([a0,d.t1]);
   const BR=8,act=segs.reduce((m,[a,b])=>m+(b-a),0)||1,pw=(W-BR*d.idle.length)/act;
@@ -1308,10 +1357,11 @@ function vzDay(p,d){const W=300,H=22,segs=[];let a0=d.t0;for(const g of d.idle){
   ${d.st.map(({s,a,b})=>`<rect x="${x(a).toFixed(1)}" y="4" width="${Math.max(1.5,x(b)-x(a)-1).toFixed(1)}" height="${H-8}" fill="#3b3b40"><title>${esc(label(p,s))} · ${hm(a)} a ${hm(b)}</title></rect>`).join('')}</svg>`}
 const vzStat=(ico,v,l,hl,cu)=>`<div class="vst"><span class="vi">${qsvg(ico)}</span><b class="${hl?'hl':''}"${cu?` data-cu="${cu[0]}" data-fmt="${cu[1]}"`:''}>${v}</b><small>${l}</small></div>`;
 /* Los números grandes cuentan desde cero al entrar a la vista (no al volver a dibujar la misma pantalla). */
-function vzCount(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const E=[...document.querySelectorAll('[data-cu]')];if(!E.length)return;
+function vzCount(root){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const E=[...(root||document).querySelectorAll('[data-cu]')];if(!E.length)return;
   const F={dur:v=>durm(v),usd:v=>`USD ${nf(Math.round(v),0)}`,int:v=>String(Math.round(v)),pct:v=>`${Math.round(v)}%`},t0=performance.now(),D=1100;
   const tick=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);for(const el of E)if(el.isConnected)el.textContent=F[el.dataset.fmt||'int'](+el.dataset.cu*e);if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
 
+const withPads=(L,fn)=>{const k=S.pads;S.pads=L;try{return fn()}finally{S.pads=k}};
 function vPanel(){
   if(!S.pads.length)return`<div class="eyebrow">Inicio</div><h1>Bienvenido a Shale.ai</h1>${emptyState()}`;
   const rows=S.pads.map(p=>{const d=ensure(p)?dayOf(p):null,v=p.offset?.pts?.length&&d?offRows(p).filter(r=>r.v==='investigar').length:0,x=padSummary(p);return{p,d,v,x,usd:usdOf(x.tons)||0}});
@@ -1360,21 +1410,12 @@ function vPanel(){
     ${feedE.length?`<div class="feed">${feedE.map(e=>`<div><b>${esc(e.causa)}</b>${e.min?` · ${durm(+e.min)}`:''}<small>${esc(e.pad)}${e.pozo?` · ${esc(e.pozo)}`:''}${e.etapa?` etapa ${esc(e.etapa)}`:''}${e.raiz?` · ${esc(e.raiz.toLowerCase())}`:''}</small></div>`).join('')}</div>`:sinFeed}</section>
   </aside></div></div>`}
 
+  /* Vista visual: tablero con filtro de pad, cinco indicadores con su barra, gráficos y la tabla de empresas. Todo sale de las mismas cuentas que el resto de la app. */
   function panelVisual(){let n=0;const I=()=>`style="--i:${n++}"`;
-    const deadRows=rows.filter(r=>r.d&&r.d.deadMin>0).sort((a,b)=>b.d.deadMin-a.d.deadMin).slice(0,4).map(r=>[r.p.name.replace(/\s*\(ejemplo\)$/,''),r.d.deadMin]);
-    const claimRows=Object.entries(byP).sort((a,b)=>b[1]-a[1]).slice(0,4);
-    const dots=(k,c,lab)=>k?`<span class="vdots-g" title="${k} ${esc(lab)}">${'<i class="'+c+'"></i>'.repeat(Math.min(k,12))}<small>${k} ${esc(lab)}</small></span>`:'';
-    const kpi=(k,ico,lab,big,cu,body,act)=>`<button class="vkpi ${k} vz-in" ${I()} ${act}><span class="vk-h"><span class="vi">${qsvg(ico)}</span><span class="eyebrow">${lab}</span><span class="go" aria-hidden="true">→</span></span><b data-cu="${cu[0]}" data-fmt="${cu[1]}">${big}</b>${body}</button>`;
-    const none=t=>`<span class="vk-ok">${qsvg(VZI.ok)}${t}</span>`;
     const sq=d=>`<div class="vsq" aria-hidden="true">${d.st.map(({s,a,b},i)=>`<i style="--i:${i};background:${COL[worst(s)]}" title="${esc(label(p0(d),s))} · ${hm(a)} a ${hm(b)} · ${SW[s.kind]}"></i>`).join('')}</div>`;
     const p0=d=>rows.find(r=>r.d===d).p;
     const cnt=d=>{const c={ok:0,warn:0,bad:0};for(const{s}of d.st)c[worst(s)]++;return`<div class="vsq-l">${['ok','warn','bad'].filter(k=>c[k]).map(k=>`<span><i style="background:${COL[k]}"></i>${MARK[k]} ${c[k]}</span>`).join('')}</div>`};
-    return`<div class="vz${S.vzAnim?' anim':''}">
-  <div class="vkpis">
-    ${kpi(dead?'bad':'quiet',ICO.campo,'Tiempo perdido',durm(dead||0),[Math.round(dead||0),'dur'],deadRows.length?vzBars(deadRows,durm,'#ff4d2e'):none('Sin demoras largas'),A.dead)}
-    ${kpi(usd||pend.length?'bad':'quiet',VZI.plata,'Por reclamar',usd?`USD ${nf(usd,0)}`:String(pend.length),usd?[usd,'usd']:[pend.length,'int'],claimRows.length?vzBars(claimRows.map(([k,v])=>[k,v]),v=>`${v} reclamo${v>1?'s':''}`,'#3b3b40'):none('Nada para reclamar'),A.recl)}
-    ${kpi(inv||bad?'warn':'quiet',VZI.ojo,'Para revisar',String(inv+bad),[inv+bad,'int'],inv||bad?`<div class="vdots">${dots(inv,'vd-c','en el pozo vecino')}${dots(bad,'vd-q',`etapa${bad>1?'s':''} con dato no usable`)}</div>`:none('Nada pendiente'),A.rev)}
-  </div>
+    return`<div class="vz${S.vzAnim?' anim':''}">${tablero()}
   <div class="pgrid"><div class="pmain">
   ${T.length?`<section class="card vz-in" ${I()}><div class="row between"><h2>Para hacer hoy</h2><span class="vcount" title="${T.length} pendientes">${T.length}</span></div>
     <div class="vtodo">${T.slice(0,8).map(([k,t,,act,ico,pn],i)=>`<button class="vt ${k}" ${act} style="--i:${i}"><span class="vi ${k}">${qsvg(VZI[ico])}${k==='bad'?'<i class="pulse" aria-hidden="true"></i>':''}</span><span class="vt-t"><b>${t}</b><small>${esc(pn)}</small></span></button>`).join('')}</div>${T.length>8?`<p class="mut" style="font-size:.85rem;margin-top:.5rem">Y ${T.length-8} más en cada pad.</p>`:''}</section>`:''}
@@ -1386,17 +1427,63 @@ function vPanel(){
     <div class="vp-day">${vzDay(p,d)}<div class="vp-ax mono"><span>${dtl(d.t0)}</span><span>${nf(d.pumpH,1)} h de ${nf(d.spanH,1)} h</span><span>${dtl(d.t1)}</span></div></div>
     ${sq(d)}${cnt(d)}`:`<div class="vp-wait"><span class="vi warn">${qsvg(VZI.archivo)}</span><p>Respondé las dudas de los archivos para ver el parte.</p></div>`}
     <span class="go">${d?'Ver el parte':'Confirmar archivos'} →</span></div>`).join('')}</div>
-  ${ltTot?`<div class="vcharts">
-    <section class="card vz-in" ${I()}><div class="row between"><h3>Dónde se pierde el tiempo</h3><b class="mono" style="font-size:.9rem">${durm(ltTot)}</b></div>
-      ${vzBars(Object.entries(bySys).sort((a,b)=>(a[0]==='Sin clasificar')-(b[0]==='Sin clasificar')||b[1]-a[1]).map(([k,m])=>[dtShort(k),m,k==='Sin clasificar'?'#9ca3af':'']),durm,'#ff4d2e')}
-      ${gm?`<div class="vgest" title="${durm(gm)} de ${durm(ltTot)} se alargaron por comunicación, criterio o capacitación"><div class="vg-bar"><span style="--w:${(gm/ltTot*100).toFixed(1)}%"></span></div><p><b class="hl">${durm(gm)}</b> se bajan con gestión, sin cambiar equipos.</p></div>`:''}</section>
-    <section class="card vz-in" ${I()}><div class="row between"><h3>Quién responde</h3><span class="vleg"><span><i style="background:#ff4d2e"></i>Empresa</span><span><i style="background:#9ca3af"></i>Sin imputar</span></span></div>
-      ${vzBars(Object.entries(byR).sort((a,b)=>b[1]-a[1]).map(([r,m])=>[RESP_W[r],m,IMP.includes(r)?'#ff4d2e':'#9ca3af']),durm,'#9ca3af')}</section>
-  </div>`:''}
   </div><aside class="pside vz-in" ${I()}>${accesos}
   <section class="card side-card"><div class="row between"><h3>Actividad de campo</h3><button class="btn sm" data-act="go" data-to="campo">Bitácora</button></div>
     ${feedE.length?(()=>{const mx=Math.max(...feedE.map(e=>+e.min||0),1);return`<div class="feed vfeed">${feedE.map((e,i)=>`<div><span class="vi sm">${qsvg(ICO.campo)}</span><span><b>${esc(e.causa)}</b><small>${esc(e.pad.replace(/\s*\(ejemplo\)$/,''))}${e.pozo?` · ${esc(e.pozo)}`:''}${e.etapa?` etapa ${esc(e.etapa)}`:''}</small>${e.min?`<span class="vf-b"><span style="--w:${(+e.min/mx*100).toFixed(1)}%;--i:${i}"></span><em>${durm(+e.min)}</em></span>`:''}</span></div>`).join('')}</div>`})():sinFeed}</section>
-  </aside></div></div>`}
+  </aside></div></div>`;
+
+    function tablero(){
+      const sel=S.pads.some(p=>p.id===S.iPad)?S.pads.filter(p=>p.id===S.iPad):S.pads,one=sel.length===1&&S.pads.length>1;
+      const fr=rows.filter(r=>sel.includes(r.p)),dr=fr.filter(r=>r.d),sum=k=>dr.reduce((a,r)=>a+(r.d[k]||0),0);
+      const pumpH=sum('pumpH'),spanH=sum('spanH'),deadF=sum('deadMin'),eff=spanH?pumpH/spanH*100:0,under=eff<75,toProg=sum('toProg'),withD=sum('withD'),soN=sum('so'),nSt=sum('n');
+      const tonsF=fr.reduce((a,r)=>a+r.x.tons,0),usdF=usdOf(tonsF)||0,invF=fr.reduce((a,r)=>a+r.v,0),badF=fr.reduce((a,r)=>a+r.x.bad,0),revF=invF+badF;
+      const W={ok:0,warn:0,bad:0},cols=[];for(const r of dr)for(const w of r.d.wells){const c={w,ok:0,warn:0,bad:0};for(const{s}of r.d.st)if(s.well===w){c[worst(s)]++;W[worst(s)]++}cols.push(c)}
+      const M=withPads(sel.filter(p=>ensure(p)),()=>{const it=allItems();return{it,pend:it.filter(i=>stOf(i)==='pendiente'),L:dtAll(),R:mgmtRows(companies())}});
+      const ltT=M.L.reduce((a,x)=>a+x.min,0),bs={},br={};for(const x of M.L){const k=dtSysOf(x)||'Sin clasificar';bs[k]=(bs[k]||0)+x.min;const r=respOf(x.cause);br[r]=(br[r]||0)+x.min}
+      const gmF=dtGest(M.L).reduce((a,x)=>a+x.min,0),sys=Object.entries(bs).sort((a,b)=>(a[0]==='Sin clasificar')-(b[0]==='Sin clasificar')||b[1]-a[1]),rsp=Object.entries(br).sort((a,b)=>b[1]-a[1]);
+      const worstEff=[...dr].sort((a,b)=>a.d.eff-b.d.eff)[0],worstDeadF=[...dr].sort((a,b)=>b.d.deadMin-a.d.deadMin)[0],worstProg=[...dr].sort((a,b)=>(a.d.toProg-a.d.withD)-(b.d.toProg-b.d.withD))[0],wV=fr.find(r=>r.v>0),wB=fr.find(r=>r.x.bad>0);
+      const op=r=>r?`data-act="openpad" data-id="${esc(r.p.id)}"`:'data-act="go" data-to="pads"',sn=p=>p.name.replace(/\s*\(ejemplo\)$/,'');
+      const dd=t=>{const s=iso(t);return`${s.slice(8,10)}/${s.slice(5,7)}/${s.slice(0,4)}`},pa=dr.length?dd(Math.min(...dr.map(r=>r.d.t0))):'',pb=dr.length?dd(Math.max(...dr.map(r=>r.d.t1))):'',per=!pa?'—':pa===pb?pa:`${pa} a ${pb}`;
+      const bar=(w,c,tick)=>`<span class="dbbar"><span class="f" style="--w:${Math.max(0,Math.min(100,w)).toFixed(1)}%;background:${c}"></span>${tick!=null?`<i style="left:${tick}%"></i>`:''}</span>`;
+      const kc=(ico,lab,big,cu,body,act,k)=>`<button class="dbkc vz-in${k?' '+k:''}" ${I()} ${act}><span class="dbkc-h"><span class="vi">${qsvg(ico)}</span>${lab}</span><b${cu?` data-cu="${cu[0]}" data-fmt="${cu[1]}"`:''}>${big}</b>${body}</button>`;
+      const stBar=`<span class="dbbar st">${[['ok',W.ok],['warn',W.warn],['bad',W.bad]].filter(x=>x[1]).map(([k,v])=>`<span style="flex:${v} 1 0;background:${COL[k]}" title="${SW[k]}: ${v}"></span>`).join('')}</span>`;
+      const RC={wireline:'#ff4d2e',logistica:'#2b6ca3',fractura:'#00a888',operadora:'#3b3b40',nadie:'#9ca3af',revisar:'#d4d2cb'};
+      let acc=0;const dn=rsp.map(([r,m],i)=>{const len=m/ltT*100,o={r,m,len,off:acc,i};acc+=len;return o});
+      const cmx=Math.max(1,...cols.map(c=>c.ok+c.warn+c.bad)),u=Math.min(30,Math.floor(140/cmx));
+      const ops=S.ai[opsKey()],RR=M.R.filter(r=>r.c.n||r.nptMin||r.usd);
+      const top=[...RR].sort((a,b)=>b.usd-a.usd)[0],quien=one?sn(sel[0]):'Los pads';
+      const hechos=[dr.length?`${quien} ${one?'bombeó':'bombearon'} ${nf(eff,0)}% del tiempo${under?`, ${nf(75-eff,1)} puntos bajo la meta`:', en la meta'}.`:'',ltT?`De ${durm(ltT)} perdidas, ${gmF?`${durm(gmF)} se bajan con gestión (comunicación, criterio o capacitación)`:(sys[0][0]==='Sin clasificar'?`${durm(sys[0][1])} todavía no tienen causa`:`la mayor parte es de ${dtShort(sys[0][0]).toLowerCase()}`)}.`:'',usdF?`Hay USD ${nf(usdF,0)} de arena certificada sin respaldo${top?.usd?(top.usd<usdF-1?`; USD ${nf(top.usd,0)} son de ${top.c.name}`:`, toda de ${top.c.name}`):''}.`:M.pend.length?`${M.pend.length} reclamos listos para mandar.`:''].filter(Boolean);
+      const sinT=`<span class="vk-ok">${qsvg(VZI.ok)}Sin tiempo perdido</span>`;
+      return`<div class="dbw${S.dbAnim?' anim':''}"><div class="dbf vz-in" ${I()}><span class="dbf-l">Pad</span><div class="dbseg" role="group" aria-label="Filtrar el tablero por pad">${[['','Todos'],...S.pads.map(p=>[p.id,sn(p)])].map(([id,l])=>`<button data-act="ipad" data-v="${esc(id)}" aria-pressed="${(S.pads.some(p=>p.id===S.iPad)?S.iPad:'')===id}">${esc(l)}</button>`).join('')}</div>
+    <span class="dbf-sep" aria-hidden="true"></span><span class="dbf-l">Período</span><span class="dbf-chip">${qsvg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>')}${per}</span><span class="dbf-meta">${sel.length} pad${sel.length>1?'s':''} · ${nSt} etapas</span></div>
+  <div class="dbk">
+    ${kc('<path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 18 4-5"/>','Bombeo efectivo',`${nf(eff,0)}%`,[Math.round(eff),'pct'],`${bar(eff,under?'#ff4d2e':'#4cc38a',75)}<small>${nf(pumpH,1)} h de ${nf(spanH,1)} h · meta 75%</small>`,op(worstEff),under?'bad':'')}
+    ${kc(ICO.campo,'Tiempo perdido',durm(deadF),[Math.round(deadF),'dur'],`${bar(spanH?deadF/(spanH*60)*100:0,'#ff4d2e')}<small>${spanH?nf(deadF/(spanH*60)*100,0):0}% del tiempo de operación</small>`,op(worstDeadF),deadF>60?'bad':'')}
+    ${kc(VZI.plata,'Por reclamar',usdF?`USD ${nf(usdF,0)}`:String(M.pend.length),usdF?[usdF,'usd']:[M.pend.length,'int'],`${bar(M.it.length?M.pend.length/M.it.length*100:0,'#ff4d2e')}<small>${M.pend.length} de ${M.it.length} reclamos sin enviar</small>`,'data-act="go" data-to="recl"',usdF||M.pend.length?'bad':'')}
+    ${kc(VZI.ok,'Etapas a programa',withD?`${toProg} de ${withD}`:'—',null,withD?`${bar(toProg/withD*100,toProg<withD?'#f5b544':'#4cc38a')}<small>${soN?`${soN} arenamiento${soN>1?'s':''}`:'sin arenamientos'}</small>`:'<small>Falta el programa de fractura</small>',op(worstProg),toProg<withD?'warn':'')}
+    ${kc(VZI.ojo,'Para revisar',String(revF),[revF,'int'],`${stBar}<small>${revF?[invF?`${invF} en el pozo vecino`:'',badF?`${badF} dato${badF>1?'s':''} no usable${badF>1?'s':''}`:''].filter(Boolean).join(' · '):'nada pendiente'}</small>`,wV?`data-act="openpad" data-id="${esc(wV.p.id)}" data-to="vecino"`:wB?`data-act="openpad" data-id="${esc(wB.p.id)}" data-to="etapa"`:'data-act="go" data-to="pads"',revF?'warn':'')}
+  </div>
+  <div class="dbr">
+    <section class="dbc c3 vz-in" ${I()}><h3>Bombeo efectivo contra la meta</h3>
+      <svg class="gauge" viewBox="0 0 220 140" width="100%" style="max-width:17rem;align-self:center" role="img" aria-label="Bombeo efectivo ${nf(eff,0)}%, meta 75%"><path d="M 20 112 A 90 90 0 0 1 200 112" fill="none" stroke="#efede7" stroke-width="22" pathLength="100"/><path class="val" d="M 20 112 A 90 90 0 0 1 200 112" fill="none" stroke="${under?'#ff4d2e':'#4cc38a'}" stroke-width="22" pathLength="100" stroke-dasharray="${Math.min(100,eff).toFixed(1)} 100"/><path d="M 165.2 56.8 L 182.1 39.9" stroke="#0a0a0b" stroke-width="3.5" stroke-linecap="round"/><text x="186" y="30" font-size="11" fill="#5f5f65" text-anchor="middle" font-family="Archivo,sans-serif">Meta 75%</text><text x="110" y="104" font-size="34" font-weight="700" fill="#0a0a0b" text-anchor="middle" font-family="Archivo,sans-serif">${nf(eff,0)}%</text><text x="20" y="134" font-size="11" fill="#5f5f65" text-anchor="middle" font-family="Archivo,sans-serif">0%</text><text x="200" y="134" font-size="11" fill="#5f5f65" text-anchor="middle" font-family="Archivo,sans-serif">100%</text></svg>
+      <span class="pill ${under?'bad':'ok'}" style="align-self:center">${under?`↓ ${nf(75-eff,1)} puntos bajo la meta`:'✓ En la meta'}</span></section>
+    <section class="dbc c5 vz-in" ${I()}><div class="row between"><h3>Tiempo perdido por sistema del set</h3><b class="mono" style="font-size:.85rem">${durm(ltT)}</b></div>
+      ${ltT?`<div class="dbbars">${sys.map(([k,m],i)=>`<div class="dbb" title="${esc(k)}: ${durm(m)}"><span>${esc(dtShort(k))}</span><span class="dbb-t"><span style="--w:${(m/sys[0][1]*100).toFixed(1)}%;--i:${i};background:${k==='Sin clasificar'?'#9ca3af':'#ff4d2e'}"></span></span><b>${durm(m)}</b></div>`).join('')}</div>
+      ${gmF?`<p class="dbg"><i aria-hidden="true"></i><span><b class="hl">${durm(gmF)}</b> se bajan con gestión (comunicación, criterio o capacitación)</span></p>`:''}`:sinT}</section>
+    <section class="dbc c4 vz-in" ${I()}><h3>Quién responde por el tiempo perdido</h3>
+      ${ltT?`<div class="dnut"><svg viewBox="0 0 160 160" role="img" aria-label="${esc(dn.map(x=>`${RESP_W[x.r]} ${durm(x.m)}`).join(', '))}"><circle cx="80" cy="80" r="58" fill="none" stroke="#efede7" stroke-width="24"/>${dn.map(x=>`<circle class="sg" style="--i:${x.i}" cx="80" cy="80" r="58" fill="none" stroke="${RC[x.r]||'#9ca3af'}" stroke-width="24" pathLength="100" stroke-dasharray="${Math.max(.5,x.len-(dn.length>1?.8:0)).toFixed(2)} 100" stroke-dashoffset="${(-x.off).toFixed(2)}" transform="rotate(-90 80 80)"><title>${esc(RESP_W[x.r])}: ${durm(x.m)}</title></circle>`).join('')}<text x="80" y="76" font-size="11" fill="#5f5f65" text-anchor="middle" font-family="Archivo,sans-serif">Perdidas</text><text x="80" y="96" font-size="16" font-weight="700" fill="#0a0a0b" text-anchor="middle" font-family="Archivo,sans-serif">${durm(ltT)}</text></svg>
+        <div class="dnut-l">${dn.map(x=>`<div><i style="background:${RC[x.r]||'#9ca3af'}"></i><span>${esc(RESP_W[x.r])}</span><b>${durm(x.m)}</b><em>${nf(x.len,0)}%</em></div>`).join('')}</div></div>`:sinT}</section>
+  </div>
+  <div class="dbr">
+    <section class="dbc c4 vz-in" ${I()}><h3>Etapas por pozo y estado del dato</h3>
+      <div class="vsq-l" style="margin:0"><span><i style="background:${COL.ok}"></i>✓ Bien</span><span><i style="background:${COL.warn}"></i>! Revisar</span><span><i style="background:${COL.bad}"></i>✕ No usar</span></div>
+      <div class="scroll"><div class="dcols" style="min-width:${cols.length*2.6}rem">${cols.map((c,i)=>`<div class="dcol" style="--i:${i}" title="${esc(c.w)}: ${c.ok} bien, ${c.warn} para revisar, ${c.bad} sin usar"><div class="dcol-s">${[['ok',c.ok],['warn',c.warn],['bad',c.bad]].filter(x=>x[1]).map(([k,v])=>`<span style="height:${v*u-2}px;background:${COL[k]}">${v*u>=16?v:''}</span>`).join('')}</div><small>${esc(c.w)}</small></div>`).join('')}</div></div></section>
+    <section class="dbc c8 vz-in" ${I()}><div class="row between"><h3>Empresas de servicio</h3><button class="btn sm" data-act="go" data-to="emp">Ver empresas</button></div>
+      ${RR.length?`<div class="scroll dbt-w"><table class="dbt"><thead><tr><th>Empresa</th><th class="n">Etapas</th><th>A programa</th><th class="n">Arenam.</th><th class="n">Tiempo imputable</th><th class="n">Arena sin respaldo</th><th class="n">Calidad</th></tr></thead><tbody>
+      ${RR.map(r=>`<tr><td><b>${esc(r.c.name)}</b></td><td class="n">${r.c.n||'—'}</td><td>${r.onPlanPct==null?'<span class="mut">—</span>':`<span class="dbt-b"><span><span style="width:${r.onPlanPct.toFixed(0)}%;background:${r.onPlanPct<75?'#ff4d2e':'#4cc38a'}"></span></span>${nf(r.onPlanPct,0)}%</span>`}</td><td class="n ${r.so?'hl':''}">${r.c.n?r.so:'—'}</td><td class="n ${r.nptMin?'hl':''}"><b>${r.nptMin?durm(r.nptMin):'0 min'}</b></td><td class="n ${r.usd?'hl':''}"><b>${r.usd?`USD ${nf(r.usd,0)}`:'—'}</b></td><td class="n">${r.q==null?'<span class="mut">—</span>':`<b class="${r.q>=90?'ok':'warn'}">${r.q>=90?'✓':'!'} ${Math.round(r.q)}</b>`}</td></tr>`).join('')}</tbody></table></div><div class="dbm">${RR.map(r=>`<div><div class="row between"><b>${esc(r.c.name)}</b>${r.q==null?'':`<b class="${r.q>=90?'ok':'warn'}">${r.q>=90?'✓':'!'} calidad ${Math.round(r.q)}</b>`}</div><div class="dbm-g"><span>A programa<b>${r.onPlanPct==null?'—':nf(r.onPlanPct,0)+'%'}</b></span><span>Tiempo imputable<b class="${r.nptMin?'hl':''}">${r.nptMin?durm(r.nptMin):'0 min'}</b></span><span>Arena sin respaldo<b class="${r.usd?'hl':''}">${r.usd?`USD ${nf(r.usd,0)}`:'—'}</b></span></div></div>`).join('')}</div>`:'<p class="mut">Todavía no hay etapas con empresa.</p>'}</section>
+    <section class="dbc dbia c12 vz-in" ${I()}>${ops?.titular?`<div class="dbia-h">${qsvg('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>')}<h3>Resumen con IA</h3></div>${one?'<span class="eyebrow" style="color:#a1a1a6">De todos los pads</span>':''}<p style="font-weight:600">${esc(ops.titular)}</p><ul>${(ops.puntos||[]).slice(0,2).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><small>${ops.extra?.length?'Revisá los números marcados en Empresas.':'✓ Verificado con los datos'}</small>`:ops?.busy?`<div class="dbia-h">${qsvg('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>')}<h3>Resumen con IA</h3></div><p role="status">La IA está leyendo los pads…</p>`:`<div class="dbia-h">${qsvg('<path d="M4 6h16M4 12h16M4 18h10"/>')}<h3>Lo más importante</h3></div><ul>${hechos.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${sampleFn?`<button class="btn sm pri" data-act="ai-ops" style="margin-top:auto">Pedirle el resumen a la IA</button>`:''}`}</section>
+  </div></div>`}
+  }
   function r0(p){return rows.find(r=>r.p===p)}
 }
 function padPill(d,x){return!d?'<span class="pill warn">! Falta confirmar archivos</span>':x.bad?`<span class="pill bad">✕ ${x.bad} dato${x.bad>1?'s':''} no usable${x.bad>1?'s':''}</span>`:x.warn?`<span class="pill warn">! ${x.warn} dato${x.warn>1?'s':''} para revisar</span>`:'<span class="pill ok">✓ Datos confiables</span>'}
@@ -1650,9 +1737,41 @@ function vInforme(p){const d=dayOf(p);if(!d)return padHead(p,'dia');const w=S.re
   ${(()=>{const r=S.ai[dayKey(p)];return r?.resumen?`<h2>Resumen escrito por la IA</h2><p>${esc(r.resumen)}</p>${r.novedades.map(x=>`<p>• ${esc(x)}</p>`).join('')}<p class="mut" style="font-size:.85rem">${r.extra.length?'Atención: el texto menciona números que no están en los datos.':'Verificado: los números del texto salen de los datos.'}</p>`:''})()}
   <h2>Lecciones y pendientes</h2><p class="mut">Completar antes de cerrar el pozo.</p><div style="height:5rem;border:1px dashed var(--line);border-radius:.6rem"></div>
   <p class="mut" style="font-size:.8rem;margin-top:1rem">Generado con Shale.ai el ${new Date().toLocaleString('es-AR')}. Las cuentas salen de los archivos cargados; las reglas calculan y la IA solo explica.</p></article>`}
+/* Parte del día en vista visual: los seis números como gráficos (anillo, barras, cuadraditos), sin frases largas. La vista de texto queda como siempre. */
+const DICO={cambio:'<path d="M7 7h11l-3-3M17 17H6l3 3"/>',so:'<path d="M3 17l5-5 4 4 8-9"/><path d="M14 7h6v6"/>'};
+function diaHero(p,d){let n=0;const I=()=>`style="--i:${n++}"`,hasD=d.withD>0,sp=d.sandDes?d.sandAct/d.sandDes*100:null,eff=d.eff,under=d.pumpH/d.spanH*24<18;
+  const span=Math.max(1,d.spanH*60),pump=d.pumpH*60,dead=d.deadMin,other=Math.max(0,span-pump-dead),ex={ok:0,warn:0,bad:0},wc={ok:0,warn:0,bad:0};
+  for(const{s}of d.st){if(s.ex?.status)ex[s.ex.status]++;wc[worst(s)]++}
+  const seg=L=>`<div class="dseg">${L.filter(x=>x[1]>0).map(([c,v,t])=>`<span style="flex:${v.toFixed(1)} 1 0;background:${c}" title="${esc(t)}"></span>`).join('')}</div>`;
+  const leg=L=>`<div class="vsq-l">${L.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>`;
+  const tile=(ico,t,big,cu,body,k)=>`<div class="dht vz-in" ${I()}><span class="vk-h"><span class="vi ${k||''}">${qsvg(ico)}</span><span class="eyebrow">${t}</span></span><b class="${k==='bad'?'hl':k==='warn'?'warn':''}"${cu?` data-cu="${cu[0]}" data-fmt="${cu[1]}"`:''}>${big}</b>${body}</div>`;
+  const mx=Math.max(40,(d.flatAvg||0)*1.3),pos=v=>Math.min(100,v/mx*100),soL=d.st.filter(x=>x.s.ex?.so),sc=sp==null?'':sp>=S.T.sandMin?'#4cc38a':sp>=90?'#f5b544':'#ff4d2e';
+  return`<div class="vz dhero${S.vzAnim?' anim':''}">
+  <div class="dring vz-in" ${I()}><div class="vp-ring" style="width:150px;height:150px">${vzRing(eff,under?'#ff4d2e':'#4cc38a',150,75)}<div class="vr-c"><b data-cu="${Math.round(eff)}" data-fmt="pct" style="font-size:2.2rem">${nf(eff,0)}%</b><small>bombeo<br>efectivo</small></div></div>
+    <div class="dring-t"><span><b>${nf(d.pumpH,1)} h</b> <span class="mut">de ${nf(d.spanH,1)} h</span></span><span class="${under?'hl':'ok'}" style="font-weight:600;font-size:.88rem">${under?`! ${nf(75-eff,1)} puntos bajo la meta`:'✓ En la meta'}</span><span class="vleg"><span><i style="background:#0a0a0b;width:3px;height:.9rem"></i>Meta 75%</span></span></div></div>
+  <div class="dtiles">
+  ${tile(VZI.etapas,'Etapas',d.n,[d.n,'int'],`<div class="vsq">${d.st.map(({s,a,b},i)=>`<i style="--i:${i};background:${COL[worst(s)]}" title="${esc(label(p,s))} · ${hm(a)} a ${hm(b)} · ${SW[s.kind]}"></i>`).join('')}</div>${leg(['ok','warn','bad'].filter(k=>wc[k]).map(k=>[COL[k],`${MARK[k]} ${wc[k]}`]))}`)}
+  ${tile(ICO.campo,'Tiempo muerto',durm(dead),[Math.round(dead),'dur'],seg([['#3b3b40',pump,`Bombeo: ${nf(d.pumpH,1)} h`],['#ff4d2e',dead,`Parado: ${durm(dead)}`],['#d4d2cb',other,`Cambios entre etapas: ${durm(other)}`]])+leg([['#3b3b40','Bombeo'],['#ff4d2e','Parado'],['#d4d2cb','Cambios']]),dead>60?'bad':'')}
+  ${hasD&&sp!=null?tile(VZI.arena,'Arena colocada',`${nf(sp,0)}%`,[Math.round(sp),'pct'],`<div class="dbul" title="${nf(d.sandAct,0)} de ${nf(d.sandDes,0)} t programadas"><span style="--w:${Math.min(100,sp).toFixed(1)}%;background:${sc}"></span><i style="left:${S.T.sandMin}%"></i></div><small class="dsm mono">${nf(d.sandAct,0)} de ${nf(d.sandDes,0)} t · meta ${S.T.sandMin}%</small>`,sp<S.T.sandMin?'bad':''):tile(VZI.arena,'Arena bombeada',`${nf(d.sandAct||stagesSorted(p).reduce((m,s)=>m+s.sand,0),0)} t`,null,'<small class="dsm">Sin programa cargado</small>')}
+  ${hasD?tile(VZI.ok,'A programa',`${d.toProg} de ${d.withD}`,null,seg([['#4cc38a',ex.ok,`A programa: ${ex.ok}`],['#f5b544',ex.warn,`Con desvío: ${ex.warn}`],['#ff4d2e',ex.bad,`Problema grave: ${ex.bad}`]])+leg([['#4cc38a',`${XMK.ok} ${ex.ok}`,ex.ok],['#f5b544',`${XMK.warn} ${ex.warn}`,ex.warn],['#ff4d2e',`${XMK.bad} ${ex.bad}`,ex.bad]].filter(x=>x[2])),d.toProg<d.withD?'warn':''):tile(VZI.ok,'A programa','—',null,'<small class="dsm">Cargá el programa de fractura</small>')}
+  ${tile(DICO.cambio,'Cambio entre etapas',durm(d.flatAvg),d.flatAvg!=null?[Math.round(d.flatAvg),'dur']:null,`<div class="dscale" title="Promedio sin demoras. Referencia manual: 12 a 17 min"><span class="dband" style="left:${pos(12).toFixed(1)}%;width:${(pos(17)-pos(12)).toFixed(1)}%"></span>${d.flatAvg!=null?`<i style="left:${pos(d.flatAvg).toFixed(1)}%"></i>`:''}</div><small class="dsm mono">referencia 12 a 17 min</small>`,d.flatAvg>17?'warn':'')}
+  ${tile(DICO.so,'Arenamientos',String(d.so),[d.so,'int'],d.so?`<div class="dchips">${soL.map(x=>`<button class="pill bad" data-act="open" data-key="${esc(x.s.key)}" aria-label="Abrir ${esc(label(p,x.s))}">${esc(x.s.well)} · ${x.s.n}</button>`).join('')}</div>`:`<span class="vk-ok">${qsvg(VZI.ok)}Ninguno</span>`,d.so?'bad':'')}
+  </div></div>`}
+/* Programa contra real en barras: cada etapa contra su programa (arena y caudal) y contra el límite (presión). La raya negra es el programa o el límite. */
+function vzProg(p,d){const pmx=Math.max(1,...d.st.map(x=>x.s.ex?.pMax||0)),qmx=Math.max(1,...d.st.map(x=>x.s.ex?.qMed||0)),smx=Math.max(1,...d.st.map(x=>x.s.sand||0));
+  const bul=(lab,v,ref,mxv,col,txt,tip)=>v==null||!isFinite(v)||!v?`<span class="vsr-c"><small>${lab}</small><span class="dbul"></span><b class="mut">—</b></span>`:`<span class="vsr-c" title="${esc(tip)}"><small>${lab}</small><span class="dbul"><span style="--w:${(ref?Math.min(1.2,v/ref)/1.2*100:v/mxv*100).toFixed(1)}%;background:${ref?col:'#9ca3af'}"></span>${ref?'<i style="left:83.33%"></i>':''}</span><b>${txt}</b></span>`;
+  const cS=r=>r>=S.T.sandMin/100?'#4cc38a':r>=.9?'#f5b544':'#ff4d2e',cQ=r=>r>=.95?'#4cc38a':r>=.85?'#f5b544':'#ff4d2e',cP=r=>r<=.95?'#4cc38a':r<=1?'#f5b544':'#ff4d2e';
+  return`<section class="card"><div class="row between"><h3>Programa contra real</h3><div class="row" style="gap:.4rem"><button class="btn sm" data-act="go" data-to="informe">Informe del pozo (PDF)</button>${downloads?`<button class="btn sm" data-act="dl-dia">Descargar tabla</button>`:''}</div></div>
+  <div class="vsq-l" style="margin:.6rem 0 0"><span><i style="background:#0a0a0b;width:3px;height:.9rem"></i>Programa o límite</span><span><i style="background:#4cc38a"></i>Bien</span><span><i style="background:#f5b544"></i>Desvío</span><span><i style="background:#ff4d2e"></i>Grave</span></div>
+  <div class="vstg"><div class="vsr-h"><span>Etapa</span><span>Arena contra programa</span><span>Caudal contra programa</span><span>Presión máx. contra el límite</span><span style="text-align:right">Estado</span></div>
+  ${d.st.map(({s,a})=>{const e=s.ex||{},D=e.D;return`<button class="vsr" data-act="open" data-key="${esc(s.key)}"><span class="vsr-n"><b>${esc(label(p,s))}</b><span class="mono">${hm(a)} · ${durm(e.pumpMin)}</span></span>
+    ${bul('Arena',s.sand,D?.sand,smx,cS(D?.sand?s.sand/D.sand:1),D?.sand?`${nf(e.sandPct,0)}%`:`${nf(s.sand,0)} t`,`Arena: ${nf(s.sand,0)}${D?.sand?` de ${nf(D.sand,0)}`:''} t`)}
+    ${bul('Caudal',e.qMed,D?.rate,qmx,cQ(D?.rate?e.qMed/D.rate:1),`${nf(e.qMed,0)} bpm`,`Caudal: ${nf(e.qMed,0)}${D?.rate?` de ${nf(D.rate,0)}`:''} bpm`)}
+    ${bul('Presión',e.pMax,e.plim,pmx,cP(e.plim?e.pMax/e.plim:0),`${nf(e.pMax,0)} psi`,`Presión máxima: ${nf(e.pMax,0)} psi${e.plim?`, límite ${nf(e.plim,0)}`:''}`)}
+    <span class="vsr-s">${e.status?`<span class="pill ${e.status}" title="Ejecución: ${XW[e.status]}">${XMK[e.status]}</span>`:''}<span class="pill ${s.kind}" title="Dato: ${SW[s.kind]}">${MARK[s.kind]}</span></span></button>`}).join('')}</div></section>`}
 function vDia(p){const d=dayOf(p);
   if(!d)return`${padHead(p,'dia')}<section class="card"><h3>Todavía no hay etapas con bombeo para armar el parte.</h3><p class="mut">Revisá los archivos del pad.</p></section>`;
-  const E=dayEvents(p,d),pc=(a,b)=>b?a/b*100:null,sp=pc(d.sandAct,d.sandDes),hasD=d.withD>0;
+  const VIS=S.vista!=='texto',E=dayEvents(p,d),pc=(a,b)=>b?a/b*100:null,sp=pc(d.sandAct,d.sandDes),hasD=d.withD>0;
   const kpi=(t,v,sm,c='')=>`<div class="kpi"><span class="eyebrow">${t}</span><b class="${c}">${v}</b><small>${sm}</small></div>`;
   const parts=[d.so&&`${d.so} arenamiento${d.so>1?'s':''}`,d.dead.length&&`${durm(d.deadMin)} de tiempo muerto`,hasD&&sp!=null&&sp<S.T.sandMin&&`${nf(d.sandDes-d.sandAct,0)} t de arena menos que el programa`].filter(Boolean);
   const ex=s=>s.ex,cell=(v,okc)=>`<span class="${okc}">${v}</span>`,cls=v=>v==null?'':v>=S.T.sandMin?'ok':v>=90?'warn':'bad';
@@ -1660,8 +1779,8 @@ function vDia(p){const d=dayOf(p);
   <div class="scroll" style="margin-top:.6rem">${timelineSvg(p,d)}</div><p class="mut only-m" style="font-size:.88rem;margin-top:.4rem">Deslizá la línea de tiempo para ver el día completo.</p><p class="mut" style="font-size:.88rem;margin-top:.4rem">Cada barra es una etapa con su número. Lo rayado es tiempo sin bombear de más de ${S.T.nptMin} minutos.</p></section>`;
   /* Novedades: si son muchas, primero las 5 más graves (en orden de hora) y un botón para ver todas. */
   const rk={bad:0,warn:1},few=!S.allNov&&E.length>6,NV=few?E.map((e,i)=>({e,i})).sort((x,y)=>(rk[x.e.lvl]??2)-(rk[y.e.lvl]??2)||x.i-y.i).slice(0,5).sort((x,y)=>x.i-y.i).map(x=>x.e):E;
-  const NOV=`<section class="card"><div class="row between"><h3>Novedades del día</h3>${E.length>6?`<span class="mut" style="font-size:.85rem">${few?`Las 5 más importantes de ${E.length}`:`${E.length} en total`}</span>`:''}</div><div style="margin-top:.4rem">${E.length?NV.map(e=>`<div class="ev ${e.lvl}"><span class="mono">${hm(e.t)}</span><div><b>${esc(e.title)}</b><p>${esc(e.text)}</p></div>${e.key?`<button class="btn sm" data-act="ev" data-key="${esc(e.key)}" data-fi="${e.fi??''}">Ver</button>`:'<span></span>'}</div>`).join(''):'<p class="ok">✓ Nada fuera de lo normal.</p>'}</div>${E.length>6?`<button class="btn sm" data-act="all-nov" style="margin-top:.7rem">${few?`Ver las ${E.length} novedades`:'Ver solo las más importantes'}</button>`:''}</section>`;
-  const PROG=`<section class="card"><div class="row between"><h3>Programa contra real</h3><div class="row" style="gap:.4rem"><button class="btn sm" data-act="go" data-to="informe">Informe del pozo (PDF)</button>${downloads?`<button class="btn sm" data-act="dl-dia">Descargar tabla</button>`:''}</div></div>
+  const NOV=`<section class="card"><div class="row between"><h3>Novedades del día</h3>${E.length>6?`<span class="mut" style="font-size:.85rem">${few?`Las 5 más importantes de ${E.length}`:`${E.length} en total`}</span>`:''}</div><div style="margin-top:.4rem">${E.length?NV.map(e=>`<div class="ev ${e.lvl}"><span class="mono">${hm(e.t)}</span><div${VIS?` title="${esc(e.text)}"`:''}><b>${VIS?'<i class="vdot" aria-hidden="true"></i>':''}${esc(e.title)}</b>${VIS?'':`<p>${esc(e.text)}</p>`}</div>${e.key?`<button class="btn sm" data-act="ev" data-key="${esc(e.key)}" data-fi="${e.fi??''}">Ver</button>`:'<span></span>'}</div>`).join(''):'<p class="ok">✓ Nada fuera de lo normal.</p>'}</div>${E.length>6?`<button class="btn sm" data-act="all-nov" style="margin-top:.7rem">${few?`Ver las ${E.length} novedades`:'Ver solo las más importantes'}</button>`:''}</section>`;
+  const PROG=VIS?vzProg(p,d):`<section class="card"><div class="row between"><h3>Programa contra real</h3><div class="row" style="gap:.4rem"><button class="btn sm" data-act="go" data-to="informe">Informe del pozo (PDF)</button>${downloads?`<button class="btn sm" data-act="dl-dia">Descargar tabla</button>`:''}</div></div>
   <div class="scroll pctab" style="margin-top:.6rem"><table class="nowrap" style="min-width:56rem"><thead><tr><th>Etapa</th><th>Inicio</th><th>Bombeo</th><th>Arena (t)</th><th>Fluido (m³)</th><th>Caudal (bpm)</th><th>Presión máx (psi)</th><th>ISIP (psi)</th><th>Ejecución</th><th>Dato</th></tr></thead><tbody>
   ${d.st.map(({s,a})=>{const e=s.ex||{},D=e.D;return`<tr><td><button class="link" data-act="open" data-key="${esc(s.key)}">${esc(label(p,s))}</button></td><td class="mono">${hm(a)}</td><td>${durm(e.pumpMin)}</td>
   <td>${nf(s.sand,0)}${D?.sand?` / ${nf(D.sand,0)} ${cell(`${nf(e.sandPct,0)}%`,cls(e.sandPct))}`:''}</td><td>${nf(s.vol,0)}${D?.vol?` / ${nf(D.vol,0)}`:''}</td><td>${nf(e.qMed,0)}${D?.rate?` / ${nf(D.rate,0)}`:''}</td>
@@ -1673,10 +1792,10 @@ function vDia(p){const d=dayOf(p);
   const tab=T.some(t=>t[0]===S.dtab)?S.dtab:'res',ix=T.findIndex(t=>t[0]===tab),nx=TAB_NEXT(p).dia,two=(x,y)=>x&&y?`<div class="duo"><div>${x}</div><div>${y}</div></div>`:x||y;
   const PANE=tab==='dem'?two(lostCard(p,d)+charlaCard(p,d),bitacora(p,d)):tab==='eta'?PROG+two(gapCard(p,d),isipCard(p,d)):tab==='wv'?two(wl,vc):TL+two(dayAiCard(p,d),NOV);
   return`${padHead(p,'dia')}
-  <div class="eyebrow">Parte del día · ${dtl(d.t0)} a ${dtl(d.t1)}</div>
+  <div class="row between dia-h"><div class="eyebrow">Parte del día · ${dtl(d.t0)} a ${dtl(d.t1)}</div>${vistaBtn()}</div>
   ${daySel(p,d)}
   ${d.idle.length?`<section class="card" style="border-color:var(--warn);background:var(--warn-soft);box-shadow:none;padding:.9rem 1.1rem"><b>Este pad tiene archivos de días distintos.</b> <span style="color:var(--soft)">Hay ${d.idle.length===1?'un hueco':`${d.idle.length} huecos`} de ${durm(d.idleMin)} sin bombear en total. Lo tomamos como días sin operación: no cuenta como tiempo muerto ni baja la eficiencia. Si los archivos son de otro pad, conviene separarlos en un pad nuevo.</span></section>`:''}
-  <h2 style="font-size:clamp(1.6rem,3vw,2.4rem);line-height:1.15;max-width:56rem">${d.n} etapas en ${nf(d.spanH,1)} h: <span class="hl">${nf(d.pumpH,1)} h de bombeo efectivo</span> (${nf(d.eff,0)}%).</h2>
+  ${VIS?diaHero(p,d):`<h2 style="font-size:clamp(1.6rem,3vw,2.4rem);line-height:1.15;max-width:56rem">${d.n} etapas en ${nf(d.spanH,1)} h: <span class="hl">${nf(d.pumpH,1)} h de bombeo efectivo</span> (${nf(d.eff,0)}%).</h2>
   ${parts.length?`<p class="lead">${listWords(parts)}. Abajo está qué pasó y qué hacer.</p>`:'<p class="lead ok">Sin arenamientos ni demoras largas.</p>'}
   <div class="kpis k6">
     ${kpi('Etapas',d.n,`${nf(d.n/d.spanH*24,1)} por día · ${d.wells.length} pozo${d.wells.length>1?'s':''}`)}
@@ -1685,7 +1804,7 @@ function vDia(p){const d=dayOf(p);
     ${hasD?kpi('Arena colocada',`${nf(sp,0)}%`,`${nf(d.sandAct,0)} de ${nf(d.sandDes,0)} t programadas · meta ${S.T.sandMin}%`,sp<S.T.sandMin?'hl':''):kpi('Arena bombeada',`${nf(d.sandAct||stagesSorted(p).reduce((m,s)=>m+s.sand,0),0)} t`,'sin programa cargado')}
     ${hasD?kpi('Etapas a programa',`${d.toProg} de ${d.withD}`,d.so?`${d.so} con arenamiento`:'sin arenamientos',d.so?'hl':''):kpi('Etapas a programa','—','cargá el programa de fractura')}
     ${kpi('Cambio entre etapas',durm(d.flatAvg),'promedio sin demoras · referencia manual 12 a 17 min')}
-  </div>
+  </div>`}
   <div id="dtabs-a"></div><div class="dtabs" role="tablist" aria-label="Secciones del parte del día">${T.map(([id,l,bd,al,sl,sb])=>`<button role="tab" aria-selected="${id===tab}" class="${id===tab?'on':''}" data-act="dtab" data-v="${id}">${sl?`<span class="dl">${l}</span><span class="ds">${sl}</span>`:l}<span class="dbadge${al?' al':''}">${sb?`<span class="dl">${esc(bd)}</span><span class="ds">${esc(sb)}</span>`:esc(bd)}</span></button>`).join('')}</div>
   <div class="dpane" role="tabpanel" aria-label="${esc(T[ix][1])}">${PANE}</div>
   <div class="dnav">${ix>0?`<button class="btn sm" data-act="dtab" data-v="${T[ix-1][0]}">← ${T[ix-1][1]}</button>`:'<span></span>'}${ix<T.length-1?`<button class="btn sm pri" data-act="dtab" data-v="${T[ix+1][0]}">Siguiente: ${T[ix+1][1]} →</button>`:nx?`<button class="btn sm pri" data-act="go" data-to="${nx[0]}">${nx[1]} →</button>`:''}</div>`}
@@ -2157,7 +2276,7 @@ function render(){
   if(S.screen==='home'){app.innerHTML=moveBanner()+vHome()+presBar();return}
   const v={campo:vCampo,panel:vPanel,pads:vPads,new:vNew,recl:vRecl,emp:vEmp,ajustes:vAjustes,archivos:()=>vArchivos(cur()),dia:()=>vDia(cur()),informe:()=>vInforme(cur()),pad:()=>vResultado(cur()),etapa:()=>vEtapa(cur()),arena:()=>vArena(cur()),vecino:()=>vVecino(cur())}[S.screen]||vPanel;
   app.innerHTML=moveBanner()+shell(v())+presBar();
-  if(S.vzAnim&&S.screen==='panel'&&S.vista==='visual')vzCount();
+  if(S.vzAnim&&(S.screen==='panel'||S.screen==='dia')&&S.vista==='visual')vzCount();
   if(S.screen==='etapa'){drawChart();S.seen.add(S.cur+'|'+S.sel);if(S.hlScroll){S.hlScroll=false;document.getElementById('hl')?.scrollIntoView?.({block:'center',behavior:'smooth'})}}
   if(S.screen==='emp')S.seen.add('emp');if(S.screen==='dia')S.seen.add('dia|'+S.cur);
   const d=document.getElementById('drop');
@@ -2195,6 +2314,7 @@ document.addEventListener('click',async e=>{
   else if(a==='scroll')document.getElementById(b.dataset.to)?.scrollIntoView({behavior:'smooth'});
   else if(a==='dtab'){S.dtab=b.dataset.v;render();const an=document.getElementById('dtabs-a');if(an&&an.getBoundingClientRect().top<(parseFloat(getComputedStyle(an).scrollMarginTop)||0))an.scrollIntoView({block:'start'})}
   else if(a==='all-nov'){S.allNov=!S.allNov;render()}
+  else if(a==='ipad'){S.iPad=b.dataset.v||'';S.dbAnim=true;render();S.dbAnim=false;vzCount(document.querySelector('.dbw'))}
   else if(a==='vista'){const v=b.dataset.v==='texto'?'texto':'visual';if(v===S.vista)return;const g=b.closest('.vtog');if(g){g.dataset.v=v;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}S.vista=v;lsSet('ec-vista',v);setTimeout(render,matchMedia('(prefers-reduced-motion: reduce)').matches?0:240)}
   else if(a==='new')startNew();
   else if(a==='sample')loadSamples();
